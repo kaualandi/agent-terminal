@@ -8,6 +8,8 @@ struct AgentTerminalApp: App {
     init() {
         // O app restaura o próprio estado. A do macOS, depois de um `kill -9`, reabriria sem janela.
         UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true, "NSQuitAlwaysKeepsWindows": false])
+        // Aspas e traços precisam chegar ao shell como foram digitados.
+        for name in ["Quote", "Dash", "Text", "Period"] { UserDefaults.standard.set(false, forKey: "NSAutomatic\(name)SubstitutionEnabled") }
     }
 
     var body: some Scene {
@@ -49,6 +51,11 @@ struct AppCommands: Commands {
             Divider()
             Button("Dividir à direita") { model.split(.horizontal) }.keyboardShortcut("d")
             Button("Dividir abaixo") { model.split(.vertical) }.keyboardShortcut("d", modifiers: [.command, .shift])
+        }
+        CommandMenu("Entrada") {
+            Button("Trocar entre Comando e Claude") { model.selected?.focused.entry.toggleDestination() }.keyboardShortcut("i")
+            Button("Buscar no histórico") { model.selected?.focused.entry.startSearch() }.keyboardShortcut("r", modifiers: .control)
+                .disabled(model.selected?.focused.showsEntry != true)
         }
         CommandMenu("Sessões") {
             ForEach(1..<10) { position in

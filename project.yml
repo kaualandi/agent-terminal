@@ -32,6 +32,8 @@ targets:
         excludes: [Resources, Info.plist]
       - path: App/Resources/ghostty.conf
         buildPhase: resources
+      - path: App/Resources/completions.json
+        buildPhase: resources
       - { path: App/Resources/fonts, type: folder, buildPhase: resources }
       - { path: App/Resources/themes, type: folder, buildPhase: resources }
       - { path: App/Resources/shell, type: folder, buildPhase: resources }

@@ -21,6 +21,8 @@ public final class TerminalView: NSView {
     public var onEvent: (TerminalEvent) -> Void = { _ in }
     /// Conversão de arquivos soltos sobre o terminal em texto. `nil` recusa.
     public var onDrop: (([URL]) -> Bool)?
+    /// Chamado antes de digitar ou colar. Se devolver `true`, o app moveu o foco e o evento vai para o novo dono.
+    public var onRedirectInput: () -> Bool = { false }
     /// Instante da última saída, sem passar pelo estado do SwiftUI.
     public private(set) var lastOutput = ContinuousClock.now
 
@@ -305,7 +307,17 @@ public final class TerminalView: NSView {
     // MARK: Menu Editar
 
     @objc public func copy(_ sender: Any?) { perform("copy_to_clipboard") }
-    @objc public func paste(_ sender: Any?) { perform("paste_from_clipboard") }
+    @objc public func paste(_ sender: Any?) {
+        guard onRedirectInput() else { perform("paste_from_clipboard"); return }
+        afterFocusMoves { NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil) }
+    }
+
+    private func afterFocusMoves(_ action: @escaping @MainActor () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+            // Se o foco não saiu daqui, repetir o evento giraria para sempre.
+            if let self, self.window?.firstResponder !== self { action() }
+        }
+    }
     public override func selectAll(_ sender: Any?) { perform("select_all") }
 
     // MARK: Arrastar e soltar
@@ -326,6 +338,10 @@ public final class TerminalView: NSView {
 
     public override func keyDown(with event: NSEvent) {
         guard let surface else { return }
+        if !event.modifierFlags.contains(.command), onRedirectInput() {
+            afterFocusMoves { NSApp.postEvent(event, atStart: true) }
+            return
+        }
         let wanted = ghostty_surface_key_translation_mods(surface, event.modifierFlags.ghostty)
         var flags = event.modifierFlags
         for (flag, bit) in [(NSEvent.ModifierFlags.shift, GHOSTTY_MODS_SHIFT), (.control, GHOSTTY_MODS_CTRL), (.option, GHOSTTY_MODS_ALT), (.command, GHOSTTY_MODS_SUPER)] {

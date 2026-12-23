@@ -1,0 +1,218 @@
+import Core
+import SwiftUI
+
+/// Faixa abaixo do terminal: a entrada quando o shell está livre, o estado do programa quando não está.
+struct PaneFooter: View {
+    let pane: Pane
+
+    var body: some View {
+        Group {
+            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.isRunning { running }
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
+        // Cresce para cima, sobre o terminal, em vez de caber na faixa.
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var running: some View {
+        HStack(spacing: 8) {
+            Label(pane.kind, systemImage: pane.symbol).foregroundStyle(.secondary)
+            Spacer()
+            StatusLabel(status: pane.status)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 36)
+        .glassEffect()
+    }
+}
+
+private struct EntryBar: View {
+    @Bindable var entry: Entry
+    @FocusState private var focused: Bool
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let found = entry.found { HistoryList(found: found, selection: $entry.selection, choose: entry.submit) }
+            else if !entry.completions.isEmpty { CompletionList(completions: entry.completions, selection: $entry.selection, choose: entry.acceptCompletion) }
+            bar
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onAppear { focused = true }
+        .onChange(of: entry.focusRequest) { focused = true }
+    }
+
+    private var bar: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            indicator
+            field
+            if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.secondary).fixedSize() }
+            Button("Enviar", systemImage: "arrow.up.circle.fill", action: entry.submit)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .imageScale(.large)
+                .disabled(entry.text.isEmpty)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .glassEffect(in: .rect(cornerRadius: 20))
+    }
+
+    private var indicator: some View {
+        let agent = entry.destination == .agent
+        return Button(action: entry.toggleDestination) {
+            Label(entry.isSearching ? "Histórico" : agent ? "Claude" : "Comando", systemImage: entry.isSearching ? "clock.arrow.circlepath" : agent ? "sparkle" : "terminal")
+                .fixedSize()
+                .fontWeight(.semibold)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(agent ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary), in: .capsule)
+                .foregroundStyle(agent ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        }
+        .buttonStyle(.plain)
+        .help("Trocar o destino (⌘I)")
+        .accessibilityLabel("Destino: \(agent ? "Claude" : "Comando")")
+    }
+
+    private var field: some View {
+        TextField(entry.isSearching ? "Buscar no histórico" : "Digite um comando ou peça algo ao Claude", text: $entry.text, axis: .vertical)
+            .textFieldStyle(.plain)
+            .font(.custom("Fira Code", size: 13))
+            .lineLimit(1...8)
+            .autocorrectionDisabled()
+            .focused($focused)
+            .background(alignment: .topLeading) {
+                if !entry.suggestion.isEmpty, !entry.text.contains("\n") {
+                    Text("\(Text(entry.text).foregroundStyle(.clear))\(Text(entry.suggestion).foregroundStyle(.tertiary))")
+                        .font(.custom("Fira Code", size: 13))
+                        .lineLimit(1)
+                        .accessibilityHidden(true)
+                }
+            }
+            .onKeyPress(phases: [.down, .repeat], action: handle)
+    }
+
+    private func handle(_ press: KeyPress) -> KeyPress.Result {
+        if press.modifiers.contains(.control) {
+            switch press.key {
+            case "c": entry.clear()
+            case "d" where entry.text.isEmpty: entry.pane?.terminal.send("\u{4}")
+            default: return .ignored
+            }
+            return .handled
+        }
+        switch press.key {
+        case .return where !press.modifiers.isDisjoint(with: [.shift, .option]): editor?.insertNewlineIgnoringFieldEditor(nil)
+        case .return: entry.submit()
+        case .tab: entry.acceptCompletion()
+        case .escape: entry.cancel()
+        case .upArrow: return entry.move(-1) ? .handled : .ignored
+        case .downArrow: return entry.move(1) ? .handled : .ignored
+        case .rightArrow where isCaretAtEnd: return entry.acceptSuggestion() ? .handled : .ignored
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    private var editor: NSTextView? { entry.pane?.terminal.window?.firstResponder as? NSTextView }
+    private var isCaretAtEnd: Bool { editor?.selectedRange() == NSRange(location: entry.text.utf16.count, length: 0) }
+
+    private var hint: String? {
+        if entry.isSearching { return "Return usa · Esc fecha" }
+        if entry.text.isEmpty { return nil }
+        if entry.destination == .agent { return "Return abre o Claude · ⌘I troca para Comando" }
+        return [entry.completions.isEmpty ? nil : "Tab escolhe", entry.suggestion.isEmpty ? nil : "→ aceita o texto cinza"].compactMap(\.self).joined(separator: " · ")
+    }
+}
+
+private struct CompletionList: View {
+    let completions: [Completion]
+    @Binding var selection: Int
+    let choose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(completions.enumerated()), id: \.offset) { index, item in
+                SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
+                    Image(systemName: item.kind.symbol).frame(width: 18)
+                    Text(item.name).font(.custom("Fira Code", size: 13)).lineLimit(1).layoutPriority(1)
+                    Spacer(minLength: 12)
+                    Text(item.detail).font(.subheadline).opacity(0.7).lineLimit(1)
+                }
+            }
+        }
+        .padding(6)
+        .frame(maxWidth: 440)
+        .glassEffect(in: .rect(cornerRadius: 16))
+    }
+}
+
+private struct HistoryList: View {
+    let found: [HistoryEntry]
+    @Binding var selection: Int
+    let choose: () -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(found.enumerated()), id: \.offset) { index, item in
+                        SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
+                            Image(systemName: failed(item) ? "xmark.octagon.fill" : "clock").frame(width: 18)
+                            Text(item.command.replacing("\n", with: " ↩ ")).font(.custom("Fira Code", size: 13)).lineLimit(1)
+                            Spacer(minLength: 12)
+                            Text(details(item)).font(.subheadline).opacity(0.7).lineLimit(1).fixedSize()
+                        }
+                        .id(index)
+                    }
+                }
+            }
+            .onChange(of: selection) { proxy.scrollTo(selection) }
+        }
+        .overlay { if found.isEmpty { Text("Nada no histórico").foregroundStyle(.secondary) } }
+        .frame(height: min(max(CGFloat(found.count) * 30, 60), 240))
+        .padding(6)
+        .frame(maxWidth: 760)
+        .glassEffect(in: .rect(cornerRadius: 16))
+    }
+
+    private func failed(_ item: HistoryEntry) -> Bool { item.exitCode.map { $0 != 0 } ?? false }
+
+    private func details(_ item: HistoryEntry) -> String {
+        let time = item.date == .distantPast ? nil : item.date.formatted(.relative(presentation: .named).locale(Locale(identifier: "pt_BR")))
+        return [failed(item) ? "erro \(item.exitCode!)" : nil, item.project, time].compactMap(\.self).joined(separator: " · ")
+    }
+}
+
+private struct SuggestionRow<Content: View>: View {
+    let isSelected: Bool
+    let action: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) { content }
+                .padding(.horizontal, 10)
+                .frame(height: 30)
+                .contentShape(.rect)
+                .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))
+                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private extension Completion.Kind {
+    var symbol: String {
+        switch self {
+        case .command: "terminal"
+        case .subcommand: "chevron.right"
+        case .option: "minus"
+        case .file: "doc"
+        case .folder: "folder"
+        case .branch: "arrow.triangle.branch"
+        }
+    }
+}

@@ -82,11 +82,11 @@ Telas: v1, prompts 1, 2, 3 e 7.
 
 ### Fase 2: entrada inteligente
 Telas: v1, prompt 4.
-- [ ] Blocos de comando com saída, duração e código de saída.
-- [ ] Sugestão do histórico em cinza, lista de autocomplete com comandos, opções, arquivos e branches, e busca com ⌃R.
-- [ ] Classificador com testes que cobrem português, inglês, aliases, erros de digitação e casos ambíguos. O destino aparece antes do Return, e ⌘I troca.
-- [ ] Linguagem natural abre o Claude interativo, no próprio terminal da sessão, com o texto exato, incluindo aspas, `$`, crases e quebras de linha.
-- [ ] A entrada some quando um agente ou programa de tela cheia assume o terminal.
+- [x] Blocos de comando com saída, duração e código de saída.
+- [x] Sugestão do histórico em cinza, lista de autocomplete com comandos, opções, arquivos e branches, e busca com ⌃R.
+- [x] Classificador com testes que cobrem português, inglês, aliases, erros de digitação e casos ambíguos. O destino aparece antes do Return, e ⌘I troca.
+- [x] Linguagem natural abre o Claude interativo, no próprio terminal da sessão, com o texto exato, incluindo aspas, `$`, crases e quebras de linha.
+- [x] A entrada some quando um agente ou programa de tela cheia assume o terminal.
 
 ### Fase 3: agentes
 Telas: v1, prompt 6. v2, prompt 1.
@@ -158,3 +158,21 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **⌘K em agente** limpa o histórico do terminal e pede um redesenho. A conversa visível continua, porque é o agente que a desenha.
 
 **Pendente:** arrastar o divisor com o mouse. Os botões dos alertas foram acionados pelo `lldb`. A proporção foi testada editando o estado salvo.
+
+### Fase 2 (23/12/2026, `feat/fase-2-entrada`)
+
+| Critério | Evidência |
+|---|---|
+| Blocos | `false` mostra "✗ código 1 · 0,06 s"; `sleep 2 && echo fim` mostra "✓ 2,04 s" |
+| Sugestões | `git che` sugere em cinza o comando mais recente e lista `checkout` primeiro, por ser o mais usado. `→`, Tab, ↑ e ⌃R exercitados |
+| Classificador | 38 casos em `CoreTests/EntryTests.swift` |
+| Texto exato | O `argv` do processo `claude` saiu idêntico ao digitado, com aspas duplas e simples, `$HOME`, crases, `\`, `!!`, emoji e quebra de linha |
+| Entrada some | Com `vim` e com o Claude, a faixa mostra o estado do programa. Volta ao sair |
+
+- **O prompt do zsh é substituído:** a entrada é do app, então temas como o powerlevel10k não aparecem. O `.zshrc` continua carregando aliases, funções e `PATH`.
+- **Envio sem digitar:** o app manda o comando codificado, e um widget do zsh o decodifica e executa. Nada passa pela interpretação de teclas.
+- **Faixa de altura fixa** abaixo do terminal: trocar a entrada pela barra do agente não redimensiona o programa aberto.
+- **Histórico próprio** em `Application Support/Agent Terminal/history.jsonl`, só com leitura do dono, porque o do zsh não guarda projeto nem código de saída. O do zsh é só lido. Comando iniciado com espaço não é guardado.
+- **Opções no autocomplete:** descrições próprias em `completions.json` para os comandos mais comuns. Nos outros, aparecem as opções já usadas antes.
+
+**Limites:** quem não usa zsh tem um terminal comum, sem entrada. A linha entre blocos quebra se a janela diminuir depois. Uma palavra única mandada ao Claude com ⌘I, se for igual a um subcomando dele, como `update`, executa o subcomando.

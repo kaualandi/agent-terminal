@@ -1,0 +1,345 @@
+{
+ "brew": {
+  "subcommands": {
+   "cleanup": "Apagar versões antigas",
+   "doctor": "Procurar problemas",
+   "info": "Ver detalhes",
+   "install": "Instalar",
+   "list": "Listar o que está instalado",
+   "outdated": "Ver o que está desatualizado",
+   "search": "Procurar",
+   "services": "Gerenciar serviços",
+   "uninstall": "Remover",
+   "update": "Atualizar a lista de pacotes",
+   "upgrade": "Atualizar os pacotes"
+  }
+ },
+ "bun": {
+  "subcommands": {
+   "add": "Adicionar dependência",
+   "install": "Instalar dependências",
+   "remove": "Remover dependência",
+   "run": "Rodar script ou arquivo",
+   "test": "Rodar os testes"
+  }
+ },
+ "cargo": {
+  "subcommands": {
+   "add": "Adicionar dependência",
+   "build": "Compilar",
+   "check": "Verificar sem compilar tudo",
+   "clippy": "Apontar melhorias",
+   "fmt": "Formatar",
+   "new": "Criar projeto",
+   "run": "Compilar e rodar",
+   "test": "Rodar os testes"
+  }
+ },
+ "claude": {
+  "options": {
+   "": {
+    "--continue": "Continuar a última conversa",
+    "--model": "Escolher o modelo",
+    "--permission-mode": "Escolher o modo de permissão",
+    "--resume": "Retomar uma conversa"
+   }
+  },
+  "subcommands": {
+   "doctor": "Verificar a instalação",
+   "mcp": "Gerenciar servidores MCP",
+   "plugin": "Gerenciar plugins",
+   "update": "Atualizar"
+  }
+ },
+ "codex": {
+  "options": {
+   "": {
+    "--model": "Escolher o modelo"
+   }
+  },
+  "subcommands": {
+   "login": "Entrar na conta",
+   "mcp": "Gerenciar servidores MCP",
+   "resume": "Retomar uma conversa"
+  }
+ },
+ "curl": {
+  "options": {
+   "": {
+    "--data": "Corpo do envio",
+    "--header": "Cabeçalho",
+    "--location": "Seguir redirecionamentos",
+    "--output": "Salvar em arquivo",
+    "--request": "Método HTTP",
+    "--silent": "Sem barra de progresso"
+   }
+  }
+ },
+ "docker": {
+  "options": {
+   "logs": {
+    "--follow": "Acompanhar",
+    "--tail": "Só as últimas linhas"
+   },
+   "ps": {
+    "--all": "Incluir os parados",
+    "--quiet": "Só os identificadores"
+   },
+   "run": {
+    "--detach": "Rodar em segundo plano",
+    "--env": "Definir variável",
+    "--interactive": "Manter a entrada aberta",
+    "--name": "Dar um nome",
+    "--publish": "Expor uma porta",
+    "--rm": "Remover ao terminar",
+    "--tty": "Abrir um terminal",
+    "--volume": "Montar uma pasta"
+   }
+  },
+  "subcommands": {
+   "build": "Construir uma imagem",
+   "compose": "Gerenciar vários contêineres",
+   "cp": "Copiar arquivos",
+   "exec": "Rodar comando em um contêiner",
+   "images": "Listar imagens",
+   "inspect": "Ver detalhes",
+   "logs": "Ver a saída de um contêiner",
+   "network": "Gerenciar redes",
+   "ps": "Listar contêineres",
+   "pull": "Baixar imagem",
+   "push": "Enviar imagem",
+   "restart": "Reiniciar",
+   "rm": "Remover contêineres",
+   "rmi": "Remover imagens",
+   "run": "Criar e rodar um contêiner",
+   "start": "Iniciar",
+   "stop": "Parar",
+   "system": "Uso de disco e limpeza",
+   "volume": "Gerenciar volumes"
+  }
+ },
+ "gh": {
+  "subcommands": {
+   "auth": "Entrar na conta",
+   "browse": "Abrir no navegador",
+   "issue": "Gerenciar issues",
+   "pr": "Gerenciar pull requests",
+   "release": "Gerenciar versões",
+   "repo": "Gerenciar repositórios",
+   "run": "Ver execuções do Actions",
+   "workflow": "Gerenciar workflows"
+  }
+ },
+ "git": {
+  "options": {
+   "add": {
+    "--all": "Preparar tudo",
+    "--patch": "Escolher trechos"
+   },
+   "branch": {
+    "--all": "Incluir as remotas",
+    "--delete": "Apagar se já foi integrada",
+    "--move": "Renomear",
+    "--show-current": "Mostrar a atual"
+   },
+   "checkout": {
+    "-b": "Criar a branch e trocar para ela"
+   },
+   "commit": {
+    "--all": "Incluir arquivos rastreados",
+    "--amend": "Refazer o último commit",
+    "--fixup": "Marcar como correção de outro commit",
+    "--message": "Mensagem",
+    "--no-edit": "Manter a mensagem"
+   },
+   "diff": {
+    "--cached": "Só o que está preparado",
+    "--name-only": "Só os nomes",
+    "--stat": "Resumo por arquivo"
+   },
+   "fetch": {
+    "--all": "Todos os remotos",
+    "--prune": "Remover branches que sumiram"
+   },
+   "log": {
+    "--all": "Todas as branches",
+    "--graph": "Desenhar as ramificações",
+    "--oneline": "Uma linha por commit",
+    "--patch": "Mostrar as alterações"
+   },
+   "merge": {
+    "--abort": "Cancelar a integração",
+    "--no-ff": "Sempre criar commit",
+    "--squash": "Juntar em uma alteração só"
+   },
+   "pull": {
+    "--ff-only": "Só se não houver divergência",
+    "--rebase": "Reaplicar os seus commits"
+   },
+   "push": {
+    "--force-with-lease": "Sobrescrever se ninguém enviou antes",
+    "--set-upstream": "Ligar à branch remota",
+    "--tags": "Enviar as tags"
+   },
+   "rebase": {
+    "--abort": "Cancelar",
+    "--continue": "Seguir depois de resolver",
+    "--interactive": "Escolher o que fazer com cada commit",
+    "--onto": "Escolher a nova base"
+   },
+   "reset": {
+    "--hard": "Descartar também os arquivos",
+    "--mixed": "Manter os arquivos",
+    "--soft": "Manter arquivos e preparação"
+   },
+   "stash": {
+    "--include-untracked": "Incluir arquivos novos"
+   },
+   "switch": {
+    "--create": "Criar a branch e trocar para ela",
+    "--detach": "Ir para um commit"
+   }
+  },
+  "subcommands": {
+   "add": "Preparar alterações",
+   "bisect": "Achar o commit que causou um erro",
+   "blame": "Ver quem mudou cada linha",
+   "branch": "Listar, criar ou apagar branches",
+   "check-ignore": "Ver por que um arquivo é ignorado",
+   "checkout": "Trocar de branch ou restaurar arquivos",
+   "cherry": "Ver commits que faltam na outra branch",
+   "cherry-pick": "Aplicar commits de outra branch",
+   "clean": "Apagar arquivos não rastreados",
+   "clone": "Copiar um repositório",
+   "commit": "Gravar as alterações preparadas",
+   "config": "Ler ou mudar configurações",
+   "diff": "Comparar alterações",
+   "fetch": "Baixar sem integrar",
+   "init": "Criar um repositório",
+   "log": "Ver o histórico de commits",
+   "merge": "Integrar outra branch",
+   "mv": "Mover ou renomear arquivo",
+   "pull": "Baixar e integrar",
+   "push": "Enviar commits",
+   "rebase": "Reaplicar commits sobre outra base",
+   "reflog": "Ver por onde o HEAD passou",
+   "remote": "Gerenciar repositórios remotos",
+   "reset": "Desfazer commits ou preparação",
+   "restore": "Restaurar arquivos",
+   "revert": "Criar commit que desfaz outro",
+   "rm": "Remover arquivo do repositório",
+   "show": "Mostrar um commit",
+   "stash": "Guardar alterações para depois",
+   "status": "Ver o que mudou",
+   "submodule": "Gerenciar submódulos",
+   "switch": "Trocar de branch",
+   "tag": "Gerenciar tags",
+   "worktree": "Gerenciar pastas de trabalho"
+  }
+ },
+ "go": {
+  "subcommands": {
+   "build": "Compilar",
+   "fmt": "Formatar",
+   "get": "Adicionar dependência",
+   "mod": "Gerenciar módulos",
+   "run": "Compilar e rodar",
+   "test": "Rodar os testes",
+   "vet": "Apontar problemas"
+  }
+ },
+ "grep": {
+  "options": {
+   "": {
+    "--ignore-case": "Ignorar maiúsculas",
+    "--line-number": "Mostrar o número da linha",
+    "--recursive": "Procurar nas pastas"
+   }
+  }
+ },
+ "kubectl": {
+  "subcommands": {
+   "apply": "Aplicar um arquivo",
+   "delete": "Apagar recursos",
+   "describe": "Ver detalhes",
+   "exec": "Rodar comando em um pod",
+   "get": "Listar recursos",
+   "logs": "Ver a saída de um pod",
+   "port-forward": "Abrir uma porta local"
+  }
+ },
+ "ls": {
+  "options": {
+   "": {
+    "-a": "Incluir ocultos",
+    "-l": "Mostrar detalhes",
+    "-t": "Ordenar por data"
+   }
+  }
+ },
+ "npm": {
+  "options": {
+   "install": {
+    "--global": "Instalar para o usuário",
+    "--save-dev": "Só para desenvolvimento"
+   }
+  },
+  "subcommands": {
+   "audit": "Procurar vulnerabilidades",
+   "ci": "Instalar exatamente o que está travado",
+   "create": "Criar projeto a partir de um modelo",
+   "exec": "Rodar um pacote",
+   "init": "Criar o package.json",
+   "install": "Instalar dependências",
+   "link": "Ligar pacote local",
+   "outdated": "Ver o que está desatualizado",
+   "publish": "Publicar o pacote",
+   "run": "Rodar um script do projeto",
+   "start": "Rodar o script start",
+   "test": "Rodar os testes",
+   "uninstall": "Remover dependência",
+   "update": "Atualizar dependências"
+  }
+ },
+ "pnpm": {
+  "options": {
+   "install": {
+    "--global": "Instalar para o usuário",
+    "--save-dev": "Só para desenvolvimento"
+   }
+  },
+  "subcommands": {
+   "audit": "Procurar vulnerabilidades",
+   "ci": "Instalar exatamente o que está travado",
+   "create": "Criar projeto a partir de um modelo",
+   "exec": "Rodar um pacote",
+   "init": "Criar o package.json",
+   "install": "Instalar dependências",
+   "link": "Ligar pacote local",
+   "outdated": "Ver o que está desatualizado",
+   "publish": "Publicar o pacote",
+   "run": "Rodar um script do projeto",
+   "start": "Rodar o script start",
+   "test": "Rodar os testes",
+   "uninstall": "Remover dependência",
+   "update": "Atualizar dependências"
+  }
+ },
+ "swift": {
+  "subcommands": {
+   "build": "Compilar",
+   "package": "Gerenciar pacotes",
+   "run": "Compilar e rodar",
+   "test": "Rodar os testes"
+  }
+ },
+ "yarn": {
+  "subcommands": {
+   "add": "Adicionar dependência",
+   "install": "Instalar dependências",
+   "remove": "Remover dependência",
+   "run": "Rodar um script do projeto",
+   "upgrade": "Atualizar dependências"
+  }
+ }
+}

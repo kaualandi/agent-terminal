@@ -5,6 +5,9 @@ public enum ShellEvent: Equatable, Sendable {
     case prompt(directory: String)
     case started(command: String, directory: String)
     case finished(exitCode: Int)
+    /// O shell espera um comando. `text` vem preenchido quando ele devolve a linha para revisão.
+    case ready(text: String)
+    case names(Set<String>, historyFile: String)
 
     public static let channel = "agent-terminal://shell"
 
@@ -27,8 +30,17 @@ public enum ShellEvent: Equatable, Sendable {
         case "end":
             guard let code = fields["code"].flatMap({ Int($0) }) else { return nil }
             self = .finished(exitCode: code)
+        case "ready":
+            self = .ready(text: fields["text"] ?? "")
+        case "names":
+            self = .names(Set((fields["list"] ?? "").split(separator: " ").map(String.init)), historyFile: fields["history"] ?? "")
         default:
             return nil
         }
+    }
+
+    /// Bytes que fazem a integração executar `command` exatamente como está.
+    public static func submission(of command: String) -> String {
+        "\u{1b}[9001~" + command.utf8.map { String(format: "%%%02X", $0) }.joined() + ";"
     }
 }

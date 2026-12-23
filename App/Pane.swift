@@ -14,12 +14,17 @@ final class Pane: Identifiable {
     private(set) var agent: Agent?
     private(set) var activity = AgentActivity.idle
     private(set) var memory: UInt64 = 0
+    /// A entrada aparece quando o shell espera um comando e some quando um programa assume o terminal.
+    private(set) var showsEntry = false
+    let entry = Entry()
     private var terminalTitle = ""
     var search: Search?
 
     struct Search: Equatable { var query = ""; var total: Int?; var selected: Int? }
 
     @ObservationIgnored private let token = UUID().uuidString
+    @ObservationIgnored private var isReady = false
+    @ObservationIgnored private var started = Date.now
     @ObservationIgnored private var device: dev_t?
     @ObservationIgnored var onFocus: () -> Void = {}
     @ObservationIgnored var onExit: () -> Void = {}
@@ -40,6 +45,23 @@ final class Pane: Identifiable {
         terminal = TerminalView(directory: directory, environment: environment)
         repository = Repository(containing: directory)
         terminal.onEvent = { [weak self] in self?.handle($0) }
+        terminal.onRedirectInput = { [weak self] in
+            guard let self, self.showsEntry else { return false }
+            self.entry.focusRequest += 1
+            return true
+        }
+        entry.pane = self
+    }
+
+    /// Só o zsh recebe a nossa integração. Outros shells funcionam como terminal comum, sem a faixa da entrada.
+    static let hasIntegration = getpwuid(getuid()).map { String(cString: $0.pointee.pw_shell).hasSuffix("/zsh") } ?? false
+
+    /// Executa o comando exato no shell. Devolve `false` se ele ainda está ocupado.
+    func run(_ command: String) -> Bool {
+        guard isReady else { return false }
+        isReady = false
+        terminal.send(ShellEvent.submission(of: command))
+        return true
     }
 
     var isRunning: Bool { command != nil || agent != nil }
@@ -74,8 +96,24 @@ final class Pane: Identifiable {
                 command = nil
                 setAgent(nil)
                 if self.directory != directory || repository != Repository(containing: directory) { self.directory = directory }
-            case .started(let command, _): self.command = command
-            case .finished: command = nil
+            case .started(let command, _):
+                self.command = command
+                isReady = false
+                started = .now
+                // Comando rápido não tira a entrada do lugar: o que for digitado enquanto isso já é o próximo.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                    if let self, !self.isReady { self.showsEntry = false }
+                }
+            case .finished(let code):
+                if let command { HistoryStore.shared.add(.init(command: command, date: started, directory: directory, project: project, exitCode: code)) }
+                command = nil
+            case .ready(let text):
+                isReady = true
+                showsEntry = true
+                if !text.isEmpty { entry.text = text }
+            case .names(let names, let file):
+                entry.names = names
+                HistoryStore.shared.load(shellFile: file)
             }
         case .message(AgentEvent.channel, let body):
             guard let event = AgentEvent(body: body), command != nil else { return }

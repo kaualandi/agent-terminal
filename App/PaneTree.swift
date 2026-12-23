@@ -66,8 +66,12 @@ private struct PaneView: View {
         let divided = session.panes.count > 1
         VStack(spacing: 0) {
             if divided { header }
-            TerminalHost(terminal: pane.terminal, focused: focused && pane.search == nil)
+            TerminalHost(terminal: pane.terminal, focused: focused && pane.search == nil && !pane.showsEntry)
                 .overlay(alignment: .topTrailing) { if pane.search != nil { SearchBar(pane: pane) } }
+            // Altura fixa: trocar a entrada pelo estado do programa não redimensiona o terminal.
+            if Pane.hasIntegration {
+                Color.clear.frame(height: 64).overlay(alignment: .bottom) { if focused { PaneFooter(pane: pane) } }.zIndex(1)
+            }
         }
         .opacity(focused || !divided ? 1 : 0.6)
         .background(Color.terminal)

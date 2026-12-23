@@ -2,7 +2,8 @@
 # O OSC 777 leva um segredo por sessão, senão um `cat` em arquivo malicioso poderia fingir ser o shell.
 typeset -g _at_token=$AGENT_TERMINAL_TOKEN
 unset AGENT_TERMINAL_TOKEN
-typeset -g _at_running=
+typeset -g _at_running= _at_started= _at_known=
+zmodload zsh/datetime zsh/parameter
 
 _at_encode() {
   emulate -L zsh
@@ -23,30 +24,84 @@ _at_emit() {
   print -rn -- $'\e]777;notify;agent-terminal://shell;'"$_at_token;$out"$'\a' > $TTY
 }
 
+# Rodapé do bloco: resultado e duração do comando, seguidos de uma linha fina.
+_at_footer() {
+  emulate -L zsh
+  local code=$1 label
+  float elapsed=$(( EPOCHREALTIME - _at_started ))
+  integer whole=$(( elapsed ))
+  if (( elapsed < 60 )); then
+    printf -v label '%.*f s' $(( elapsed < 10 ? 2 : 0 )) $elapsed; label=${label/./,}
+  elif (( whole < 3600 )); then label="$(( whole / 60 )) min $(( whole % 60 )) s"
+  else label="$(( whole / 3600 )) h $(( whole / 60 % 60 )) min"; fi
+  case $code in
+    0) print -rn -- $'\e[2m✓ '"$label" ;;
+    130) print -rn -- $'\e[2m⌃C interrompido · '"$label" ;;
+    *) print -rn -- $'\e[31m✗ código '"$code"$' ·\e[0;2m '"$label" ;;
+  esac
+  print -rn -- $'\e[0m\n\e[90;2m'"${(l:COLUMNS::─:)}"$'\e[0m\n'
+}
+
+# Nomes que o shell sabe executar. Só vai de novo quando algum conjunto muda de tamanho.
+_at_names() {
+  local key="$PATH|${#commands}|${#aliases}|${#functions}|${#builtins}"
+  [[ $key == $_at_known ]] && return
+  _at_known=$key
+  local -aU names=(${(k)commands} ${(k)aliases} ${(k)builtins} ${(k)reswords} ${${(k)functions}:#_*})
+  names=(${names:#*[[:space:]]*})
+  _at_emit names list "${(j: :)names}" history "$HISTFILE"
+}
+
 _at_precmd() {
   local code=$?
   if [[ -n $_at_running ]]; then
-    _at_running=
     print -n "\e]133;D;$code\a" > $TTY
+    [[ $_at_running == (clear|reset) ]] || _at_footer $code > $TTY
+    _at_running=
     _at_emit end code $code
   fi
-  # As marcas ficam no próprio PS1, para sobreviverem a cada redesenho do prompt.
-  [[ $PS1 == *'133;A'* ]] || PS1=$'%{\e]133;A;cl=line\a%}'$PS1$'%{\e]133;B\a%}'
+  # A entrada é do app: o prompt fica vazio até o envio. As marcas OSC 133 vão no PS1 para sobreviver a redesenhos.
+  PS1=$'%{\e]133;A;cl=line\a\e[?25l%}%{\e]133;B\a%}' RPS1=
   print -rn -- $'\e]7;kitty-shell-cwd://'"${HOST//[[:cntrl:]]}${PWD//[[:cntrl:]]}"$'\a' > $TTY
   _at_emit prompt cwd "$PWD"
+  _at_names
 }
 
 _at_preexec() {
-  _at_running=1
-  print -n '\e]133;C\a' > $TTY
+  _at_running=${1%%[[:space:]]#} _at_started=$EPOCHREALTIME
+  print -n '\e[?25h\e]133;C\a' > $TTY
   _at_emit start cmd "$1" cwd "$PWD"
+}
+
+# Pronto para receber um comando. O texto só existe quando o zsh devolve a linha, como em `!!` com HIST_VERIFY.
+_at_ready() {
+  local text=$BUFFER
+  BUFFER=
+  _at_emit ready text "$text"
+}
+
+# O app envia `ESC [ 9001 ~`, o comando em %XX e um `;`. Assim o texto chega igual, sem passar por teclas.
+_at_submit() {
+  local char text=
+  while read -k 1 char; do
+    [[ $char == ';' ]] && break
+    text+=$char
+  done
+  PS1=$'%{\e]133;A;cl=line\a%}%B%F{blue}❯%f%b %{\e]133;B\a%}'
+  BUFFER=${(g::)${text//\%/\\x}} CURSOR=${#BUFFER} POSTDISPLAY=
+  zle reset-prompt
+  zle .accept-line
 }
 
 # Entra por último, depois que o .zshrc montou os ganchos dele.
 _at_install() {
-  local code=$?
+  local code=$? map
   precmd_functions=(${precmd_functions:#_at_install} _at_precmd)
   preexec_functions+=(_at_preexec)
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget line-init _at_ready
+  zle -N _at_submit
+  for map in emacs viins vicmd; do bindkey -M $map '\e[9001~' _at_submit; done
   unfunction _at_install
   (exit $code); _at_precmd
 }
