@@ -1,0 +1,126 @@
+# Goal: construir o Agent Terminal em SwiftUI
+
+Um goal por fase, uma branch por fase. O texto abaixo funciona no Claude Code e no Codex. Para a fase seguinte, troque só o número.
+
+## Prompt para colar
+
+```text
+/goal Conclua TODAS as fases do arquivo GOAL.md do projeto Agent Terminal, um terminal nativo de macOS em SwiftUI para rodar agentes de código.
+
+Antes de começar, leia por inteiro: GOAL.md (regras e critérios), README.md (decisões técnicas) e, em design/, os prompts das telas desta fase. Se existir design/agent-terminal.pen, ele é a referência visual. Se não existir, siga o texto dos prompts.
+
+A fase está concluída quando TODOS os critérios de aceite dela em GOAL.md foram atendidos e a conversa mostra a evidência de cada um:
+1. A saída do build e dos testes, os dois com código de saída 0, executados depois da última alteração.
+2. Para cada critério, o comando executado e o resultado, ou a captura de tela do app real rodando.
+3. O trabalho commitado na branch da fase, com git status limpo.
+4. A seção "Progresso" do GOAL.md atualizada com o que foi feito, as medições e o que ficou pendente.
+
+Restrições:
+- Faça só esta fase. Não adiante recursos das próximas.
+- Siga as "Regras" do GOAL.md.
+- Não marque como atendido um critério que não foi exercitado no app real. Compilar não é evidência de que funciona.
+- Não enfraqueça, pule ou apague testes e critérios para concluir.
+
+Pare e me devolva o controle, explicando o motivo com evidência, se: um critério se mostrar impossível com a stack definida; for preciso mudar uma decisão do README; for necessária uma permissão ou credencial que só eu posso dar; ou depois de 40 turnos.
+```
+
+## Regras
+
+**Stack**
+- Swift 6 e SwiftUI, macOS 26 ou superior, projeto gerado com XcodeGen (`project.yml` versionado, `.xcodeproj` ignorado).
+- SwiftUI é o padrão. AppKit só onde o SwiftUI não resolve: superfície do terminal, editor de texto (`NSTextView`) e painel da ilha (`NSPanel`).
+- Liquid Glass com as APIs nativas (`glassEffect`, `GlassEffectContainer`, `NavigationSplitView`, `.toolbar`). Não recriar vidro na mão.
+- Terminal: `libghostty` completo, o mesmo que o app Ghostty usa (`include/ghostty.h`), fixado em um commit. A API ainda muda, então todo acesso a ela fica em um único módulo.
+- Outras dependências só com justificativa no commit. Nenhum código do Warp (AGPL) nem do Openbar (GPL).
+
+**Código**
+- O mínimo que resolve. Sem protocolo com uma única implementação, sem camadas "para depois".
+- Estado com `@Observable`. Saída do terminal nunca passa pelo estado do SwiftUI.
+- Lógica com regras (comando ou linguagem natural, estados do agente, cafeína, parser de eventos) fica separada da interface e tem testes com Swift Testing.
+- App sem sandbox, porque precisa abrir shells e processos.
+
+**Agentes**
+- Claude Code e Codex sempre rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos.
+
+**Segurança**
+- Texto do usuário vai para processos como argumento, nunca montado em uma string de shell sem escape.
+- Tudo que chega pelo terminal (OSC, nomes de arquivo, Markdown) é conteúdo não confiável.
+- Não alterar `~/.claude`, `~/.codex`, `~/.zshrc` nem outra configuração global. Se for indispensável, parar e perguntar.
+- Pedidos de permissão nunca são aprovados por falha ou tempo esgotado.
+
+**Git**
+- Branch `feat/fase-N-nome`, a partir da main atualizada. Commits focados, título em inglês com prefixo convencional e corpo em português explicando o porquê. Sem coautoria nem menção a assistentes.
+- Push só se já houver um remoto. Não criar repositório remoto e não fazer merge.
+
+**Ambiente**
+- Verificado em 22/12/2026: Xcode 27.3, Swift 6.4.4, XcodeGen e jq instalados. Falta o Zig: o Ghostty atual exige 0.17.0 ou superior. Pode instalar com Homebrew.
+
+## Fases
+
+### Fase 0: provar a base
+Protótipo de uma janela simples, sem design. Responde se a stack funciona antes de investir na interface.
+- [ ] Repositório git iniciado, com a documentação atual no primeiro commit da main e o resto na branch da fase.
+- [ ] `xcodegen generate`, build e testes rodam por um único script, `script/check`.
+- [ ] Uma janela SwiftUI roda zsh pelo `libghostty`, com Fira Code embutida e ligaduras visíveis em captura de tela.
+- [ ] `vim`, `htop` ou `top`, redimensionamento, acentos, emoji, copiar e colar funcionam.
+- [ ] O Claude Code abre e responde dentro do app.
+- [ ] Os eventos do plugin `claude-code-warp` chegam ao app como dados estruturados: prompt enviado, permissão pedida e fim.
+- [ ] Está demonstrado como o app descobre início, fim e código de saída de cada comando. A Fase 2 depende disso.
+- [ ] Memória medida com `footprint`: 1 e 8 shells ociosos, e 8 shells depois de imprimir 100 mil linhas em cada. Depois de abrir e fechar 50 abas, o consumo volta a até 20% do inicial.
+- [ ] Meta proposta: até 300 MB com 8 shells ociosos. Se não der, registrar o número real e onde está a memória.
+
+### Fase 1: janela
+Telas: v1, prompts 1, 2, 3 e 7.
+- [ ] Sidebar com sessões agrupadas por projeto e memória real por sessão, somando os processos filhos.
+- [ ] Toolbar, light e dark, comparados com o design em captura de tela.
+- [ ] ⌘T, ⌘W, ⌘D, ⌘⇧D, ⌘K, ⌘F e ⌘1 a ⌘9 funcionam. ⌘W confirma se houver processo rodando.
+- [ ] ⌘K com o Claude aberto não envia `/clear`.
+- [ ] Ao fechar e reabrir o app, voltam a janela (posição e tamanho), projetos, abas, ordem, divisões com proporções, pasta de cada painel e o painel em foco.
+- [ ] O mesmo vale depois de `kill -9` no app: o estado é salvo a cada mudança, não só ao sair.
+- [ ] Painel que tinha Claude ou Codex volta como shell na mesma pasta, sem reabrir o agente.
+- [ ] Sair com agente trabalhando pede confirmação.
+
+### Fase 2: entrada inteligente
+Telas: v1, prompt 4.
+- [ ] Blocos de comando com saída, duração e código de saída.
+- [ ] Sugestão do histórico em cinza, lista de autocomplete com comandos, opções, arquivos e branches, e busca com ⌃R.
+- [ ] Classificador com testes que cobrem português, inglês, aliases, erros de digitação e casos ambíguos. O destino aparece antes do Return, e ⌘I troca.
+- [ ] Linguagem natural abre o Claude interativo, no próprio terminal da sessão, com o texto exato, incluindo aspas, `$`, crases e quebras de linha.
+- [ ] A entrada some quando um agente ou programa de tela cheia assume o terminal.
+
+### Fase 3: agentes
+Telas: v1, prompt 6. v2, prompt 1.
+- [ ] Estado de cada sessão para Claude Code e Codex, incluindo interrupção com Esc e processo encerrado à força.
+- [ ] Notificação do macOS abre a sessão certa. ⌘⇧A vai para quem está aguardando.
+- [ ] Cafeína nos três modos, comprovada com `pmset -g assertions` antes, durante e depois de um agente trabalhar.
+
+### Fase 4: arquivos
+Telas: v1, prompts 5, 8 e o visualizador do 11.
+- [ ] Árvore com estado do git, filtro e arrastar para o terminal.
+- [ ] Editor de texto puro, com salvar e tratamento de conflito testado com alteração externa.
+- [ ] Markdown renderizado sem executar HTML nem baixar imagens remotas. Quick Look com espaço.
+- [ ] Arquivos abertos no visualizador e pastas expandidas na árvore também voltam ao reabrir o app.
+- [ ] Anexos e voz chegam ao campo do Claude.
+- [ ] Painel de alterações com diff real do git e criação de commit.
+
+### Fase 5: ilha no notch
+Telas: v2, prompt 2.
+- [ ] Todos os estados, em Mac com notch e na versão em cápsula.
+- [ ] Permitir e Negar funcionam de verdade no Claude Code e no Codex.
+- [ ] Com o app fechado ou travado, o pedido aparece no terminal e nada é aprovado.
+- [ ] A ilha nunca tira o foco do teclado do app em uso.
+
+### Fase 6: servidor remoto
+Telas: v1, prompt 9.
+- [ ] Blocos, autocomplete e histórico em bash e zsh por SSH, sem instalar nada permanente no servidor.
+- [ ] O selo do servidor fica visível junto da entrada durante toda a sessão remota.
+
+### Fase 7: acabamento
+Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
+- [ ] Nova sessão com worktree, estado vazio, paleta de comandos e ajustes.
+- [ ] VoiceOver, navegação por teclado, Reduzir Transparência e Reduzir Movimento.
+- [ ] Repetir as medições da Fase 0 com o app completo e comparar.
+
+## Progresso
+
+Nada iniciado.
