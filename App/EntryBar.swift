@@ -7,7 +7,7 @@ struct PaneFooter: View {
 
     var body: some View {
         Group {
-            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.isRunning { running }
+            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.agent != nil { AgentBar(pane: pane) } else if pane.isRunning { running }
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
@@ -31,6 +31,7 @@ private struct EntryBar: View {
     @Bindable var entry: Entry
     @FocusState private var focused: Bool
     @State private var width: CGFloat = 0
+    @State private var cursor: TextSelection?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -40,7 +41,11 @@ private struct EntryBar: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onAppear { focused = true }
-        .onChange(of: entry.focusRequest) { focused = true }
+        .onChange(of: entry.focusRequest) {
+            focused = true
+            // Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
+            DispatchQueue.main.async { cursor = TextSelection(insertionPoint: entry.text.endIndex) }
+        }
     }
 
     private var bar: some View {
@@ -76,7 +81,7 @@ private struct EntryBar: View {
     }
 
     private var field: some View {
-        TextField(entry.isSearching ? "Buscar no histórico" : "Digite um comando ou peça algo ao Claude", text: $entry.text, axis: .vertical)
+        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : "Digite um comando ou peça algo ao Claude", text: $entry.text, selection: $cursor, axis: .vertical)
             .textFieldStyle(.plain)
             .font(.custom("Fira Code", size: 13))
             .lineLimit(1...8)

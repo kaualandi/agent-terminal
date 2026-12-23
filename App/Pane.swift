@@ -29,6 +29,11 @@ final class Pane: Identifiable {
     let entry = Entry()
     private var terminalTitle = AgentTitle("") { didSet { titleChanged(from: oldValue) } }
     var search: Search?
+    /// Anexos escolhidos, ainda fora do campo do agente.
+    var attachments: [URL] = []
+    var attachmentError: String?
+    var dictation: Dictation?
+    private(set) var isDropTarget = false
 
     struct Search: Equatable { var query = ""; var total: Int?; var selected: Int? }
 
@@ -63,6 +68,7 @@ final class Pane: Identifiable {
             self.entry.focusRequest += 1
             return true
         }
+        terminal.onDrop = { [weak self] in self?.insert(files: $0) ?? false }
         entry.pane = self
     }
 
@@ -142,6 +148,7 @@ final class Pane: Identifiable {
         case .openURL(let text):
             if let url = URL(string: text), ["http", "https", "mailto"].contains(url.scheme) { NSWorkspace.shared.open(url) }
         case .focused: onFocus()
+        case .dropTarget(let isOver): isDropTarget = isOver
         case .answerKey: if case .needsYou = activity { settle(after: 2) }
         case .exited: onExit()
         default: break

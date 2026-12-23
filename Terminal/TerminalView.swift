@@ -13,6 +13,8 @@ public enum TerminalEvent {
     case focused
     /// Return, Esc ou um número: o que responde a um pedido do agente.
     case answerKey
+    /// Arquivos sobre o terminal, prestes a ser soltos.
+    case dropTarget(Bool)
     case bell
     case exited
 }
@@ -320,7 +322,13 @@ public final class TerminalView: NSView {
 
     // MARK: Arrastar e soltar
 
-    public override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { .copy }
+    public override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        onEvent(.dropTarget(true))
+        return .copy
+    }
+
+    public override func draggingExited(_ sender: (any NSDraggingInfo)?) { onEvent(.dropTarget(false)) }
+    public override func draggingEnded(_ sender: any NSDraggingInfo) { onEvent(.dropTarget(false)) }
 
     public override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         let pasteboard = sender.draggingPasteboard

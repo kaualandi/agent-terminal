@@ -67,6 +67,13 @@ private struct PaneView: View {
         VStack(spacing: 0) {
             if divided { header }
             TerminalHost(terminal: pane.terminal, focused: focused && pane.search == nil && !pane.showsEntry)
+                .overlay {
+                    if pane.isDropTarget {
+                        RoundedRectangle(cornerRadius: 12).fill(.tint.opacity(0.12)).stroke(.tint, lineWidth: 2).padding(8)
+                            .overlay { Label("Soltar para inserir o caminho", systemImage: "arrow.down.doc").padding(12).glassEffect() }
+                            .allowsHitTesting(false)
+                    }
+                }
                 .overlay(alignment: .topTrailing) { if pane.search != nil { SearchBar(pane: pane) } }
             // Altura fixa: trocar a entrada pelo estado do programa não redimensiona o terminal.
             if Pane.hasIntegration {

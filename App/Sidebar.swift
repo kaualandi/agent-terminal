@@ -5,8 +5,18 @@ struct Sidebar: View {
     @State private var collapsed: Set<String> = []
 
     var body: some View {
+        @Bindable var files = model.files
+        VStack(spacing: 8) {
+            Picker("Mostrar", selection: $files.showsTree) { Text("Sessões").tag(false); Text("Arquivos").tag(true) }
+                .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 12)
+            if files.showsTree { FileTree(files: files) } else { sessions }
+            footer
+        }
+    }
+
+    private var sessions: some View {
         @Bindable var model = model
-        List(selection: $model.focusedPane) {
+        return List(selection: $model.focusedPane) {
             ForEach(model.projects) { project in
                 Section(project.id, isExpanded: expanded(project.id)) {
                     ForEach(project.panes) { pane in
@@ -17,7 +27,6 @@ struct Sidebar: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { footer }
     }
 
     private func expanded(_ project: String) -> Binding<Bool> {

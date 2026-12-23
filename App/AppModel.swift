@@ -12,12 +12,15 @@ final class AppModel {
     struct Project: Identifiable { let id: String; let panes: [Pane] }
 
     let caffeine = CaffeineControl()
+    let files: Files
     @ObservationIgnored private let stateFile: URL
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init() {
         let folder = URL.applicationSupportDirectory.appending(path: "Agent Terminal")
         stateFile = folder.appending(path: "state.json")
+        let saved = SavedState.load(from: stateFile)
+        files = Files(restoring: saved.files)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try TerminalRuntime.shared.start(configFile: Self.configuration(in: folder))
@@ -28,7 +31,6 @@ final class AppModel {
         TerminalRuntime.shared.confirmPaste = { text in
             confirm("Colar este texto?", "Ele tem quebras de linha e pode executar comandos assim que for colado:\n\n\(text.prefix(400))", action: "Colar")
         }
-        let saved = SavedState.load(from: stateFile)
         windowFrame = saved.window
         sessions = saved.sessions.map(Session.init(restoring:))
         panes.forEach(connect)
@@ -108,12 +110,29 @@ final class AppModel {
     }
 
     func requestClose() {
+        if let document = files.focusedDocument { files.close(document); return }
         guard let pane = selected?.focused else { return }
         if pane.isRunning, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
         close(pane)
     }
 
+    // MARK: Conversa com o agente
+
+    var canSendToAgent: Bool { selected.map { $0.focused.showsEntry || $0.focused.agent != nil } ?? false }
+
+    func sendToAgent(_ text: String) { selected?.focused.insert(text, forAgent: true) }
+
+    func focusTerminal() {
+        guard let pane = selected?.focused else { return }
+        if pane.showsEntry { pane.entry.focusRequest += 1 } else { pane.terminal.window?.makeFirstResponder(pane.terminal) }
+    }
+
+    /// Agente que está trabalhando no projeto do visualizador, o provável autor de uma mudança no disco.
+    var workingAgent: String? { panes.first { $0.agent != nil && ($0.repository?.root ?? $0.directory) == files.root }?.kind }
+
     func confirmQuit() -> Bool {
+        let unsaved = files.documents.filter(\.isDirty).map { "• \($0.name)" }
+        if !unsaved.isEmpty, !confirm("Encerrar sem salvar?", "As mudanças nestes arquivos serão perdidas:\n\n\(unsaved.joined(separator: "\n"))", action: "Encerrar") { return false }
         let working = panes.filter(\.status.isBusy)
         guard !working.isEmpty else { return true }
         let names = working.map { "• \($0.title)" }.joined(separator: "\n")
@@ -150,7 +169,7 @@ final class AppModel {
     /// Grava agora e de novo a cada mudança em qualquer dado lido aqui. Sobrevive a `kill -9`.
     private func save() {
         let state = withObservationTracking {
-            SavedState(window: windowFrame, sessions: sessions.map(\.saved), selected: selectedID)
+            SavedState(window: windowFrame, sessions: sessions.map(\.saved), selected: selectedID, files: files.saved)
         } onChange: { [weak self] in
             DispatchQueue.main.async { self?.save() }
         }

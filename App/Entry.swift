@@ -46,6 +46,14 @@ final class Entry {
         if pane.run(destination == .agent ? Destination.agentCommand(text) : text) { clear() }
     }
 
+    /// Acrescenta ao que já está escrito.
+    func insert(_ new: String, forAgent: Bool) {
+        if isSearching { stopSearch() }
+        text += (text.isEmpty || text.last!.isWhitespace ? "" : " ") + new
+        if forAgent { forced = .agent; refresh() }
+        focusRequest += 1
+    }
+
     func clear() {
         text = ""
         forced = nil

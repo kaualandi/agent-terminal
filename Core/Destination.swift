@@ -39,4 +39,9 @@ public enum Destination: Equatable, Sendable {
     public static func agentCommand(_ text: String) -> String {
         "claude " + (text.hasPrefix("-") ? "-- " : "") + quote(text)
     }
+
+    /// Texto que veio de arquivo ou nome de arquivo, sem caracteres de controle que o terminal interpretaria.
+    public static func printable(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 == "\n" || $0 == "\t" || $0.properties.generalCategory != .control }))
+    }
 }

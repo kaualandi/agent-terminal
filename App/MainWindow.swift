@@ -15,7 +15,13 @@ struct MainWindow: View {
                 .navigationTitle(model.selected?.focused.title ?? "Agent Terminal")
                 .navigationSubtitle(subtitle)
                 .toolbar { toolbar }
+                .inspector(isPresented: showsPanel) {
+                    FilePanel(files: model.files).inspectorColumnWidth(min: 360, ideal: 520, max: 900)
+                }
         }
+        .overlay { if let url = model.files.peek { PeekView(url: url, files: model.files) } }
+        .onChange(of: model.selected?.focused.directory, initial: true) { followProject() }
+        .onChange(of: model.selected?.focused.repository) { followProject() }
         .frame(minWidth: 760, minHeight: 480)
         .background(WindowFrame(frame: Bindable(model).windowFrame))
         .onChange(of: scheme, initial: true) { applyTheme() }
@@ -32,6 +38,15 @@ struct MainWindow: View {
                 Button("Nova aba") { model.newTab() }
             }
         }
+    }
+
+    private var showsPanel: Binding<Bool> {
+        Binding { model.files.panel != nil } set: { if !$0 { model.files.panel = nil } }
+    }
+
+    private func followProject() {
+        guard let pane = model.selected?.focused else { return }
+        model.files.follow(directory: pane.directory, repository: pane.repository)
     }
 
     private var subtitle: String {

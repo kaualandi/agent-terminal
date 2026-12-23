@@ -28,9 +28,19 @@ public struct SavedState: Codable, Equatable, Sendable {
     public var window: CGRect?
     public var sessions: [Session]
     public var selected: UUID?
+    public var files: Files?
 
-    public init(window: CGRect? = nil, sessions: [Session] = [], selected: UUID? = nil) {
-        (self.window, self.sessions, self.selected) = (window, sessions, selected)
+    public struct Files: Codable, Equatable, Sendable {
+        public var open: [String]
+        public var selected: String?
+        public var expanded: [String]
+        public init(open: [String] = [], selected: String? = nil, expanded: [String] = []) {
+            (self.open, self.selected, self.expanded) = (open, selected, expanded)
+        }
+    }
+
+    public init(window: CGRect? = nil, sessions: [Session] = [], selected: UUID? = nil, files: Files? = nil) {
+        (self.window, self.sessions, self.selected, self.files) = (window, sessions, selected, files)
     }
 
     public static func load(from file: URL) -> SavedState {

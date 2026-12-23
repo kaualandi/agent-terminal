@@ -97,11 +97,11 @@ Telas: v1, prompt 6. v2, prompt 1.
 ### Fase 4: arquivos
 Telas: v1, prompts 5, 8 e o visualizador do 11.
 - [ ] Árvore com estado do git, filtro e arrastar para o terminal.
-- [ ] Editor de texto puro, com salvar e tratamento de conflito testado com alteração externa.
-- [ ] Markdown renderizado sem executar HTML nem baixar imagens remotas. Quick Look com espaço.
-- [ ] Arquivos abertos no visualizador e pastas expandidas na árvore também voltam ao reabrir o app.
+- [x] Editor de texto puro, com salvar e tratamento de conflito testado com alteração externa.
+- [x] Markdown renderizado sem executar HTML nem baixar imagens remotas. Quick Look com espaço.
+- [x] Arquivos abertos no visualizador e pastas expandidas na árvore também voltam ao reabrir o app.
 - [ ] Anexos e voz chegam ao campo do Claude.
-- [ ] Painel de alterações com diff real do git e criação de commit.
+- [x] Painel de alterações com diff real do git e criação de commit.
 
 ### Fase 5: ilha no notch
 Telas: v2, prompt 2.
@@ -201,3 +201,24 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 **Pendente:** autorizar o Agent Terminal em Ajustes do Sistema > Notificações e comprovar que o clique abre a sessão certa. O popover da cafeína foi conferido em captura, mas os modos Desligado e Ligado foram trocados pela preferência salva, reabrindo o app, e não pelo clique.
 
 **Limite:** o Codex que falha aparece como "Ocioso", não como "Falhou", porque ele não informa o erro.
+
+### Fase 4 (23/12/2026, `feat/fase-4-arquivos`): faltam dois critérios
+
+| Critério | Evidência |
+|---|---|
+| Árvore | Pastas, marcas `M` e `U` e filtro conferidos com o `git status`. **O arrasto não foi exercitado** |
+| Editor | ⌘S grava. Com edição pendente e `echo >>` por fora, ⌘S não toca no disco e a faixa aparece. Comparar, Manter a minha versão e Usar a do disco exercitados |
+| Codificação | Arquivo Latin-1 editado e salvo: `é` continua sendo o byte `e9`. CRLF, BOM, links e permissões em `CoreTests/FileTests.swift` |
+| Markdown | `<script>` aparece como texto e a imagem remota vira só o endereço |
+| Quick Look | Espaço mostra imagem com dimensões. Texto aparece como texto, sem renderizar HTML |
+| Restauração | Depois de encerrar o app, voltam os dois arquivos abertos e as duas pastas expandidas |
+| Anexos | Imagem da área de transferência chega ao Claude como `[Image #1]`. **A voz não foi exercitada** |
+| Alterações | Diff de 2 arquivos (+10 −2) igual ao do git. O commit levou só os arquivos da lista e deixou o repositório limpo |
+
+- **Conflito:** `Core/OpenFile.swift` compara o disco com a última leitura antes de gravar. Nenhum dos lados é sobrescrito sem escolha.
+- **Arquivo acima de 5 MB:** abre 1 MB por vez, somente leitura.
+- **Cores de sintaxe:** uma expressão comum a todas as linguagens, só no trecho visível.
+- **Abrir no editor** usa o editor de texto padrão, e não o app do tipo do arquivo, que executaria um `.command`.
+- **Ditado:** só com reconhecimento no próprio Mac. Sem o modelo instalado, avisa em vez de enviar o áudio.
+
+**Pendente:** arrastar da árvore para o terminal, que exige mover o cursor de verdade. Voz e captura de tela, que pedem permissões de Microfone, Reconhecimento de Fala e Gravação de Tela.

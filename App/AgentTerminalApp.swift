@@ -40,11 +40,18 @@ struct AppCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("Nova aba") { model.newTab() }.keyboardShortcut("t")
+            Button("Abrir arquivo…") { model.files.showsTree = true; model.files.focusFilter += 1 }.keyboardShortcut("p")
+            Button("Alterações do projeto") { model.files.panel = .changes }
             Divider()
             Button("Fechar painel") { model.requestClose() }.keyboardShortcut("w")
         }
+        CommandGroup(replacing: .saveItem) {
+            Button("Salvar") { model.files.document?.save() }.keyboardShortcut("s").disabled(model.files.document?.isDirty != true)
+        }
         CommandGroup(replacing: .textEditing) {
-            Button("Buscar na sessão") { model.selected?.focused.search = .init() }.keyboardShortcut("f")
+            Button("Buscar") {
+                if let document = model.files.focusedDocument { document.editor.find() } else { model.selected?.focused.search = .init() }
+            }.keyboardShortcut("f")
         }
         CommandMenu("Terminal") {
             Button("Limpar terminal") { model.selected?.focused.clear() }.keyboardShortcut("k")

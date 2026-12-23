@@ -49,10 +49,14 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Agent Terminal
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleLocalizations: [pt-BR]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         ATSApplicationFontsPath: fonts
         LSApplicationCategoryType: public.app-category.developer-tools
         NSHighResolutionCapable: true
+        NSMicrophoneUsageDescription: Para ditar mensagens aos agentes. O áudio é transcrito neste Mac.
+        NSSpeechRecognitionUsageDescription: Para transcrever o que você dita, sem enviar o áudio para fora deste Mac.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kaualandi.agent-terminal
