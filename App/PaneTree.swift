@@ -86,10 +86,13 @@ private struct PaneView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Image(systemName: pane.symbol).foregroundStyle(.secondary)
+            Image(systemName: pane.symbol).foregroundStyle(.muted)
             Text(pane.title).fontWeight(.semibold).lineLimit(1)
-            Spacer()
-            StatusLabel(status: pane.status)
+            Spacer(minLength: 0)
+            ViewThatFits(in: .horizontal) {
+                StatusLabel(status: pane.status).fixedSize()
+                Image(systemName: pane.status.symbol).foregroundStyle(pane.status.color).imageScale(.small).accessibilityLabel(pane.status.text)
+            }
         }
         .font(.subheadline)
         .padding(.horizontal, 14)
@@ -104,7 +107,7 @@ private struct SearchBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(.muted)
             TextField("Buscar", text: query)
                 .textFieldStyle(.plain)
                 .frame(width: 200)
@@ -116,7 +119,7 @@ private struct SearchBar: View {
                     return .handled
                 }
                 .onExitCommand(perform: close)
-            Text(count).monospacedDigit().foregroundStyle(.secondary)
+            Text(count).monospacedDigit().foregroundStyle(.muted)
             Button("Anterior", systemImage: "chevron.up") { pane.terminal.perform("navigate_search:previous") }
             Button("Próximo", systemImage: "chevron.down") { pane.terminal.perform("navigate_search:next") }
             Button("Fechar busca", systemImage: "xmark", action: close)

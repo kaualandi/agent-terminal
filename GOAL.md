@@ -117,9 +117,9 @@ Telas: v1, prompt 9.
 
 ### Fase 7: acabamento
 Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
-- [ ] Nova sessão com worktree, estado vazio, paleta de comandos e ajustes.
+- [x] Nova sessão com worktree, estado vazio, paleta de comandos e ajustes.
 - [ ] VoiceOver, navegação por teclado, Reduzir Transparência e Reduzir Movimento.
-- [ ] Repetir as medições da Fase 0 com o app completo e comparar.
+- [x] Repetir as medições da Fase 0 com o app completo e comparar.
 
 ## Progresso
 
@@ -261,3 +261,40 @@ Servidor de teste: `sshd` neste Mac, em 127.0.0.1, com bash 5, zsh 5.9 e dash. *
 - **Segredo próprio:** o servidor recebe um token só dele. O da sessão local não sai deste Mac.
 - **Teclas diferentes das locais:** se a conexão cair no meio do envio, o shell local recebe só texto codificado.
 - **Limites:** bash 4 ou mais novo, ou zsh. Em outros shells, a faixa explica e a sessão segue como terminal comum. No bash, texto com caracteres largos pode deslocar o ❯ do bloco.
+
+### Fase 7 (23/12/2026, `feat/fase-7-acabamento`)
+
+| Medição (`footprint`, janela de 1400x800) | Fase 0 | App completo |
+|---|---|---|
+| 1 shell ocioso | 128 a 150 MB | 98 MB |
+| 8 shells ociosos | 182 MB | 133 a 140 MB (meta: até 300) |
+| 8 shells com 100 mil linhas em cada | 239 MB | 151 MB |
+| Depois de abrir e fechar 50 abas | 153 MB, contra 128 (+19,5%) | 106 MB, contra 98 (+8%) |
+
+As condições não são idênticas: a Fase 0 rodou com a tela bloqueada, esta com o Mac em uso. A causa da queda não foi isolada. Durante as 50 aberturas seguidas o app chega a 176 MB; o valor da tabela é o de 10 s depois da última.
+
+| Critério | Evidência |
+|---|---|
+| Nova sessão com worktree | ⌘N no `loja-api` criou `loja-api-worktrees/diga-so-ola`, com branch própria, e abriu o Claude nela. O projeto ficou na branch dele |
+| Agentes e shell | O Codex recebeu `diga "olá" e $HOME` idêntico no `argv`. No shell, o texto fica na entrada, sem rodar |
+| Estado vazio | Sem sessões, o app abre com "Abrir projeto". ⌘O abre o seletor de pastas |
+| Paleta de comandos | ⌘⇧P com busca e atalhos. O menu e a paleta leem a mesma lista de ações |
+| Ajustes | Desligar as ligaduras muda na hora até o texto já impresso no terminal |
+| Reduzir Movimento | A ilha abre em 42 quadros (0,7 s) sem a opção e em 1 com ela |
+| Reduzir Transparência | O vidro vira superfície opaca |
+| VoiceOver | Rótulos conferidos na árvore de acessibilidade. O app anuncia quando um agente precisa da pessoa |
+
+**O que a revisão final (prompt 12) mudou:**
+
+- **Contraste:** no modo claro, o texto de apoio tinha 3,9:1 e o verde, o laranja e o vermelho em texto, de 1,9 a 3,6. Agora usam cores próprias, calculadas para 4,5:1.
+- **Texto cortado:** em painel estreito, o estado vira só o ícone, com o texto no VoiceOver.
+- **Ícones e rótulos:** "não é um repositório git" tinha ícone de sucesso; o botão de dividir era lido como "Retângulo dividido em dois por um".
+
+**Defeitos encontrados e corrigidos:**
+
+- O que se digitava antes de o shell abrir, ou durante um comando, ficava preso na linha escondida do terminal. Agora vai para a entrada.
+- Ao digitar logo depois de abrir uma aba, as letras saíam fora de ordem.
+- `clear; ls` era entendido como pedido ao Claude.
+- ⌘1 a ⌘9 na sessão já escolhida não devolviam o teclado a ela.
+
+**Pendente:** o critério de acessibilidade fica desmarcado. Reduzir Movimento e Reduzir Transparência foram simulados só no processo do app, para não mudar os ajustes do Mac, e o VoiceOver não foi ligado. Falta também arrastar uma pasta do Finder para o estado vazio e abrir um projeto pelo seletor até o fim.

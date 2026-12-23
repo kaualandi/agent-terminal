@@ -19,6 +19,7 @@ struct AgentTerminalApp: App {
         .defaultSize(width: 1280, height: 820)
         .restorationBehavior(.disabled)
         .commands { AppCommands(model: delegate.model) }
+        Settings { SettingsView(model: delegate.model) }
     }
 }
 
@@ -39,37 +40,32 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Nova aba") { model.newTab() }.keyboardShortcut("t")
-            Button("Abrir arquivo…") { model.files.showsTree = true; model.files.focusFilter += 1 }.keyboardShortcut("p")
-            Button("Alterações do projeto") { model.files.panel = .changes }
+            button(.newTab)
+            button(.newSession)
+            button(.openProject)
+            button(.openFile)
+            button(.showChanges)
             Divider()
-            Button("Fechar painel") { model.requestClose() }.keyboardShortcut("w")
+            button(.closePane)
         }
-        CommandGroup(replacing: .saveItem) {
-            Button("Salvar") { model.files.document?.save() }.keyboardShortcut("s").disabled(model.files.document?.isDirty != true)
-        }
-        CommandGroup(replacing: .textEditing) {
-            Button("Buscar") {
-                if let document = model.files.focusedDocument { document.editor.find() } else { model.selected?.focused.search = .init() }
-            }.keyboardShortcut("f")
-        }
+        CommandGroup(replacing: .saveItem) { button(.save) }
+        CommandGroup(replacing: .textEditing) { button(.find) }
         CommandMenu("Terminal") {
-            Button("Limpar terminal") { model.selected?.focused.clear() }.keyboardShortcut("k")
+            button(.clear)
             Divider()
-            Button("Dividir à direita") { model.split(.horizontal) }.keyboardShortcut("d")
-            Button("Dividir abaixo") { model.split(.vertical) }.keyboardShortcut("d", modifiers: [.command, .shift])
+            button(.splitRight)
+            button(.splitDown)
         }
         CommandMenu("Entrada") {
-            Button("Trocar entre Comando e Claude") { model.selected?.focused.entry.toggleDestination() }.keyboardShortcut("i")
-            Button("Buscar no histórico") { model.selected?.focused.entry.startSearch() }.keyboardShortcut("r", modifiers: .control)
-                .disabled(model.selected?.focused.showsEntry != true)
+            button(.toggleDestination)
+            button(.searchHistory)
         }
         CommandGroup(after: .toolbar) {
+            Button("Paleta de comandos") { model.show(.commands) }.keyboardShortcut("p", modifiers: [.command, .shift])
             Toggle("Ilha no topo da tela", isOn: Bindable(model.island).isEnabled)
         }
         CommandMenu("Sessões") {
-            Button("Ir para quem está aguardando") { model.showWaiting() }.keyboardShortcut("a", modifiers: [.command, .shift])
-                .disabled(model.waiting.isEmpty)
+            button(.showWaiting)
             Divider()
             ForEach(1..<10) { position in
                 Button("Ir para a sessão \(position)") { model.select(position: position) }
@@ -77,4 +73,5 @@ struct AppCommands: Commands {
             }
         }
     }
+    private func button(_ action: Action) -> some View { ActionButton(action: action, model: model) }
 }

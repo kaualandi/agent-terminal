@@ -29,6 +29,8 @@ public struct SavedState: Codable, Equatable, Sendable {
     public var sessions: [Session]
     public var selected: UUID?
     public var files: Files?
+    /// Projetos usados, do mais recente ao mais antigo.
+    public var recents: [String]?
 
     public struct Files: Codable, Equatable, Sendable {
         public var open: [String]
@@ -39,8 +41,8 @@ public struct SavedState: Codable, Equatable, Sendable {
         }
     }
 
-    public init(window: CGRect? = nil, sessions: [Session] = [], selected: UUID? = nil, files: Files? = nil) {
-        (self.window, self.sessions, self.selected, self.files) = (window, sessions, selected, files)
+    public init(window: CGRect? = nil, sessions: [Session] = [], selected: UUID? = nil, files: Files? = nil, recents: [String]? = nil) {
+        (self.window, self.sessions, self.selected, self.files, self.recents) = (window, sessions, selected, files, recents)
     }
 
     public static func load(from file: URL) -> SavedState {

@@ -7,7 +7,9 @@ public enum Destination: Equatable, Sendable {
     /// Regra do README: a primeira palavra decide, com exceção para erro de digitação.
     public init(for text: String, names: Set<String>, directory: String) {
         let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
-        guard let first = words.first(where: { !Self.isAssignment($0) }) else { self = .command; return }
+        guard let word = words.first(where: { !Self.isAssignment($0) }) else { self = .command; return }
+        // `clear; ls` também começa por um comando.
+        let first = String(word.prefix { !";|&".contains($0) })
         // Sem a lista do shell não há como saber: o comando é o destino que não surpreende.
         if names.isEmpty || words.count == 1 || names.contains(first) || Self.isPath(first, in: directory) || Self.hasShellSyntax(words) {
             self = .command
@@ -35,9 +37,9 @@ public enum Destination: Equatable, Sendable {
         "'" + text.replacing("'", with: "'\\''") + "'"
     }
 
-    /// Comando que abre o Claude interativo com o texto exato. O `--` evita que um texto com hífen vire opção.
-    public static func agentCommand(_ text: String) -> String {
-        "claude " + (text.hasPrefix("-") ? "-- " : "") + quote(text)
+    /// Comando que abre o agente interativo com o texto exato. O `--` evita que um texto com hífen vire opção.
+    public static func agentCommand(_ text: String, agent: Agent = .claude) -> String {
+        text.isEmpty ? agent.rawValue : agent.rawValue + (text.hasPrefix("-") ? " -- " : " ") + quote(text)
     }
 
     /// Texto que veio de arquivo ou nome de arquivo, sem caracteres de controle que o terminal interpretaria.

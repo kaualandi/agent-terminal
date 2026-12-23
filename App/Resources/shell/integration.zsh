@@ -78,7 +78,16 @@ _at_preexec() {
 
 # Pronto para receber um comando. O texto só existe quando o zsh devolve a linha, como em `!!` com HIST_VERIFY.
 _at_ready() {
-  local text=$BUFFER
+  local text=$BUFFER char
+  # O que foi digitado antes de o shell abrir ainda está na fila, e ficaria preso na linha escondida.
+  while read -t 0 -k 1 char; do
+    case $char in
+      ($'\r'|$'\n') BUFFER=$text CURSOR=${#text}; zle .accept-line; return ;;
+      ($'\x7f') text=${text%?} ;;
+      ([[:cntrl:]]) zle -U -- "$char"; break ;;
+      (*) text+=$char ;;
+    esac
+  done
   BUFFER=
   _at_emit ready text "$text"
 }

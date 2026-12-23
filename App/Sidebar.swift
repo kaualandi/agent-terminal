@@ -17,6 +17,7 @@ struct Sidebar: View {
     private var sessions: some View {
         @Bindable var model = model
         return List(selection: $model.focusedPane) {
+            if model.panes.isEmpty { Text("Suas sessões aparecem aqui.").foregroundStyle(.muted) }
             ForEach(model.projects) { project in
                 Section(project.id, isExpanded: expanded(project.id)) {
                     ForEach(project.panes) { pane in
@@ -41,7 +42,7 @@ struct Sidebar: View {
             Spacer()
             Text("\(model.panes.count) \(model.panes.count == 1 ? "sessão" : "sessões"), \(model.panes.reduce(0) { $0 + $1.memory }.megabytes)")
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.muted)
         }
         .font(.subheadline)
         .padding(.horizontal, 16)
@@ -54,14 +55,14 @@ private struct PaneRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: pane.symbol).frame(width: 18).foregroundStyle(.secondary)
+            Image(systemName: pane.symbol).frame(width: 18).foregroundStyle(.muted)
             VStack(alignment: .leading, spacing: 2) {
                 Text(pane.title).fontWeight(.semibold).lineLimit(1)
                 if let remote = pane.remote { ServerSeal(remote: remote, isMenu: false).font(.subheadline) }
                 HStack(spacing: 4) {
                     StatusLabel(status: pane.status)
                     Spacer(minLength: 4)
-                    Text(pane.memory.megabytes).monospacedDigit().foregroundStyle(.secondary)
+                    Text(pane.memory.megabytes).monospacedDigit().foregroundStyle(.muted)
                 }
                 .font(.subheadline)
             }
@@ -79,7 +80,7 @@ struct StatusLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: status.symbol).foregroundStyle(status.color).imageScale(.small)
-            Text(status.text).lineLimit(1).foregroundStyle(status.isUrgent ? .primary : .secondary)
+            Text(status.text).lineLimit(1).foregroundStyle(status.isUrgent ? AnyShapeStyle(.primary) : AnyShapeStyle(.muted))
         }
     }
 }

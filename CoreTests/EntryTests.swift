@@ -9,6 +9,7 @@ import Testing
 
     @Test(arguments: [
         "git checkout main", "ls", "gs", "gs -sb", "FOO=1 npm test", "docker ps | grep web", "./script/check", "/bin/ls -la", "~/bin/x y", "..", "bin/ls agora",
+        "ls; cd x", "ls;cd x", "ls&&cd x",
         // Erros de digitação: uma palavra só, ou texto com sintaxe de shell.
         "gti", "sl", "gti commit --amend", "ehco oi > saida.txt", "gti add . && gti push", "kubectl get pods | wc", "foo -x bar",
         // Ambíguos: a primeira palavra existe, então o indicador mostra Comando e ⌘I troca.
@@ -19,7 +20,7 @@ import Testing
     @Test(arguments: [
         "corrige o erro 500 no webhook de pagamento", "por que o teste falha?", "explica esse código", "crie um botão azul", "Adiciona testes para o carrinho",
         "fix the login bug", "why is the build failing?", "refactor this function to use async", "add a dark mode toggle",
-        "troca \"foo\" por 'bar'", "o preço é $10, corrige `total`", "corrige e/ou remove o cache", "gti status",
+        "troca \"foo\" por 'bar'", "o preço é $10, corrige `total`", "corrige e/ou remove o cache", "gti status", "corrige; depois testa",
         "corrige isso:\n- um\n- dois",
     ]) func agent(_ text: String) { #expect(destination(text) == .agent) }
 

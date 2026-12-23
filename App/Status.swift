@@ -59,16 +59,40 @@ extension Pane {
     }
 
     var symbol: String {
-        switch agent {
-        case .claude: "sparkle"
-        case .codex: "hexagon"
-        case nil: "terminal"
-        }
+        agent?.symbol ?? "terminal"
     }
 
     var kind: String { agent?.name ?? "Shell" }
 }
 
+extension Agent {
+    var symbol: String { self == .claude ? "sparkle" : "hexagon" }
+}
+
 extension UInt64 {
     var megabytes: String { "\(self / 1_048_576) MB" }
+}
+
+/// Texto de apoio, no lugar de `.secondary`, que no modo claro tem contraste 3,9:1.
+struct Muted: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.backgroundProminence == .increased ? .white.opacity(0.85)
+            : environment.colorScheme == .dark ? .white.opacity(0.62) : .black.opacity(0.64)
+    }
+}
+
+extension ShapeStyle where Self == Muted {
+    static var muted: Muted { Muted() }
+}
+
+/// Cores de texto com contraste de pelo menos 4,5:1. As do sistema ficam entre 1,9 e 3,9 no modo claro.
+extension Color {
+    static let faint = dynamic(NSColor(white: 0, alpha: 0.56), NSColor(white: 1, alpha: 0.52))
+    static let added = dynamic(NSColor(srgbRed: 0, green: 0.44, blue: 0.12, alpha: 1), .systemGreen)
+    static let removed = dynamic(NSColor(srgbRed: 0.76, green: 0, blue: 0.05, alpha: 1), NSColor(srgbRed: 1, green: 0.48, blue: 0.45, alpha: 1))
+    static let changed = dynamic(NSColor(srgbRed: 0.6, green: 0.32, blue: 0, alpha: 1), .systemOrange)
+
+    private static func dynamic(_ light: NSColor, _ dark: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
+    }
 }

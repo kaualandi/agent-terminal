@@ -30,6 +30,9 @@ public struct Repository: Equatable, Sendable {
         branch = head.map { $0.hasPrefix("ref: refs/heads/") ? String($0.dropFirst(16)) : String($0.prefix(7)) }
     }
 
+    /// Pasta principal do projeto, também quando esta é uma worktree.
+    public var project: String { store.deletingLastPathComponent().path }
+
     public var branches: [String] {
         let heads = store.appending(path: "refs/heads").path
         var found = Set((FileManager.default.enumerator(atPath: heads)?.compactMap { $0 as? String } ?? []).filter {

@@ -1,6 +1,7 @@
 import AppKit
 import Core
 import Observation
+import SwiftUI
 import Terminal
 
 @MainActor @Observable
@@ -8,6 +9,9 @@ final class AppModel {
     private(set) var sessions: [Session] = []
     var selectedID: UUID?
     var windowFrame: CGRect?
+    enum Palette { case commands, newSession }
+    private(set) var palette: Palette?
+    private var recents: [String]
 
     struct Project: Identifiable { let id: String; let panes: [Pane] }
 
@@ -22,6 +26,7 @@ final class AppModel {
         stateFile = folder.appending(path: "state.json")
         let saved = SavedState.load(from: stateFile)
         files = Files(restoring: saved.files)
+        recents = saved.recents ?? []
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try TerminalRuntime.shared.start(configFile: Self.configuration(in: folder))
@@ -36,8 +41,8 @@ final class AppModel {
         sessions = saved.sessions.map(Session.init(restoring:))
         panes.forEach(connect)
         selectedID = sessions.contains { $0.id == saved.selected } ? saved.selected : sessions.first?.id
-        if sessions.isEmpty { newTab() }
         save()
+        Preferences.shared.onChange = { if let file = try? Self.configuration(in: folder) { TerminalRuntime.shared.reload(configFile: file) } }
         island.start()
         Notifier.shared.start { [weak self] in self?.reveal($0) }
         monitor = Task { [weak self] in
@@ -77,13 +82,64 @@ final class AppModel {
 
     // MARK: Ações
 
-    func newTab() {
-        let pane = Pane(directory: selected?.focused.directory ?? NSHomeDirectory())
+    func newTab() { newTab(in: selected?.focused.directory ?? NSHomeDirectory()) }
+
+    @discardableResult
+    func newTab(in directory: String) -> Pane {
+        let pane = Pane(directory: directory)
         connect(pane)
         let session = Session(pane: pane)
         let index = sessions.firstIndex { $0.id == selectedID }.map { $0 + 1 } ?? sessions.endIndex
         sessions.insert(session, at: index)
         selectedID = session.id
+        return pane
+    }
+
+    func newSession(agent: Agent?, task: String, directory: String) {
+        remember(directory)
+        let pane = newTab(in: directory)
+        // No shell, o texto fica na entrada: quem decide rodar é a pessoa.
+        if let agent { pane.firstCommand = Destination.agentCommand(task, agent: agent) } else { pane.entry.text = task }
+    }
+
+    func openProject() {
+        guard let folder = Self.chooseFolder() else { return }
+        open(project: folder)
+    }
+
+    func open(project folder: String) {
+        remember(folder)
+        newTab(in: folder)
+        showWindow()
+    }
+
+    static func chooseFolder() -> String? {
+        let panel = NSOpenPanel()
+        (panel.canChooseDirectories, panel.canChooseFiles, panel.prompt) = (true, false, "Abrir")
+        return panel.runModal() == .OK ? panel.url?.path : nil
+    }
+
+    // MARK: Projetos recentes
+
+    var recentProjects: [String] { recents.filter { FileManager.default.fileExists(atPath: $0) } }
+
+    func remember(_ directory: String) {
+        let project = URL(filePath: Repository(containing: directory)?.project ?? directory).resolvingSymlinksInPath().path
+        guard recents.first != project else { return }
+        recents = Array(([project] + recents.filter { $0 != project }).prefix(20))
+    }
+
+    // MARK: Paletas
+
+    func show(_ palette: Palette) {
+        showWindow()
+        self.palette = self.palette == palette ? nil : palette
+        if self.palette == nil { focusTerminal() }
+    }
+
+    func closePalette() {
+        palette = nil
+        focusTerminal()
     }
 
     func split(_ axis: PaneLayout.Axis) {
@@ -93,7 +149,9 @@ final class AppModel {
 
     func select(position: Int) {
         let visible = projects.flatMap(\.panes)
-        if visible.indices.contains(position - 1) { focusedPane = visible[position - 1].id }
+        guard visible.indices.contains(position - 1) else { return }
+        focusedPane = visible[position - 1].id
+        focusTerminal()
     }
 
     /// Quem espera há mais tempo primeiro.
@@ -111,6 +169,10 @@ final class AppModel {
     func reveal(_ pane: UUID) {
         focusedPane = pane
         NSApp.activate()
+        showWindow()
+    }
+
+    private func showWindow() {
         // Fechada, a janela só é recriada pelo mesmo caminho do clique no Dock.
         if let window = NSApp.windows.first(where: { $0.canBecomeMain }) { window.makeKeyAndOrderFront(nil) }
     }
@@ -161,6 +223,7 @@ final class AppModel {
         pane.onActivity = { [weak self, weak pane] in
             guard let self, let pane else { return }
             self.island.update(pane)
+            if case .needsYou = pane.activity { AccessibilityNotification.Announcement("\(pane.title): \(pane.status.text)").post() }
             // Com a ilha ligada, ela já avisa.
             Notifier.shared.update(pane, isWatching: self.isWatching(pane) || self.island.isEnabled)
         }
@@ -177,7 +240,7 @@ final class AppModel {
     /// Grava agora e de novo a cada mudança em qualquer dado lido aqui. Sobrevive a `kill -9`.
     private func save() {
         let state = withObservationTracking {
-            SavedState(window: windowFrame, sessions: sessions.map(\.saved), selected: selectedID, files: files.saved)
+            SavedState(window: windowFrame, sessions: sessions.map(\.saved), selected: selectedID, files: files.saved, recents: recents)
         } onChange: { [weak self] in
             DispatchQueue.main.async { self?.save() }
         }
@@ -190,7 +253,8 @@ final class AppModel {
         let base = try String(contentsOf: resources.appending(path: "ghostty.conf"), encoding: .utf8)
         let themes = resources.appending(path: "themes").path
         let file = folder.appending(path: "ghostty.conf")
-        try (base + "theme = light:\(themes)/light,dark:\(themes)/dark\n").write(to: file, atomically: true, encoding: .utf8)
+        let features = Preferences.shared.ligatures ? "" : "font-feature = -calt\nfont-feature = -liga\n"
+        try (base + features + "theme = light:\(themes)/light,dark:\(themes)/dark\n").write(to: file, atomically: true, encoding: .utf8)
         return file
     }
 

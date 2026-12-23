@@ -51,6 +51,8 @@ final class Pane: Identifiable {
 
     @ObservationIgnored private let token = UUID().uuidString
     @ObservationIgnored private var isReady = false
+    /// Comando para rodar assim que o shell abrir.
+    @ObservationIgnored var firstCommand: String?
     @ObservationIgnored private var started = Date.now
     @ObservationIgnored private var eventCount = 0
     @ObservationIgnored private var hasPendingTasks = false
@@ -152,6 +154,7 @@ final class Pane: Identifiable {
                 isReady = true
                 showsLocalEntry = true
                 if !text.isEmpty { entry.text = text }
+                if let firstCommand { self.firstCommand = nil; _ = run(firstCommand) }
             case .names(let names, let file):
                 self.names = names
                 HistoryStore.shared.load(shellFile: file)

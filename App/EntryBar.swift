@@ -19,7 +19,7 @@ struct PaneFooter: View {
     private var running: some View {
         HStack(spacing: 8) {
             if let remote = pane.remote { ServerSeal(remote: remote) }
-            Label(pane.kind, systemImage: pane.symbol).foregroundStyle(.secondary)
+            Label(pane.kind, systemImage: pane.symbol).foregroundStyle(.muted)
             Spacer()
             StatusLabel(status: pane.status)
         }
@@ -30,10 +30,10 @@ struct PaneFooter: View {
 }
 
 private struct EntryBar: View {
+    @Environment(AppModel.self) private var model
     @Bindable var entry: Entry
     @FocusState private var focused: Bool
     @State private var width: CGFloat = 0
-    @State private var cursor: TextSelection?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -42,11 +42,11 @@ private struct EntryBar: View {
             bar
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onAppear { focused = true }
-        .onChange(of: entry.focusRequest) {
-            focused = true
+        .onAppear { focused = model.palette == nil }
+        .onChange(of: entry.focusRequest) { focused = true }
+        .onChange(of: focused) {
             // Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
-            DispatchQueue.main.async { cursor = TextSelection(insertionPoint: entry.text.endIndex) }
+            if focused, let editor, editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: entry.text.utf16.count, length: 0)) }
         }
     }
 
@@ -67,7 +67,7 @@ private struct EntryBar: View {
             if let seal { ServerSeal(remote: seal) }
             indicator
             field
-            if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.secondary).fixedSize() }
+            if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.muted).fixedSize() }
             Button("Enviar", systemImage: "arrow.up.circle.fill", action: entry.submit)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
@@ -93,16 +93,16 @@ private struct EntryBar: View {
     }
 
     private var field: some View {
-        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : entry.canAskAgent ? "Digite um comando ou peça algo ao Claude" : "Digite um comando para o servidor", text: $entry.text, selection: $cursor, axis: .vertical)
+        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : entry.canAskAgent ? "Digite um comando ou peça algo ao Claude" : "Digite um comando para o servidor", text: $entry.text, axis: .vertical)
             .textFieldStyle(.plain)
-            .font(.custom("Fira Code", size: 13))
+            .font(.code(13))
             .lineLimit(1...8)
             .autocorrectionDisabled()
             .focused($focused)
             .background(alignment: .topLeading) {
                 if !entry.suggestion.isEmpty, !entry.text.contains("\n") {
-                    Text("\(Text(entry.text).foregroundStyle(.clear))\(Text(entry.suggestion).foregroundStyle(.tertiary))")
-                        .font(.custom("Fira Code", size: 13))
+                    Text("\(Text(entry.text).foregroundStyle(.clear))\(Text(entry.suggestion).foregroundStyle(Color.faint))")
+                        .font(.code(13))
                         .lineLimit(1)
                         .accessibilityHidden(true)
                 }
@@ -153,7 +153,7 @@ private struct CompletionList: View {
             ForEach(Array(completions.enumerated()), id: \.offset) { index, item in
                 SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
                     Image(systemName: item.kind.symbol).frame(width: 18)
-                    Text(item.name).font(.custom("Fira Code", size: 13)).lineLimit(1).layoutPriority(1)
+                    Text(item.name).font(.code(13)).lineLimit(1).layoutPriority(1)
                     Spacer(minLength: 12)
                     Text(item.detail).font(.subheadline).opacity(0.7).lineLimit(1)
                 }
@@ -177,7 +177,7 @@ private struct HistoryList: View {
                     ForEach(Array(found.enumerated()), id: \.offset) { index, item in
                         SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
                             Image(systemName: failed(item) ? "xmark.octagon.fill" : "clock").frame(width: 18)
-                            Text(item.command.replacing("\n", with: " ↩ ")).font(.custom("Fira Code", size: 13)).lineLimit(1)
+                            Text(item.command.replacing("\n", with: " ↩ ")).font(.code(13)).lineLimit(1)
                             Spacer(minLength: 12)
                             Text(details(item)).font(.subheadline).opacity(0.7).lineLimit(1).fixedSize()
                         }
@@ -187,7 +187,7 @@ private struct HistoryList: View {
             }
             .onChange(of: selection) { proxy.scrollTo(selection) }
         }
-        .overlay { if found.isEmpty { Text("Nada no histórico").foregroundStyle(.secondary) } }
+        .overlay { if found.isEmpty { Text("Nada no histórico").foregroundStyle(.muted) } }
         .frame(height: min(max(CGFloat(found.count) * 30, 60), 240))
         .padding(6)
         .frame(maxWidth: 760)
@@ -202,7 +202,7 @@ private struct HistoryList: View {
     }
 }
 
-private struct SuggestionRow<Content: View>: View {
+struct SuggestionRow<Content: View>: View {
     let isSelected: Bool
     let action: () -> Void
     @ViewBuilder let content: Content

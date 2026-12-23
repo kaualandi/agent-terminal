@@ -21,7 +21,7 @@ final class Editor: NSObject, NSTextViewDelegate {
         textView.isRichText = false
         textView.usesFindBar = true
         textView.isIncrementalSearchingEnabled = true
-        textView.font = NSFont(name: "Fira Code", size: 13)
+        textView.font = .code(13)
         textView.textColor = .labelColor
         textView.backgroundColor = NSColor(Color.terminal)
         textView.textContainerInset = NSSize(width: 6, height: 10)
@@ -163,7 +163,7 @@ private final class LineNumbers: NSRulerView {
         let text = textView.string as NSString
         let top = convert(NSPoint.zero, from: textView).y + textView.textContainerOrigin.y
         let characters = layout.characterRange(forGlyphRange: layout.glyphRange(forBoundingRect: textView.visibleRect, in: container), actualGlyphRange: nil)
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont(name: "Fira Code", size: 11)!, .foregroundColor: NSColor.tertiaryLabelColor]
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.code(11), .foregroundColor: NSColor(Color.faint)]
         var line = text.lineCount(before: characters.location) + 1
         var position = text.lineRange(for: NSRange(location: characters.location, length: 0)).location
         func draw(_ box: NSRect) {
@@ -206,5 +206,8 @@ struct EditorHost: NSViewRepresentable {
         return container
     }
 
-    func updateNSView(_ container: Container, context: Context) {}
+    func updateNSView(_ container: Container, context: Context) {
+        let font = NSFont.code(13)
+        if editor.textView.font != font { editor.textView.font = font }
+    }
 }

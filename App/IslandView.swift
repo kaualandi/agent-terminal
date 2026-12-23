@@ -156,7 +156,7 @@ private struct WaitingView: View {
     }
 
     private func line(_ text: String) -> some View {
-        Text(text).font(.custom("Fira Code", size: 14)).lineSpacing(3).textSelection(.disabled)
+        Text(text).font(.code(14)).lineSpacing(3).textSelection(.disabled)
             .fixedSize(horizontal: false, vertical: true).padding(12).frame(maxWidth: .infinity, alignment: .leading)
     }
 }

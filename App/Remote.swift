@@ -148,10 +148,10 @@ struct RemoteBar: View {
                 HStack(spacing: 12) {
                     ServerSeal(remote: remote)
                     ProgressView().controlSize(.small)
-                    Text("Ativando recursos…").foregroundStyle(.secondary)
+                    Text("Ativando recursos…").foregroundStyle(.muted)
                     Spacer()
                 }
-            case .failed(let message): layouts(Text(message).foregroundStyle(.secondary))
+            case .failed(let message): layouts(Text(message).foregroundStyle(.muted))
             default: layouts(offer)
             }
         }
@@ -172,7 +172,7 @@ struct RemoteBar: View {
     private var offer: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Ativar recursos neste servidor").fontWeight(.semibold)
-            Text("Traz blocos, autocomplete e histórico para esta sessão.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Traz blocos, autocomplete e histórico para esta sessão.").font(.subheadline).foregroundStyle(.muted)
         }
     }
 

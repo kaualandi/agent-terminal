@@ -20,6 +20,7 @@ struct MainWindow: View {
                 }
         }
         .overlay { if let url = model.files.peek { PeekView(url: url, files: model.files) } }
+        .overlay { if let palette = model.palette { Palette(kind: palette).id(palette) } }
         .onChange(of: model.selected?.focused.directory, initial: true) { followProject() }
         .onChange(of: model.selected?.focused.repository) { followProject() }
         .frame(minWidth: 760, minHeight: 480)
@@ -32,10 +33,18 @@ struct MainWindow: View {
         if let session = model.selected {
             PaneTree(session: session, layout: session.layout).id(session.id)
         } else {
-            ContentUnavailableView {
-                Label("Nenhuma sessão", systemImage: "terminal")
-            } actions: {
-                Button("Nova aba") { model.newTab() }
+            VStack(spacing: 10) {
+                Text("Abra um projeto para começar").font(.title2).fontWeight(.semibold)
+                Text("Rode comandos e agentes lado a lado, cada um na sua sessão.").foregroundStyle(.muted)
+                Button("Abrir projeto") { model.openProject() }.buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
+                Text("Ou arraste uma pasta do Finder para cá.").font(.subheadline).foregroundStyle(.muted)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(.rect)
+            .dropDestination(for: URL.self) { urls, _ in
+                let folders = urls.filter(\.hasDirectoryPath)
+                for folder in folders { model.open(project: folder.path) }
+                return !folders.isEmpty
             }
         }
     }
@@ -47,6 +56,7 @@ struct MainWindow: View {
     private func followProject() {
         guard let pane = model.selected?.focused else { return }
         model.files.follow(directory: pane.directory, repository: pane.repository)
+        if let project = pane.repository?.project { model.remember(project) }
     }
 
     private var subtitle: String {
@@ -74,9 +84,11 @@ struct MainWindow: View {
         ToolbarItem { CaffeineButton() }
         ToolbarSpacer(.fixed)
         ToolbarItem {
-            Menu("Dividir painel", systemImage: "rectangle.split.2x1") {
+            Menu {
                 Button("Dividir à direita", systemImage: "rectangle.split.2x1") { model.split(.horizontal) }
                 Button("Dividir abaixo", systemImage: "rectangle.split.1x2") { model.split(.vertical) }
+            } label: {
+                Label { Text("Dividir painel") } icon: { Image(nsImage: NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Dividir painel")!) }
             } primaryAction: { model.split(.horizontal) }
             .menuIndicator(.hidden)
             .help("Dividir painel (⌘D)")

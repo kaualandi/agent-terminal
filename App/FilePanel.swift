@@ -30,7 +30,7 @@ struct FilePanel: View {
                             }
                         }
                         Button("Fechar \(document.name)", systemImage: "xmark") { files.close(document) }
-                            .labelStyle(.iconOnly).font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
+                            .labelStyle(.iconOnly).font(.system(size: 9, weight: .bold)).foregroundStyle(.muted)
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 10)
@@ -66,10 +66,10 @@ private struct DocumentView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(systemName: FileIcon.symbol(document.url)).foregroundStyle(.secondary)
+            Image(systemName: FileIcon.symbol(document.url)).foregroundStyle(.muted)
             VStack(alignment: .leading, spacing: 1) {
                 Text(document.name).fontWeight(.semibold)
-                Text(files.relative(document.url)).font(.subheadline).foregroundStyle(.secondary).truncationMode(.head)
+                Text(files.relative(document.url)).font(.subheadline).foregroundStyle(.muted).truncationMode(.head)
             }
             .lineLimit(1)
             Spacer(minLength: 8)
@@ -102,10 +102,10 @@ private struct DocumentView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()), id: \.offset) { Text($1.isEmpty ? " " : $1).lineLimit(20) }
                     }
-                    .font(.custom("Fira Code", size: 13)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.code(13)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 HStack {
-                    Text("Arquivo grande, somente leitura").foregroundStyle(.secondary)
+                    Text("Arquivo grande, somente leitura").foregroundStyle(.muted)
                     Spacer()
                     if !isWhole { Button("Mostrar mais") { document.readMore() } }
                 }
@@ -165,7 +165,7 @@ struct PeekView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(url.lastPathComponent).fontWeight(.semibold).lineLimit(1)
-                    Text(details).font(.subheadline).foregroundStyle(.secondary)
+                    Text(details).font(.subheadline).foregroundStyle(.muted)
                 }
                 Spacer()
                 Button("Abrir no painel") { files.open(url) }
@@ -174,7 +174,7 @@ struct PeekView: View {
             .padding(14)
             // Texto não passa pelo Quick Look, que renderizaria HTML.
             if let excerpt {
-                ScrollView { Text(excerpt).font(.custom("Fira Code", size: 12)).textSelection(.enabled).padding(14).frame(maxWidth: .infinity, alignment: .leading) }
+                ScrollView { Text(excerpt).font(.code(12)).textSelection(.enabled).padding(14).frame(maxWidth: .infinity, alignment: .leading) }
                     .background(Color.terminal)
             } else { QuickLook(url: url).background(Color.terminal) }
         }

@@ -63,7 +63,7 @@ private struct CaffeineMenu: View {
                 ForEach(Caffeine.Mode.allCases, id: \.self) { mode in
                     VStack(alignment: .leading) {
                         Text(mode.title)
-                        Text(mode.explanation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(mode.explanation).font(.subheadline).foregroundStyle(.muted)
                     }
                     .padding(.vertical, 3)
                     .tag(mode)
@@ -74,7 +74,7 @@ private struct CaffeineMenu: View {
             Divider()
             Text(reason).fontWeight(.medium)
             if caffeine.mode == .smart { ForEach(working) { Label($0.title, systemImage: $0.symbol).lineLimit(1) } }
-            Text("A tela ainda pode apagar. Fechar a tampa faz o Mac dormir.").font(.subheadline).foregroundStyle(.secondary)
+            Text("A tela ainda pode apagar. Fechar a tampa faz o Mac dormir.").font(.subheadline).foregroundStyle(.muted)
         }
         .padding(16)
         .frame(width: 300, alignment: .leading)
@@ -91,7 +91,7 @@ private struct CaffeineMenu: View {
     }
 }
 
-private extension Caffeine.Mode {
+extension Caffeine.Mode {
     var title: String {
         switch self {
         case .off: "Desligado"

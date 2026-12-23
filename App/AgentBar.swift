@@ -10,7 +10,7 @@ struct AgentBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let error = pane.attachmentError { Label(error, systemImage: "exclamationmark.triangle").font(.subheadline).foregroundStyle(.secondary) }
+            if let error = pane.attachmentError { Label(error, systemImage: "exclamationmark.triangle").font(.subheadline).foregroundStyle(.muted) }
             if let dictation = pane.dictation { voice(dictation) }
             if !pane.attachments.isEmpty { attachments }
             HStack(spacing: 12) {
@@ -22,7 +22,7 @@ struct AgentBar: View {
                 .menuIndicator(.hidden).fixedSize().help("Anexar")
                 Button("Ditar", systemImage: "mic") { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
                 if let remote = pane.remote { ServerSeal(remote: remote) }
-                Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.muted).lineLimit(1).fixedSize()
                 Spacer()
                 StatusLabel(status: pane.status)
                 Button("Arquivos", systemImage: "folder") { model.files.showsTree.toggle() }.help("Arquivos do projeto")
@@ -62,7 +62,7 @@ struct AgentBar: View {
     private func voice(_ dictation: Dictation) -> some View {
         HStack(spacing: 12) {
             if let error = dictation.error {
-                Text(error).foregroundStyle(.secondary)
+                Text(error).foregroundStyle(.muted)
             } else {
                 HStack(spacing: 2) {
                     ForEach(Array(dictation.levels.enumerated()), id: \.offset) { Capsule().fill(.tint).frame(width: 2, height: 3 + CGFloat($1) * 22) }

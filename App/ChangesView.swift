@@ -32,7 +32,7 @@ struct ChangesView: View {
                 Divider()
                 actions(changes)
             } else if files.changes != nil {
-                ContentUnavailableView(files.isRepository ? "Nenhuma alteração" : "Esta pasta não é um repositório git", systemImage: "checkmark.circle")
+                ContentUnavailableView(files.isRepository ? "Nenhuma alteração" : "Esta pasta não é um repositório git", systemImage: files.isRepository ? "checkmark.circle" : "folder.badge.questionmark")
             } else { ProgressView().frame(maxHeight: .infinity) }
         }
     }
@@ -40,7 +40,7 @@ struct ChangesView: View {
     private func row(_ file: FileDiff, isSelected: Bool) -> some View {
         Button { selected = file.path } label: {
             HStack {
-                Image(systemName: FileIcon.symbol(URL(filePath: file.path))).foregroundStyle(.secondary)
+                Image(systemName: FileIcon.symbol(URL(filePath: file.path))).foregroundStyle(.muted)
                 Text(file.path).lineLimit(1).truncationMode(.head)
                 Spacer()
                 Counts(added: file.added, removed: file.removed)
@@ -59,7 +59,7 @@ struct ChangesView: View {
             if isWriting {
                 TextField("Mensagem do commit", text: $message, axis: .vertical).lineLimit(2...6).focused($messageFocused).onAppear { DispatchQueue.main.async { messageFocused = true } }
             }
-            if let error { Text(error).font(.subheadline).foregroundStyle(.red).lineLimit(6).textSelection(.enabled) }
+            if let error { Text(error).font(.subheadline).foregroundStyle(Color.removed).lineLimit(6).textSelection(.enabled) }
             HStack {
                 Button(isWriting ? "Confirmar commit" : "Criar commit") { isWriting ? commit(changes.map(\.path)) : (isWriting = true) }
                     .buttonStyle(.borderedProminent)
@@ -83,7 +83,7 @@ struct ChangesView: View {
 private struct Counts: View {
     let added: Int, removed: Int
     var body: some View {
-        HStack(spacing: 6) { Text("+\(added)").foregroundStyle(.green); Text("−\(removed)").foregroundStyle(.red) }
+        HStack(spacing: 6) { Text("+\(added)").foregroundStyle(Color.added); Text("−\(removed)").foregroundStyle(Color.removed) }
             .font(.subheadline).monospacedDigit().fixedSize()
             .accessibilityElement().accessibilityLabel("\(added) linhas adicionadas, \(removed) removidas")
     }
@@ -99,23 +99,23 @@ struct DiffView: View {
             }
             .padding(.vertical, 6)
         }
-        .font(.custom("Fira Code", size: 12))
+        .font(.code(12))
     }
 
     private func row(_ line: FileDiff.Line) -> some View {
         let (sign, color): (String, Color) = switch line.kind {
-        case .added: ("+", .green)
-        case .removed: ("−", .red)
+        case .added: ("+", .added)
+        case .removed: ("−", .removed)
         case .context: (" ", .clear)
         case .header: ("", .secondary)
         }
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             if line.kind != .header {
-                Text(line.old.map(String.init) ?? "").frame(width: 34, alignment: .trailing).foregroundStyle(.tertiary)
-                Text(line.new.map(String.init) ?? "").frame(width: 34, alignment: .trailing).foregroundStyle(.tertiary)
+                Text(line.old.map(String.init) ?? "").frame(width: 34, alignment: .trailing).foregroundStyle(Color.faint)
+                Text(line.new.map(String.init) ?? "").frame(width: 34, alignment: .trailing).foregroundStyle(Color.faint)
                 Text(sign).foregroundStyle(color)
             }
-            Text(line.text.isEmpty ? " " : line.text).foregroundStyle(line.kind == .header ? .secondary : .primary).textSelection(.enabled)
+            Text(line.text.isEmpty ? " " : line.text).foregroundStyle(line.kind == .header ? AnyShapeStyle(.muted) : AnyShapeStyle(.primary)).textSelection(.enabled)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)

@@ -25,11 +25,11 @@ struct MarkdownView: View {
             Text(text).font(.system(size: [24, 19, 16, 14, 13, 13][min(level, 6) - 1], weight: .semibold)).padding(.top, level < 3 ? 8 : 4).accessibilityAddTraits(.isHeader)
         case .paragraph(let text): Text(text).lineSpacing(4)
         case .item(let depth, let marker, let text):
-            HStack(alignment: .firstTextBaseline, spacing: 8) { Text(marker).foregroundStyle(.secondary); Text(text).lineSpacing(3) }.padding(.leading, CGFloat(depth) * 18)
+            HStack(alignment: .firstTextBaseline, spacing: 8) { Text(marker).foregroundStyle(.muted); Text(text).lineSpacing(3) }.padding(.leading, CGFloat(depth) * 18)
         case .quote(let text):
-            Text(text).foregroundStyle(.secondary).padding(.leading, 12).overlay(alignment: .leading) { Capsule().fill(.quaternary).frame(width: 3) }
+            Text(text).foregroundStyle(.muted).padding(.leading, 12).overlay(alignment: .leading) { Capsule().fill(.quaternary).frame(width: 3) }
         case .code(let code):
-            ScrollView(.horizontal) { Text(code).font(.custom("Fira Code", size: 12)).lineSpacing(3).padding(12) }
+            ScrollView(.horizontal) { Text(code).font(.code(12)).lineSpacing(3).padding(12) }
                 .frame(maxWidth: .infinity, alignment: .leading).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
         case .table(let rows):
             Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 7) {
@@ -42,7 +42,7 @@ struct MarkdownView: View {
             if let url = local(source), let image = NSImage(contentsOf: url) {
                 Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: min(image.size.width, 480), alignment: .leading).accessibilityLabel(alt)
             } else {
-                Label("Imagem não carregada: \(source)", systemImage: "photo").font(.subheadline).foregroundStyle(.secondary)
+                Label("Imagem não carregada: \(source)", systemImage: "photo").font(.subheadline).foregroundStyle(.muted)
             }
         case .rule: Divider()
         }
