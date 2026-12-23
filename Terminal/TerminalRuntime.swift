@@ -108,7 +108,8 @@ public final class TerminalRuntime {
                 nonisolated(unsafe) let data = userdata!
                 MainActor.assumeIsolated {
                     let view = Unmanaged<TerminalView>.fromOpaque(data).takeUnretainedValue()
-                    view.onEvent(.exited)
+                    // Depois do callback: o app vai liberar a superfície que o está chamando.
+                    DispatchQueue.main.async { view.onEvent(.exited) }
                 }
             }
         )

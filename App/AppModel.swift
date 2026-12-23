@@ -1,100 +1,167 @@
 import AppKit
 import Core
+import Observation
 import Terminal
 
 @MainActor @Observable
 final class AppModel {
-    private(set) var tabs: [Tab] = []
-    var selection: UUID?
+    private(set) var sessions: [Session] = []
+    var selectedID: UUID?
+    var windowFrame: CGRect?
+
+    struct Project: Identifiable { let id: String; let panes: [Pane] }
+
+    @ObservationIgnored private let stateFile: URL
+    @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init() {
-        let resources = Bundle.main.resourceURL!
+        let folder = URL.applicationSupportDirectory.appending(path: "Agent Terminal")
+        stateFile = folder.appending(path: "state.json")
         do {
-            try TerminalRuntime.shared.start(configFile: Self.configuration(resources))
-            newTab()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try TerminalRuntime.shared.start(configFile: Self.configuration(in: folder))
         } catch {
             NSAlert(error: error).runModal()
+            exit(1)
+        }
+        TerminalRuntime.shared.confirmPaste = { text in
+            confirm("Colar este texto?", "Ele tem quebras de linha e pode executar comandos assim que for colado:\n\n\(text.prefix(400))", action: "Colar")
+        }
+        let saved = SavedState.load(from: stateFile)
+        windowFrame = saved.window
+        sessions = saved.sessions.map(Session.init(restoring:))
+        panes.forEach(connect)
+        selectedID = sessions.contains { $0.id == saved.selected } ? saved.selected : sessions.first?.id
+        if sessions.isEmpty { newTab() }
+        save()
+        monitor = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.measure()
+                try? await Task.sleep(for: .seconds(2))
+            }
         }
     }
 
-    var current: Tab? { tabs.first { $0.id == selection } }
+    var selected: Session? { sessions.first { $0.id == selectedID } }
+
+    var panes: [Pane] { sessions.flatMap(\.orderedPanes) }
+
+    /// Painéis agrupados por projeto, na ordem em que cada projeto apareceu.
+    var projects: [Project] {
+        let groups = Dictionary(grouping: panes, by: \.project)
+        var order: [String] = []
+        for pane in panes where !order.contains(pane.project) { order.append(pane.project) }
+        return order.map { Project(id: $0, panes: groups[$0]!) }
+    }
+
+    /// Painel em foco. Escolher outro na sidebar leva à aba onde ele está.
+    var focusedPane: UUID? {
+        get { selected?.focusedID }
+        set {
+            guard let newValue, let session = sessions.first(where: { $0.panes[newValue] != nil }) else { return }
+            session.focusedID = newValue
+            selectedID = session.id
+        }
+    }
+
+    // MARK: Ações
 
     func newTab() {
-        let tab = Tab(directory: current?.directory ?? NSHomeDirectory())
-        tab.terminal.onEvent = { [weak self, weak tab] event in
-            if case .exited = event, let tab { self?.close(tab) } else { tab?.handle(event) }
+        let pane = Pane(directory: selected?.focused.directory ?? NSHomeDirectory())
+        connect(pane)
+        let session = Session(pane: pane)
+        let index = sessions.firstIndex { $0.id == selectedID }.map { $0 + 1 } ?? sessions.endIndex
+        sessions.insert(session, at: index)
+        selectedID = session.id
+    }
+
+    func split(_ axis: PaneLayout.Axis) {
+        guard let selected else { return }
+        connect(selected.split(axis))
+    }
+
+    func select(position: Int) {
+        let visible = projects.flatMap(\.panes)
+        if visible.indices.contains(position - 1) { focusedPane = visible[position - 1].id }
+    }
+
+    func requestClose() {
+        guard let pane = selected?.focused else { return }
+        if pane.isRunning, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
+        close(pane)
+    }
+
+    func confirmQuit() -> Bool {
+        let working = panes.filter(\.status.isBusy)
+        guard !working.isEmpty else { return true }
+        let names = working.map { "• \($0.title)" }.joined(separator: "\n")
+        return confirm("Encerrar com agentes trabalhando?", "Estas sessões serão interrompidas:\n\n\(names)", action: "Encerrar")
+    }
+
+    private func close(_ pane: Pane) {
+        guard let index = sessions.firstIndex(where: { $0.panes[pane.id] != nil }) else { return }
+        let session = sessions[index]
+        if !session.remove(pane) {
+            sessions.remove(at: index)
+            if selectedID == session.id { selectedID = sessions.isEmpty ? nil : sessions[min(index, sessions.count - 1)].id }
         }
-        tabs.append(tab)
-        selection = tab.id
+        pane.terminal.removeFromSuperview()
+        pane.terminal.close()
     }
 
-    func closeTab() {
-        if let current { close(current) }
+    private func connect(_ pane: Pane) {
+        pane.onExit = { [weak self, weak pane] in if let pane { self?.close(pane) } }
+        pane.onFocus = { [weak self, weak pane] in
+            guard let pane, let session = self?.sessions.first(where: { $0.panes[pane.id] != nil }) else { return }
+            if session.focusedID != pane.id { session.focusedID = pane.id }
+        }
     }
 
-    private func close(_ tab: Tab) {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        tabs.remove(at: index)
-        if selection == tab.id { selection = tabs.indices.contains(index) ? tabs[index].id : tabs.last?.id }
-        tab.terminal.removeFromSuperview()
-        tab.terminal.close()
+    // MARK: Persistência
+
+    /// Grava agora e de novo a cada mudança em qualquer dado lido aqui. Sobrevive a `kill -9`.
+    private func save() {
+        let state = withObservationTracking {
+            SavedState(window: windowFrame, sessions: sessions.map(\.saved), selected: selectedID)
+        } onChange: { [weak self] in
+            DispatchQueue.main.async { self?.save() }
+        }
+        do { try state.save(to: stateFile) } catch { NSLog("estado não salvo: %@", "\(error)") }
     }
 
-    /// O Ghostty lê a configuração de um arquivo; os temas precisam de caminho absoluto.
-    private static func configuration(_ resources: URL) throws -> URL {
-        let folder = URL.applicationSupportDirectory.appending(path: "Agent Terminal")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let themes = resources.appending(path: "themes").path
+    /// O Ghostty lê a configuração de um arquivo, e os temas precisam de caminho absoluto.
+    private static func configuration(in folder: URL) throws -> URL {
+        let resources = Bundle.main.resourceURL!
         let base = try String(contentsOf: resources.appending(path: "ghostty.conf"), encoding: .utf8)
+        let themes = resources.appending(path: "themes").path
         let file = folder.appending(path: "ghostty.conf")
         try (base + "theme = light:\(themes)/light,dark:\(themes)/dark\n").write(to: file, atomically: true, encoding: .utf8)
         return file
     }
+
+    // MARK: Processos
+
+    private func measure() async {
+        let panes = panes
+        let devices = panes.map(\.terminalDevice)
+        let measured = await Task.detached(priority: .utility) {
+            let table = ProcessTable.current()
+            return devices.map { device -> (UInt64, Agent?) in
+                guard let device else { return (0, nil) }
+                let processes = table.processes(on: device)
+                return (processes.reduce(0) { $0 + ProcessTable.memory(of: $1) }, processes.lazy.compactMap { Agent(executable: ProcessTable.path(of: $0)) }.first)
+            }
+        }.value
+        for (pane, (memory, agent)) in zip(panes, measured) { pane.update(memory: memory, agent: agent) }
+    }
 }
 
-@MainActor @Observable
-final class Tab: Identifiable {
-    let id = UUID()
-    let terminal: TerminalView
-    private let token = UUID().uuidString
-    private(set) var title = "zsh"
-    private(set) var directory: String
-    private(set) var log: [String] = []
-    @ObservationIgnored private var started: ContinuousClock.Instant?
-
-    init(directory: String) {
-        self.directory = directory
-        let shell = Bundle.main.resourceURL!.appending(path: "shell").path
-        var environment = [
-            "ZDOTDIR": shell + "/zsh",
-            "AGENT_TERMINAL_SHELL": shell,
-            "AGENT_TERMINAL_TOKEN": token,
-            "WARP_CLI_AGENT_PROTOCOL_VERSION": "1",
-            "WARP_CLIENT_VERSION": "agent-terminal-\(Bundle.main.infoDictionary!["CFBundleShortVersionString"]!)",
-        ]
-        environment["AGENT_TERMINAL_ZDOTDIR"] = ProcessInfo.processInfo.environment["ZDOTDIR"]
-        terminal = TerminalView(directory: directory, environment: environment)
-    }
-
-    func handle(_ event: TerminalEvent) {
-        switch event {
-        case .title(let title): self.title = title
-        case .directory(let directory): self.directory = directory
-        case .message(ShellEvent.channel, let body):
-            guard let event = ShellEvent(body: body, token: token) else { return }
-            switch event {
-            case .started: started = .now; append("shell: \(event)")
-            case .finished: append("shell: \(event), \(started.map { ContinuousClock.now - $0 } ?? .zero)")
-            case .prompt: append("shell: \(event)")
-            }
-        case .message(AgentEvent.channel, let body):
-            append("agente: " + (AgentEvent(body: body).map { "\($0.agent) \($0.kind)" } ?? "inválido (\(body.utf8.count) bytes)"))
-        default: break
-        }
-    }
-
-    private func append(_ line: String) {
-        log.append(line)
-        if log.count > 200 { log.removeFirst() }
-    }
+@MainActor func confirm(_ title: String, _ message: String, action: String) -> Bool {
+    let alert = NSAlert()
+    alert.messageText = title
+    alert.informativeText = message
+    alert.alertStyle = .warning
+    alert.addButton(withTitle: action)
+    alert.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
+    return alert.runModal() == .alertFirstButtonReturn
 }

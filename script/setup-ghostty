@@ -6,7 +6,7 @@ COMMIT=d898337d17433100ae042a47a91934160f80c758
 cd "$(dirname "$0")/.."
 PATCH="$PWD/patches/ghostty-embedder-events.patch"
 STAMP=vendor/ghostty/.agent-terminal-build
-KEY="$COMMIT $(shasum -a 256 "$PATCH" "$0" | cut -d' ' -f1 | tr '\n' ' ')"
+KEY="$COMMIT $(shasum -a 256 "$PATCH" | cut -d' ' -f1)"
 [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$KEY" ] && exit 0
 
 if [ ! -d vendor/ghostty/.git ]; then

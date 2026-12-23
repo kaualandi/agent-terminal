@@ -104,6 +104,15 @@ public final class TerminalView: NSView {
         text.withCString { ghostty_surface_text(surface, $0, UInt(text.utf8.count)) }
     }
 
+    /// Faz o programa se redesenhar por inteiro, com a mesma mudança de tamanho de uma janela real.
+    public func requestRedraw() {
+        guard let surface else { return }
+        let size = convertToBacking(frame.size)
+        let cell = ghostty_surface_size(surface).cell_height_px
+        ghostty_surface_set_size(surface, UInt32(size.width), UInt32(size.height) - cell)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.syncSize() }
+    }
+
     public func setVisible(_ visible: Bool) {
         if let surface { ghostty_surface_set_occlusion(surface, visible) }
     }
@@ -179,8 +188,6 @@ public final class TerminalView: NSView {
             window?.invalidateCursorRects(for: self)
         case GHOSTTY_ACTION_MOUSE_VISIBILITY:
             NSCursor.setHiddenUntilMouseMoves(value.mouse_visibility == GHOSTTY_MOUSE_HIDDEN)
-        case GHOSTTY_ACTION_SHOW_CHILD_EXITED:
-            onEvent(.exited)
         default:
             return false
         }

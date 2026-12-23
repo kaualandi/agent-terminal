@@ -71,14 +71,14 @@ Protótipo de uma janela simples, sem design. Responde se a stack funciona antes
 
 ### Fase 1: janela
 Telas: v1, prompts 1, 2, 3 e 7.
-- [ ] Sidebar com sessões agrupadas por projeto e memória real por sessão, somando os processos filhos.
-- [ ] Toolbar, light e dark, comparados com o design em captura de tela.
-- [ ] ⌘T, ⌘W, ⌘D, ⌘⇧D, ⌘K, ⌘F e ⌘1 a ⌘9 funcionam. ⌘W confirma se houver processo rodando.
-- [ ] ⌘K com o Claude aberto não envia `/clear`.
-- [ ] Ao fechar e reabrir o app, voltam a janela (posição e tamanho), projetos, abas, ordem, divisões com proporções, pasta de cada painel e o painel em foco.
-- [ ] O mesmo vale depois de `kill -9` no app: o estado é salvo a cada mudança, não só ao sair.
-- [ ] Painel que tinha Claude ou Codex volta como shell na mesma pasta, sem reabrir o agente.
-- [ ] Sair com agente trabalhando pede confirmação.
+- [x] Sidebar com sessões agrupadas por projeto e memória real por sessão, somando os processos filhos.
+- [x] Toolbar, light e dark, comparados com o design em captura de tela.
+- [x] ⌘T, ⌘W, ⌘D, ⌘⇧D, ⌘K, ⌘F e ⌘1 a ⌘9 funcionam. ⌘W confirma se houver processo rodando.
+- [x] ⌘K com o Claude aberto não envia `/clear`.
+- [x] Ao fechar e reabrir o app, voltam a janela (posição e tamanho), projetos, abas, ordem, divisões com proporções, pasta de cada painel e o painel em foco.
+- [x] O mesmo vale depois de `kill -9` no app: o estado é salvo a cada mudança, não só ao sair.
+- [x] Painel que tinha Claude ou Codex volta como shell na mesma pasta, sem reabrir o agente.
+- [x] Sair com agente trabalhando pede confirmação.
 
 ### Fase 2: entrada inteligente
 Telas: v1, prompt 4.
@@ -141,3 +141,20 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **Branches empilhadas:** cada fase parte da anterior, porque o merge na main é manual.
 
 **Pendente:** os testes rodaram com a tela do Mac bloqueada. Teclas foram enviadas ao processo do app; copiar, colar e redimensionar foram acionados pelo `lldb`, não pelo mouse e pelo menu.
+
+### Fase 1 (23/12/2026, `feat/fase-1-janela`)
+
+| Critério | Evidência |
+|---|---|
+| Memória por sessão | Claude com os servidores MCP: 435 MB na sidebar, 429 MB somando o `footprint` de cada processo segundos depois |
+| ⌘W com processo | `sleep 500`: Cancelar mantém a sessão e o processo; Fechar encerra os dois |
+| ⌘K com Claude | A conversa e o campo de texto ficam iguais, nada é digitado. No shell, `seq 1 80` some |
+| Restauração e `kill -9` | `state.json` idêntico antes e depois, com 5 painéis em 3 projetos, janela movida para 1100x760 e divisão em 0,32 |
+| Agente vira shell | `kill -9` com o Claude aberto em `/`: volta um zsh em `/`, sem processo `claude` |
+| Sair com agente | O alerta lista "Conto sobre o mar"; Cancelar mantém o app |
+
+- **Uma linha por painel na sidebar:** como no prompt 7, os painéis divididos aparecem todos e o focado fica mais forte.
+- **Restauração do macOS desligada:** depois de um `kill -9`, ela abria o app sem janela. O app usa só o próprio estado.
+- **⌘K em agente** limpa o histórico do terminal e pede um redesenho. A conversa visível continua, porque é o agente que a desenha.
+
+**Pendente:** arrastar o divisor com o mouse. Os botões dos alertas foram acionados pelo `lldb`. A proporção foi testada editando o estado salvo.
