@@ -72,7 +72,7 @@ struct MainWindow: View {
         if !model.waiting.isEmpty {
             ToolbarItem {
                 Button { model.showWaiting() } label: {
-                    Label("\(model.waiting.count) aguardando", systemImage: "exclamationmark.circle.fill")
+                    Label("\(model.waiting.count) aguardando", image: "front_hand")
                         .labelStyle(.titleAndIcon)
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(.white, .orange)
@@ -85,17 +85,17 @@ struct MainWindow: View {
         ToolbarSpacer(.fixed)
         ToolbarItem {
             Menu {
-                Button("Dividir à direita", systemImage: "rectangle.split.2x1") { model.split(.horizontal) }
-                Button("Dividir abaixo", systemImage: "rectangle.split.1x2") { model.split(.vertical) }
+                Button("Dividir à direita", image: .splitscreenRight) { model.split(.horizontal) }
+                Button("Dividir abaixo", image: .splitscreenBottom) { model.split(.vertical) }
             } label: {
-                Label { Text("Dividir painel") } icon: { Image(nsImage: NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Dividir painel")!) }
+                Label { Text("Dividir painel") } icon: { Image("splitscreen_right", label: Text("Dividir painel")) }
             } primaryAction: { model.split(.horizontal) }
             .menuIndicator(.hidden)
             .help("Dividir painel (⌘D)")
         }
         ToolbarSpacer(.fixed)
         ToolbarItem {
-            Button("Buscar na sessão", systemImage: "magnifyingglass") { model.selected?.focused.search = .init() }
+            Button("Buscar na sessão", image: .search) { model.selected?.focused.search = .init() }
                 .help("Buscar na sessão (⌘F)")
         }
     }

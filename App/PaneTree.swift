@@ -66,18 +66,22 @@ private struct PaneView: View {
         let divided = session.panes.count > 1
         VStack(spacing: 0) {
             if divided { header }
-            TerminalHost(terminal: pane.terminal, focused: focused && pane.search == nil && !pane.showsEntry)
+            TerminalHost(terminal: pane.terminal, isAtPrompt: pane.showsEntry, focused: focused && pane.search == nil && !pane.showsEntry)
                 .overlay {
                     if pane.isDropTarget {
                         RoundedRectangle(cornerRadius: 12).fill(.tint.opacity(0.12)).stroke(.tint, lineWidth: 2).padding(8)
-                            .overlay { Label("Soltar para inserir o caminho", systemImage: "arrow.down.doc").padding(12).glassEffect() }
+                            .overlay { Label("Soltar para inserir o caminho", image: "place_item").padding(12).glassEffect() }
                             .allowsHitTesting(false)
                     }
                 }
                 .overlay(alignment: .topTrailing) { if pane.search != nil { SearchBar(pane: pane) } }
-            // Altura fixa: trocar a entrada pelo estado do programa não redimensiona o terminal.
+            // Altura fixa no shell: trocar a entrada pelo estado do programa não redimensiona o terminal.
             if Pane.hasIntegration {
-                Color.clear.frame(height: 64).overlay(alignment: .bottom) { if focused { PaneFooter(pane: pane) } }.zIndex(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    if pane.agent == nil { Indicators(pane: pane).padding(.horizontal, 14).padding(.vertical, 8) }
+                    Color.clear.frame(height: 64).overlay(alignment: .bottom) { if focused { PaneFooter(pane: pane) } }
+                }
+                .zIndex(1)
             }
         }
         .opacity(focused || !divided ? 1 : 0.6)
@@ -86,12 +90,12 @@ private struct PaneView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Image(systemName: pane.symbol).foregroundStyle(.muted)
+            Image(pane.symbol).foregroundStyle(.muted)
             Text(pane.title).fontWeight(.semibold).lineLimit(1)
             Spacer(minLength: 0)
             ViewThatFits(in: .horizontal) {
                 StatusLabel(status: pane.status).fixedSize()
-                Image(systemName: pane.status.symbol).foregroundStyle(pane.status.color).imageScale(.small).accessibilityLabel(pane.status.text)
+                Image(pane.status.symbol).foregroundStyle(pane.status.color).imageScale(.small).accessibilityLabel(pane.status.text)
             }
         }
         .font(.subheadline)
@@ -107,7 +111,7 @@ private struct SearchBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.muted)
+            Image("search").foregroundStyle(.muted)
             TextField("Buscar", text: query)
                 .textFieldStyle(.plain)
                 .frame(width: 200)
@@ -120,9 +124,9 @@ private struct SearchBar: View {
                 }
                 .onExitCommand(perform: close)
             Text(count).monospacedDigit().foregroundStyle(.muted)
-            Button("Anterior", systemImage: "chevron.up") { pane.terminal.perform("navigate_search:previous") }
-            Button("Próximo", systemImage: "chevron.down") { pane.terminal.perform("navigate_search:next") }
-            Button("Fechar busca", systemImage: "xmark", action: close)
+            Button("Anterior", image: .keyboardArrowUp) { pane.terminal.perform("navigate_search:previous") }
+            Button("Próximo", image: .keyboardArrowDown) { pane.terminal.perform("navigate_search:next") }
+            Button("Fechar busca", image: .close, action: close)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
@@ -155,26 +159,23 @@ private struct SearchBar: View {
 /// Hospeda a superfície sem recriá-la: a view do terminal pertence ao painel, não à interface.
 struct TerminalHost: NSViewRepresentable {
     let terminal: TerminalView
+    let isAtPrompt: Bool
     let focused: Bool
 
     final class Coordinator { var focused = false }
     func makeCoordinator() -> Coordinator { Coordinator() }
-    func makeNSView(context: Context) -> NSView { NSView() }
+    func makeNSView(context: Context) -> TerminalContainer { TerminalContainer() }
 
-    func updateNSView(_ container: NSView, context: Context) {
-        if terminal.superview !== container {
-            terminal.frame = container.bounds
-            terminal.autoresizingMask = [.width, .height]
-            container.addSubview(terminal)
-            terminal.setVisible(true)
-        }
+    func updateNSView(_ container: TerminalContainer, context: Context) {
+        container.host(terminal)
+        terminal.isAtPrompt = isAtPrompt
         if focused, !context.coordinator.focused {
             DispatchQueue.main.async { terminal.window?.makeFirstResponder(terminal) }
         }
         context.coordinator.focused = focused
     }
 
-    static func dismantleNSView(_ container: NSView, coordinator: Coordinator) {
+    static func dismantleNSView(_ container: TerminalContainer, coordinator: Coordinator) {
         for case let terminal as TerminalView in container.subviews {
             terminal.setVisible(false)
             terminal.removeFromSuperview()

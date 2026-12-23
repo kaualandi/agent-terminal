@@ -26,12 +26,12 @@ enum Status: Equatable {
 
     var symbol: String {
         switch self {
-        case .idle: "circle"
-        case .running: "play.circle"
-        case .working: "circle.dotted.circle"
-        case .finished: "checkmark.circle.fill"
-        case .failed: "xmark.octagon.fill"
-        case .needsYou: "exclamationmark.circle.fill"
+        case .idle: "bedtime"
+        case .running: "play_circle"
+        case .working: "progress_activity"
+        case .finished: "check_circle"
+        case .failed: "error"
+        case .needsYou: "front_hand"
         }
     }
 
@@ -66,7 +66,7 @@ extension Pane {
 }
 
 extension Agent {
-    var symbol: String { self == .claude ? "sparkle" : "hexagon" }
+    var symbol: String { self == .claude ? "claude" : "codex" }
 }
 
 extension UInt64 {
@@ -91,6 +91,11 @@ extension Color {
     static let added = dynamic(NSColor(srgbRed: 0, green: 0.44, blue: 0.12, alpha: 1), .systemGreen)
     static let removed = dynamic(NSColor(srgbRed: 0.76, green: 0, blue: 0.05, alpha: 1), NSColor(srgbRed: 1, green: 0.48, blue: 0.45, alpha: 1))
     static let changed = dynamic(NSColor(srgbRed: 0.6, green: 0.32, blue: 0, alpha: 1), .systemOrange)
+
+    // Mesmas cores dos temas do terminal.
+    static let time = dynamic(NSColor(srgbRed: 0x8A / 255, green: 0x5A / 255, blue: 0x2B / 255, alpha: 1), NSColor(srgbRed: 0xD9 / 255, green: 0xB3 / 255, blue: 0x8C / 255, alpha: 1))
+    static let machine = dynamic(NSColor(srgbRed: 0x3F / 255, green: 0x7A / 255, blue: 0x3A / 255, alpha: 1), NSColor(srgbRed: 0xA9 / 255, green: 0xCF / 255, blue: 0xA0 / 255, alpha: 1))
+    static let day = dynamic(NSColor(srgbRed: 0x2F / 255, green: 0x5F / 255, blue: 0x9E / 255, alpha: 1), NSColor(srgbRed: 0x8F / 255, green: 0xB8 / 255, blue: 0xE8 / 255, alpha: 1))
 
     private static func dynamic(_ light: NSColor, _ dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })

@@ -34,6 +34,11 @@ public final class TerminalView: NSView {
     private var redispatched: TimeInterval?
     private var cursor = NSCursor.iBeam
     private var monitor: Any?
+    private var frames: NSKeyValueObservation?
+    /// Teclas que chegaram antes de a entrada ganhar o foco.
+    private var redirected: [NSEvent] = []
+    /// O shell está parado no prompt, que é uma linha vazia e não conta como conteúdo.
+    public var isAtPrompt = false { didSet { if isAtPrompt != oldValue { anchor() } } }
 
     public init(directory: String?, command: String? = nil, environment: [String: String] = [:]) {
         super.init(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
@@ -59,6 +64,8 @@ public final class TerminalView: NSView {
             config.env_var_count = $0.count
             surface = ghostty_surface_new(app, &config)
         }
+        // O Ghostty troca o conteúdo na main thread, então o ajuste sai no mesmo quadro.
+        frames = layer?.observe(\.contents) { [weak self] _, _ in MainActor.assumeIsolated { self?.anchor() } }
         registerForDraggedTypes([.fileURL, .string])
         // Com ⌘ pressionado o AppKit não entrega keyUp, e o terminal acharia que a tecla ficou presa.
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyUp) { [weak self] event in
@@ -74,6 +81,7 @@ public final class TerminalView: NSView {
     public func close() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+        frames = nil
         if let surface { ghostty_surface_free(surface) }
         surface = nil
     }
@@ -196,6 +204,39 @@ public final class TerminalView: NSView {
         return true
     }
 
+    // MARK: Começar de baixo
+
+    /// Desce a view até a última linha com conteúdo encostar na base. As linhas vazias ficam fora da área visível.
+    /// Programas de tela cheia ocupam a última linha e não se movem.
+    func anchor() {
+        guard let surface, let superview, frame.height > 1 else { return }
+        let size = ghostty_surface_size(surface)
+        let cell = convertFromBacking(NSSize(width: 0, height: CGFloat(size.cell_height_px))).height
+        guard size.rows > 1, cell > 0 else { return }
+        // Busca binária pela primeira linha a partir da qual tudo é vazio.
+        var used = 0, end = Int(size.rows)
+        while used < end {
+            let middle = (used + end) / 2
+            if isBlank(from: middle, columns: Int(size.columns), rows: Int(size.rows)) { end = middle } else { used = middle + 1 }
+        }
+        if !isAtPrompt {
+            var (x, y, width, height) = (0.0, 0.0, 0.0, 0.0)
+            ghostty_surface_ime_point(surface, &x, &y, &width, &height)
+            used = max(used, Int((y / cell).rounded(.down)))
+        }
+        let offset = -CGFloat(max(Int(size.rows) - used, 0)) * cell
+        if abs(frame.origin.y - superview.bounds.minY - offset) > 0.5 { setFrameOrigin(NSPoint(x: 0, y: offset)) }
+    }
+
+    private func isBlank(from row: Int, columns: Int, rows: Int) -> Bool {
+        guard let surface else { return true }
+        func point(_ x: Int, _ y: Int) -> ghostty_point_s { .init(tag: GHOSTTY_POINT_VIEWPORT, coord: GHOSTTY_POINT_COORD_EXACT, x: UInt32(x), y: UInt32(y)) }
+        var text = ghostty_text_s()
+        guard ghostty_surface_read_text(surface, .init(top_left: point(0, row), bottom_right: point(columns - 1, rows - 1), rectangle: false), &text) else { return true }
+        defer { ghostty_surface_free_text(surface, &text) }
+        return UnsafeRawBufferPointer(start: text.text, count: Int(text.text_len)).allSatisfy { $0 <= 0x20 }
+    }
+
     // MARK: Tamanho e foco
 
     public override var acceptsFirstResponder: Bool { true }
@@ -237,6 +278,9 @@ public final class TerminalView: NSView {
     }
 
     public override func resignFirstResponder() -> Bool {
+        // Voltam para a frente da fila de uma vez. Uma a uma, sairiam em ordem inversa.
+        for event in redirected.reversed() { NSApp.postEvent(event, atStart: true) }
+        redirected = []
         if let surface { ghostty_surface_set_focus(surface, false) }
         return true
     }
@@ -345,7 +389,7 @@ public final class TerminalView: NSView {
     public override func keyDown(with event: NSEvent) {
         guard let surface else { return }
         if !event.modifierFlags.contains(.command), onRedirectInput() {
-            afterFocusMoves { NSApp.postEvent(event, atStart: true) }
+            redirected.append(event)
             return
         }
         if [36, 53, 76].contains(event.keyCode) || event.characters?.first?.isNumber == true { onEvent(.answerKey) }
@@ -523,4 +567,33 @@ private extension NSEvent {
         }
         return characters
     }
+}
+
+/// Área visível do terminal. A view dele pode estar mais abaixo, então cliques e arquivos no espaço vazio também são dele.
+public final class TerminalContainer: NSView {
+    private weak var terminal: TerminalView?
+
+    public override init(frame: NSRect) {
+        super.init(frame: frame)
+        clipsToBounds = true
+        registerForDraggedTypes([.fileURL, .string])
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    public func host(_ view: TerminalView) {
+        terminal = view
+        guard view.superview !== self else { return }
+        view.frame = bounds
+        view.autoresizingMask = [.width, .height]
+        addSubview(view)
+        view.setVisible(true)
+        view.anchor()
+    }
+
+    public override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : terminal }
+    public override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { terminal?.draggingEntered(sender) ?? [] }
+    public override func draggingExited(_ sender: (any NSDraggingInfo)?) { terminal?.draggingExited(sender) }
+    public override func draggingEnded(_ sender: any NSDraggingInfo) { terminal?.draggingEnded(sender) }
+    public override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool { terminal?.performDragOperation(sender) ?? false }
 }

@@ -5,18 +5,41 @@ struct Sidebar: View {
     @State private var collapsed: Set<String> = []
 
     var body: some View {
-        @Bindable var files = model.files
+        let files = model.files
         VStack(spacing: 8) {
-            Picker("Mostrar", selection: $files.showsTree) { Text("Sessões").tag(false); Text("Arquivos").tag(true) }
-                .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 12)
+            // O seletor segmentado do sistema não mostra ícone e texto juntos.
+            HStack(spacing: 0) {
+                segment("Sessões", image: .viewList, isOn: !files.showsTree) { files.showsTree = false }
+                segment("Arquivos", image: .folder, isOn: files.showsTree) { files.showsTree = true }
+            }
+            .padding(2)
+            .background(.quinary, in: .capsule)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Mostrar")
+            .padding(.horizontal, 10)
             if files.showsTree { FileTree(files: files) } else { sessions }
             footer
         }
     }
 
+    private func segment(_ title: String, image: ImageResource, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) { Image(image).resizable().frame(width: 16, height: 16).accessibilityHidden(true); Text(title).fontWeight(.medium) }
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .background(isOn ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
     private var sessions: some View {
-        @Bindable var model = model
-        return List(selection: $model.focusedPane) {
+        // O clique deixa o teclado na lista. Quem anda por ela com as setas continua nela.
+        let chosen = Binding { model.focusedPane } set: {
+            model.focusedPane = $0
+            if NSApp.currentEvent?.type != .keyDown { DispatchQueue.main.async { model.focusTerminal() } }
+        }
+        return List(selection: chosen) {
             if model.panes.isEmpty { Text("Suas sessões aparecem aqui.").foregroundStyle(.muted) }
             ForEach(model.projects) { project in
                 Section(project.id, isExpanded: expanded(project.id)) {
@@ -36,7 +59,7 @@ struct Sidebar: View {
 
     private var footer: some View {
         HStack {
-            Button("Nova aba", systemImage: "plus") { model.newTab() }
+            Button("Nova aba", image: .add) { model.newTab() }
                 .buttonStyle(.borderless)
                 .help("Nova aba (⌘T)")
             Spacer()
@@ -54,13 +77,19 @@ private struct PaneRow: View {
     let pane: Pane
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: pane.symbol).frame(width: 18).foregroundStyle(.muted)
+        HStack(spacing: 8) {
+            Image(pane.symbol).frame(width: 18)
             VStack(alignment: .leading, spacing: 2) {
-                Text(pane.title).fontWeight(.semibold).lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(pane.title).fontWeight(.semibold).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if pane.status.isUrgent {
+                        Image("front_hand").resizable().frame(width: 14, height: 14).foregroundStyle(.white).padding(2).background(pane.status.color, in: .circle)
+                    }
+                }
                 if let remote = pane.remote { ServerSeal(remote: remote, isMenu: false).font(.subheadline) }
                 HStack(spacing: 4) {
-                    StatusLabel(status: pane.status)
+                    Text(pane.status.text).lineLimit(1).fontWeight(pane.status.isUrgent ? .semibold : nil).foregroundStyle(pane.status.isUrgent ? AnyShapeStyle(.primary) : AnyShapeStyle(.muted))
                     Spacer(minLength: 4)
                     Text(pane.memory.megabytes).monospacedDigit().foregroundStyle(.muted)
                 }
@@ -79,7 +108,7 @@ struct StatusLabel: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: status.symbol).foregroundStyle(status.color).imageScale(.small)
+            Image(status.symbol).foregroundStyle(status.color).imageScale(.small)
             Text(status.text).lineLimit(1).foregroundStyle(status.isUrgent ? AnyShapeStyle(.primary) : AnyShapeStyle(.muted))
         }
     }

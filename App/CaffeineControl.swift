@@ -39,7 +39,7 @@ struct CaffeineButton: View {
         let caffeine = model.caffeine
         Button { isOpen.toggle() } label: {
             HStack(spacing: 3) {
-                Image(systemName: caffeine.isAwake ? "cup.and.saucer.fill" : "cup.and.saucer")
+                Image(caffeine.isAwake ? "coffee-fill" : "coffee")
                 if caffeine.mode == .smart {
                     Text("A").font(.system(size: 9, weight: .bold)).padding(.horizontal, 3).overlay { Capsule().stroke(lineWidth: 1) }
                     if !model.working.isEmpty { Text("\(model.working.count)").monospacedDigit() }
@@ -73,7 +73,7 @@ private struct CaffeineMenu: View {
             .labelsHidden()
             Divider()
             Text(reason).fontWeight(.medium)
-            if caffeine.mode == .smart { ForEach(working) { Label($0.title, systemImage: $0.symbol).lineLimit(1) } }
+            if caffeine.mode == .smart { ForEach(working) { Label($0.title, image: $0.symbol).lineLimit(1) } }
             Text("A tela ainda pode apagar. Fechar a tampa faz o Mac dormir.").font(.subheadline).foregroundStyle(.muted)
         }
         .padding(16)

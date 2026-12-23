@@ -18,7 +18,7 @@ struct ChangesView: View {
                 Text(changes.isEmpty ? "Alterações" : changes.count == 1 ? "1 arquivo alterado" : "\(changes.count) arquivos alterados").fontWeight(.semibold)
                 if !changes.isEmpty { Counts(added: changes.reduce(0) { $0 + $1.added }, removed: changes.reduce(0) { $0 + $1.removed }) }
                 Spacer()
-                Button("Fechar alterações", systemImage: "xmark") { files.panel = files.documents.last.map { .document($0.url) } }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                Button("Fechar alterações", image: .close) { files.panel = files.documents.last.map { .document($0.url) } }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
             .padding(14)
             Divider()
@@ -28,11 +28,11 @@ struct ChangesView: View {
                 }
                 .frame(maxHeight: min(CGFloat(changes.count) * 32 + 16, 180))
                 Divider()
-                if current.isBinary { ContentUnavailableView("Arquivo sem prévia de texto", systemImage: "doc") } else { DiffView(lines: current.lines).id(current.path) }
+                if current.isBinary { ContentUnavailableView("Arquivo sem prévia de texto", image: "draft") } else { DiffView(lines: current.lines).id(current.path) }
                 Divider()
                 actions(changes)
             } else if files.changes != nil {
-                ContentUnavailableView(files.isRepository ? "Nenhuma alteração" : "Esta pasta não é um repositório git", systemImage: files.isRepository ? "checkmark.circle" : "folder.badge.questionmark")
+                ContentUnavailableView(files.isRepository ? "Nenhuma alteração" : "Esta pasta não é um repositório git", image: files.isRepository ? "check_circle" : "folder_off")
             } else { ProgressView().frame(maxHeight: .infinity) }
         }
     }
@@ -40,7 +40,7 @@ struct ChangesView: View {
     private func row(_ file: FileDiff, isSelected: Bool) -> some View {
         Button { selected = file.path } label: {
             HStack {
-                Image(systemName: FileIcon.symbol(URL(filePath: file.path))).foregroundStyle(.muted)
+                Image(FileIcon.symbol(URL(filePath: file.path))).foregroundStyle(.muted)
                 Text(file.path).lineLimit(1).truncationMode(.head)
                 Spacer()
                 Counts(added: file.added, removed: file.removed)

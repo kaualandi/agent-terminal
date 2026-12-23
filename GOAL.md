@@ -298,3 +298,11 @@ As condições não são idênticas: a Fase 0 rodou com a tela bloqueada, esta c
 - ⌘1 a ⌘9 na sessão já escolhida não devolviam o teclado a ela.
 
 **Pendente:** o critério de acessibilidade fica desmarcado. Reduzir Movimento e Reduzir Transparência foram simulados só no processo do app, para não mudar os ajustes do Mac, e o VoiceOver não foi ligado. Falta também arrastar uma pasta do Finder para o estado vazio e abrir um projeto pelo seletor até o fim.
+
+### Ajustes depois da fase 7
+
+- **Indicadores acima da entrada:** hora, máquina, pasta e data, como no Pencil. No servidor, a máquina e a pasta são as dele (não conferido em uma conexão). Em painel estreito, somem primeiro a hora de 12 h e a data.
+- **Terminal de baixo para cima:** a última linha com conteúdo encosta na base. Conferido com saída curta e longa, `clear`, ⌘K, `cat` esperando texto, vim, Claude e painel dividido.
+- **Ícones:** os mesmos do design, Material Symbols Rounded no peso 300, e as marcas do Claude e do Codex.
+- **Foco:** trocar de aba pela sidebar leva o teclado para a barra de digitação. Conferido selecionando pela acessibilidade, não com o mouse.
+- **Teclas fora de ordem:** o que se digitava antes de a barra ganhar o foco podia chegar invertido. Resta um caso raro: no instante em que o shell abre, uma rajada pode perder as primeiras letras (1 em 8 no teste automático).

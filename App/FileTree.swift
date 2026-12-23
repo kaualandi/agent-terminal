@@ -8,7 +8,7 @@ struct FileTree: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.muted)
+                Image("filter_list").foregroundStyle(.muted)
                 TextField("Filtrar arquivos", text: $files.filter)
                     .textFieldStyle(.plain)
                     .focused($filterFocused)
@@ -73,14 +73,14 @@ private struct FileRow: View {
     var body: some View {
         HStack(spacing: 5) {
             if detail == nil {
-                Button(isOpen ? "Recolher" : "Expandir", systemImage: isOpen ? "chevron.down" : "chevron.right", action: toggle)
+                Button(isOpen ? "Recolher" : "Expandir", image: isOpen ? .keyboardArrowDown : .chevronRight, action: toggle)
                     .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 9, weight: .semibold)).foregroundStyle(.muted)
                     .frame(width: 12, height: 16)
                     .contentShape(.rect)
                     .opacity(node.isFolder ? 1 : 0)
                     .accessibilityHidden(!node.isFolder)
             }
-            Image(systemName: node.isFolder ? "folder" : FileIcon.symbol(node.url)).foregroundStyle(.muted).frame(width: 16)
+            Image(node.isFolder ? "folder" : FileIcon.symbol(node.url)).foregroundStyle(.muted).frame(width: 16)
             Text(detail ?? node.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
             if let mark = node.mark {
@@ -97,11 +97,11 @@ private struct FileRow: View {
 enum FileIcon {
     static func symbol(_ url: URL) -> String {
         switch url.pathExtension.lowercased() {
-        case "md", "markdown", "txt", "log": "doc.text"
-        case "png", "jpg", "jpeg", "gif", "webp", "heic", "svg": "photo"
-        case "pdf": "doc.richtext"
-        case "json", "yml", "yaml", "toml", "env": "curlybraces"
-        default: "doc"
+        case "md", "markdown", "txt", "log": "description"
+        case "png", "jpg", "jpeg", "gif", "webp", "heic", "svg": "image"
+        case "pdf": "picture_as_pdf"
+        case "json", "yml", "yaml", "toml", "env": "data_object"
+        default: "draft"
         }
     }
 }

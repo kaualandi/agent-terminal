@@ -19,7 +19,7 @@ struct PaneFooter: View {
     private var running: some View {
         HStack(spacing: 8) {
             if let remote = pane.remote { ServerSeal(remote: remote) }
-            Label(pane.kind, systemImage: pane.symbol).foregroundStyle(.muted)
+            Label(pane.kind, image: pane.symbol).foregroundStyle(.muted)
             Spacer()
             StatusLabel(status: pane.status)
         }
@@ -46,7 +46,7 @@ private struct EntryBar: View {
         .onChange(of: entry.focusRequest) { focused = true }
         .onChange(of: focused) {
             // Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
-            if focused, let editor, editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: entry.text.utf16.count, length: 0)) }
+            if focused, let editor, editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
         }
     }
 
@@ -57,9 +57,9 @@ private struct EntryBar: View {
             if let remote, stacked { ServerSeal(remote: remote) }
             line(seal: stacked ? nil : remote)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .glassEffect(in: .rect(cornerRadius: 20))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .glassEffect(in: .rect(cornerRadius: 22))
     }
 
     private func line(seal: Remote?) -> some View {
@@ -68,10 +68,15 @@ private struct EntryBar: View {
             indicator
             field
             if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.muted).fixedSize() }
-            Button("Enviar", systemImage: "arrow.up.circle.fill", action: entry.submit)
+            Button("Enviar", image: .arrowUpward, action: entry.submit)
                 .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .imageScale(.large)
+                .buttonStyle(.plain)
+                .foregroundStyle(entry.text.isEmpty ? AnyShapeStyle(.muted) : AnyShapeStyle(.white))
+                .frame(width: 28, height: 28)
+                .background(entry.text.isEmpty ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.tint), in: .circle)
+                .contentShape(.circle)
+                // Centro do botão na altura do texto, sem aumentar a barra.
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                 .disabled(entry.text.isEmpty)
         }
     }
@@ -79,7 +84,7 @@ private struct EntryBar: View {
     private var indicator: some View {
         let agent = entry.destination == .agent
         return Button(action: entry.toggleDestination) {
-            Label(entry.isSearching ? "Histórico" : agent ? "Claude" : "Comando", systemImage: entry.isSearching ? "clock.arrow.circlepath" : agent ? "sparkle" : "terminal")
+            Label(entry.isSearching ? "Histórico" : agent ? "Claude" : "Comando", image: entry.isSearching ? "history" : agent ? "claude" : "terminal")
                 .fixedSize()
                 .fontWeight(.semibold)
                 .padding(.horizontal, 10)
@@ -152,7 +157,7 @@ private struct CompletionList: View {
         VStack(spacing: 0) {
             ForEach(Array(completions.enumerated()), id: \.offset) { index, item in
                 SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
-                    Image(systemName: item.kind.symbol).frame(width: 18)
+                    Image(item.kind.symbol).frame(width: 18)
                     Text(item.name).font(.code(13)).lineLimit(1).layoutPriority(1)
                     Spacer(minLength: 12)
                     Text(item.detail).font(.subheadline).opacity(0.7).lineLimit(1)
@@ -176,7 +181,7 @@ private struct HistoryList: View {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(found.enumerated()), id: \.offset) { index, item in
                         SuggestionRow(isSelected: index == selection) { selection = index; choose() } content: {
-                            Image(systemName: failed(item) ? "xmark.octagon.fill" : "clock").frame(width: 18)
+                            Image(failed(item) ? "error" : "history").frame(width: 18)
                             Text(item.command.replacing("\n", with: " ↩ ")).font(.code(13)).lineLimit(1)
                             Spacer(minLength: 12)
                             Text(details(item)).font(.subheadline).opacity(0.7).lineLimit(1).fixedSize()
@@ -225,11 +230,11 @@ private extension Completion.Kind {
     var symbol: String {
         switch self {
         case .command: "terminal"
-        case .subcommand: "chevron.right"
-        case .option: "minus"
-        case .file: "doc"
+        case .subcommand: "chevron_right"
+        case .option: "remove"
+        case .file: "draft"
         case .folder: "folder"
-        case .branch: "arrow.triangle.branch"
+        case .branch: "fork_right"
         }
     }
 }

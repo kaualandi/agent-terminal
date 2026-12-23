@@ -29,7 +29,7 @@ struct FilePanel: View {
                                 Text(document.name).fontWeight(isActive ? .semibold : .regular)
                             }
                         }
-                        Button("Fechar \(document.name)", systemImage: "xmark") { files.close(document) }
+                        Button("Fechar \(document.name)", image: .close) { files.close(document) }
                             .labelStyle(.iconOnly).font(.system(size: 9, weight: .bold)).foregroundStyle(.muted)
                     }
                     .buttonStyle(.plain)
@@ -66,7 +66,7 @@ private struct DocumentView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(systemName: FileIcon.symbol(document.url)).foregroundStyle(.muted)
+            Image(FileIcon.symbol(document.url)).foregroundStyle(.muted)
             VStack(alignment: .leading, spacing: 1) {
                 Text(document.name).fontWeight(.semibold)
                 Text(files.relative(document.url)).font(.subheadline).foregroundStyle(.muted).truncationMode(.head)
@@ -78,13 +78,13 @@ private struct DocumentView: View {
                     .pickerStyle(.segmented).labelsHidden().fixedSize()
             }
             if document.isDirty { Button("Salvar") { document.save() }.help("Salvar (⌘S)") }
-            Menu("Mais ações", systemImage: "ellipsis") {
+            Menu("Mais ações", image: .moreHoriz) {
                 Button("Abrir no editor") { files.openInEditor(document.url) }
                 Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([document.url]) }
                 Button("Enviar ao Claude") { model.sendToAgent(files.relative(document.url) + " ") }.disabled(!model.canSendToAgent)
             }
             .labelStyle(.iconOnly).menuIndicator(.hidden).buttonStyle(.borderless).fixedSize()
-            Button("Fechar arquivo", systemImage: "xmark") { files.close(document) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            Button("Fechar arquivo", image: .close) { files.close(document) }.labelStyle(.iconOnly).buttonStyle(.borderless)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
@@ -117,7 +117,7 @@ private struct DocumentView: View {
 
     @ViewBuilder private var sendSelection: some View {
         if let selection = document.editor.selection, model.canSendToAgent {
-            Button("Enviar ao Claude", systemImage: "sparkle") {
+            Button("Enviar ao Claude", image: .claude) {
                 let lines = selection.lines, place = files.relative(document.url) + ":" + (lines.count == 1 ? "\(lines.lowerBound)" : "\(lines.lowerBound)-\(lines.upperBound)")
                 model.sendToAgent("\(place)\n\(document.editor.selectedText)\n")
             }
@@ -130,7 +130,7 @@ private struct DocumentView: View {
     private var conflict: some View {
         let author = model.workingAgent
         return VStack(alignment: .leading, spacing: 8) {
-            Label(author.map { "O \($0) alterou este arquivo" } ?? "Este arquivo mudou no disco", systemImage: "exclamationmark.triangle.fill")
+            Label(author.map { "O \($0) alterou este arquivo" } ?? "Este arquivo mudou no disco", image: "error")
                 .symbolRenderingMode(.multicolor).fontWeight(.medium)
             HStack {
                 Button(document.comparison == nil ? "Comparar" : "Voltar ao texto") { document.toggleComparison() }.buttonStyle(.borderedProminent)
@@ -169,7 +169,7 @@ struct PeekView: View {
                 }
                 Spacer()
                 Button("Abrir no painel") { files.open(url) }
-                Button("Fechar", systemImage: "xmark") { files.peek = nil }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                Button("Fechar", image: .close) { files.peek = nil }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
             .padding(14)
             // Texto não passa pelo Quick Look, que renderizaria HTML.

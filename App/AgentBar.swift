@@ -10,23 +10,23 @@ struct AgentBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let error = pane.attachmentError { Label(error, systemImage: "exclamationmark.triangle").font(.subheadline).foregroundStyle(.muted) }
+            if let error = pane.attachmentError { Label(error, image: "error").font(.subheadline).foregroundStyle(.muted) }
             if let dictation = pane.dictation { voice(dictation) }
             if !pane.attachments.isEmpty { attachments }
             HStack(spacing: 12) {
-                Menu("Anexar", systemImage: "paperclip") {
-                    Button("Escolher arquivo…", systemImage: "doc") { pane.chooseAttachment() }
-                    Button("Capturar tela", systemImage: "camera.viewfinder") { pane.captureScreen() }
-                    Button("Colar da área de transferência", systemImage: "doc.on.clipboard") { pane.attachPasteboard() }
+                Menu("Anexar", image: .attachFile) {
+                    Button("Escolher arquivo…", image: .draft) { pane.chooseAttachment() }
+                    Button("Capturar tela", image: .screenshotMonitor) { pane.captureScreen() }
+                    Button("Colar da área de transferência", image: .contentPaste) { pane.attachPasteboard() }
                 }
                 .menuIndicator(.hidden).fixedSize().help("Anexar")
-                Button("Ditar", systemImage: "mic") { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
+                Button("Ditar", image: .mic) { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
                 if let remote = pane.remote { ServerSeal(remote: remote) }
-                Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.muted).lineLimit(1).fixedSize()
+                Label(pane.kind, image: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.muted).lineLimit(1).fixedSize()
                 Spacer()
                 StatusLabel(status: pane.status)
-                Button("Arquivos", systemImage: "folder") { model.files.showsTree.toggle() }.help("Arquivos do projeto")
-                Button("Alterações", systemImage: "plusminus") { model.files.panel = .changes }.help("Alterações do projeto")
+                Button("Arquivos", image: .folder) { model.files.showsTree.toggle() }.help("Arquivos do projeto")
+                Button("Alterações", image: .difference) { model.files.panel = .changes }.help("Alterações do projeto")
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
@@ -44,9 +44,9 @@ struct AgentBar: View {
                         HStack(spacing: 6) {
                             if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true, let image = NSImage(contentsOf: url) {
                                 Image(nsImage: image).resizable().scaledToFill().frame(width: 28, height: 28).clipShape(.rect(cornerRadius: 5))
-                            } else { Image(systemName: FileIcon.symbol(url)).frame(width: 28, height: 28) }
+                            } else { Image(FileIcon.symbol(url)).frame(width: 28, height: 28) }
                             Text(url.lastPathComponent).lineLimit(1)
-                            Button("Remover \(url.lastPathComponent)", systemImage: "xmark") { pane.attachments.removeAll { $0 == url } }
+                            Button("Remover \(url.lastPathComponent)", image: .close) { pane.attachments.removeAll { $0 == url } }
                                 .labelStyle(.iconOnly).buttonStyle(.borderless).font(.system(size: 9, weight: .bold))
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)

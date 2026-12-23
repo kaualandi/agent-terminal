@@ -125,7 +125,7 @@ struct ServerSeal: View {
     }
 
     private var label: some View {
-        Label(remote.host.count > 28 ? remote.host.prefix(27) + "…" : remote.host, systemImage: "server.rack")
+        Label(remote.host.count > 28 ? remote.host.prefix(27) + "…" : remote.host, image: "dns")
             .labelStyle(.titleAndIcon)
             .fontWeight(.semibold)
             .lineLimit(1)

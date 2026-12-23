@@ -42,7 +42,7 @@ struct MarkdownView: View {
             if let url = local(source), let image = NSImage(contentsOf: url) {
                 Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: min(image.size.width, 480), alignment: .leading).accessibilityLabel(alt)
             } else {
-                Label("Imagem não carregada: \(source)", systemImage: "photo").font(.subheadline).foregroundStyle(.muted)
+                Label("Imagem não carregada: \(source)", image: "image").font(.subheadline).foregroundStyle(.muted)
             }
         case .rule: Divider()
         }

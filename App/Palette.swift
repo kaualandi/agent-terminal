@@ -30,7 +30,7 @@ private struct PaletteField: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(.muted).accessibilityHidden(true)
+            Image(symbol).foregroundStyle(.muted).accessibilityHidden(true)
             TextField(prompt, text: $text).textFieldStyle(.plain).focused($focused).onSubmit(submit)
                 .onKeyPress(.downArrow) { move(1); return .handled }
                 .onKeyPress(.upArrow) { move(-1); return .handled }
@@ -59,7 +59,7 @@ private struct CommandPalette: View {
     var body: some View {
         let found = found
         VStack(spacing: 0) {
-            PaletteField(prompt: "Buscar uma ação", symbol: "command", text: $query, move: move, tab: { move(1) }) { run(found.indices.contains(selection) ? found[selection] : nil) }
+            PaletteField(prompt: "Buscar uma ação", symbol: "terminal", text: $query, move: move, tab: { move(1) }) { run(found.indices.contains(selection) ? found[selection] : nil) }
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
@@ -70,7 +70,7 @@ private struct CommandPalette: View {
                                     .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
                             }
                             SuggestionRow(isSelected: index == selection) { run(action) } content: {
-                                Image(systemName: action.symbol).frame(width: 20)
+                                Image(action.symbol).frame(width: 20)
                                 Text(action.title)
                                 Spacer()
                                 if let shortcut = action.shortcut { Text(shortcut.text).opacity(0.7).monospacedDigit() }
@@ -123,7 +123,7 @@ private struct NewSession: View {
                     Text("Shell").tag(Agent?.none)
                 }
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
-                Label(project.map { URL(filePath: $0).lastPathComponent } ?? "Sem projeto", systemImage: "folder").lineLimit(1).foregroundStyle(.muted)
+                Label(project.map { URL(filePath: $0).lastPathComponent } ?? "Sem projeto", image: "folder").lineLimit(1).foregroundStyle(.muted)
                 Spacer()
                 Toggle("Criar worktree isolada", isOn: Binding { usesWorktree && repository != nil } set: { usesWorktree = $0 }).toggleStyle(.switch).controlSize(.small).disabled(repository == nil)
                     .help("Uma cópia do projeto em pasta e branch próprias, para o agente não mexer na sua (⌘B)")
@@ -134,19 +134,19 @@ private struct NewSession: View {
                 Text("Projetos recentes").font(.subheadline).fontWeight(.semibold).foregroundStyle(.muted).padding(.horizontal, 10).padding(.vertical, 4)
                 ForEach(Array(projects.enumerated()), id: \.element) { index, path in
                     SuggestionRow(isSelected: index == selection) { selection = index } content: {
-                        Image(systemName: "folder").frame(width: 20)
+                        Image("folder").frame(width: 20)
                         Text(URL(filePath: path).lastPathComponent)
                         Spacer()
                         Text((path as NSString).abbreviatingWithTildeInPath).font(.subheadline).opacity(0.7).lineLimit(1).truncationMode(.middle)
                     }
                 }
                 SuggestionRow(isSelected: false) { choose() } content: {
-                    Image(systemName: "folder.badge.plus").frame(width: 20)
+                    Image("create_new_folder").frame(width: 20)
                     Text("Escolher pasta…")
                 }
             }
             .padding(10)
-            if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Color.removed).padding(.horizontal, 20).padding(.bottom, 10) }
+            if let error { Label(error, image: "error").foregroundStyle(Color.removed).padding(.horizontal, 20).padding(.bottom, 10) }
             Divider()
             HStack {
                 if isStarting { ProgressView().controlSize(.small); Text("Criando worktree…") } else { Text("Return para iniciar") }

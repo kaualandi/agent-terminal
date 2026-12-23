@@ -57,7 +57,7 @@ struct SettingsView: View {
             }
             Section("Servidores com recursos sempre ativos") {
                 ForEach(servers, id: \.self) { server in
-                    LabeledContent { Button("Remover") { servers.removeAll { $0 == server }; Remote.always = Set(servers) } } label: { Label(server, systemImage: "server.rack") }
+                    LabeledContent { Button("Remover") { servers.removeAll { $0 == server }; Remote.always = Set(servers) } } label: { Label(server, image: "dns") }
                 }
                 if servers.isEmpty { Text("Nenhum. Escolha “Sempre neste servidor” ao conectar por SSH.").foregroundStyle(.muted) }
             }

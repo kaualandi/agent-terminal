@@ -41,12 +41,12 @@ struct IslandView: View {
     private func bar(_ content: Island.Content) -> some View {
         HStack {
             Button { island.isExpanded.toggle() } label: {
-                Image(systemName: (model.waiting.first ?? model.working.first ?? island.agents.first)?.symbol ?? "terminal").frame(width: 34, height: 28)
+                Image((model.waiting.first ?? model.working.first ?? island.agents.first)?.symbol ?? "terminal").frame(width: 34, height: 28)
             }
             .accessibilityLabel(island.isExpanded ? "Recolher ilha" : "Ver agentes")
             Spacer()
             if !model.waiting.isEmpty {
-                Label("\(model.waiting.count)", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange).accessibilityLabel("\(model.waiting.count) aguardando")
+                Label("\(model.waiting.count)", image: "front_hand").foregroundStyle(.orange).accessibilityLabel("\(model.waiting.count) aguardando")
             } else if !model.working.isEmpty {
                 Text("\(model.working.count)").foregroundStyle(.blue).accessibilityLabel("\(model.working.count) trabalhando")
             }
@@ -74,7 +74,7 @@ struct IslandView: View {
             ForEach(island.agents) { pane in
                 Button { island.open(pane) } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: pane.symbol).frame(width: 18).foregroundStyle(.secondary)
+                        Image(pane.symbol).frame(width: 18).foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(pane.title).fontWeight(.semibold)
                             Text(pane.project).font(.subheadline).foregroundStyle(.secondary)
@@ -108,18 +108,18 @@ private struct WaitingView: View {
         let request = item.connection?.request
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                Image(systemName: item.pane.symbol).foregroundStyle(.orange)
+                Image(item.pane.symbol).foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(headline(request)).fontWeight(.semibold)
                     Text(item.pane.project).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if count > 1 {
-                    Button("Anterior", systemImage: "chevron.left") { island.position = (index + count - 1) % count }
+                    Button("Anterior", image: .chevronLeft) { island.position = (index + count - 1) % count }
                     Text("\(index + 1) de \(count)").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
-                    Button("Próximo", systemImage: "chevron.right") { island.position = (index + 1) % count }
+                    Button("Próximo", image: .chevronRight) { island.position = (index + 1) % count }
                 }
-                Button("Recolher", systemImage: "chevron.up", action: island.dismiss)
+                Button("Recolher", image: .keyboardArrowUp, action: island.dismiss)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)
@@ -170,7 +170,7 @@ private struct FinishedView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Image("check_circle").foregroundStyle(.green)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(pane.title).fontWeight(.semibold)
                     Text(pane.lastResponse.isEmpty ? pane.project : pane.lastResponse).font(.subheadline).foregroundStyle(.secondary)
@@ -178,12 +178,12 @@ private struct FinishedView: View {
                 .lineLimit(1)
                 Spacer()
                 Button("Abrir sessão") { island.open(pane) }
-                Button("Recolher", systemImage: "chevron.up", action: island.dismiss).labelStyle(.iconOnly).buttonStyle(.plain)
+                Button("Recolher", image: .keyboardArrowUp, action: island.dismiss).labelStyle(.iconOnly).buttonStyle(.plain)
             }
             HStack {
                 TextField("Responder ao \(pane.kind)", text: $text).textFieldStyle(.plain).onSubmit(send)
-                Button("Ditar", systemImage: dictation == nil ? "mic" : "mic.fill", action: dictate).foregroundStyle(dictation == nil ? .white : .red)
-                Button("Enviar", systemImage: "arrow.up.circle.fill", action: send).disabled(text.isEmpty)
+                Button("Ditar", image: dictation == nil ? .mic : .micFill, action: dictate).foregroundStyle(dictation == nil ? .white : .red)
+                Button("Enviar", image: .arrowUpward, action: send).disabled(text.isEmpty)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)

@@ -170,6 +170,7 @@ final class AppModel {
         focusedPane = pane
         NSApp.activate()
         showWindow()
+        focusTerminal()
     }
 
     private func showWindow() {

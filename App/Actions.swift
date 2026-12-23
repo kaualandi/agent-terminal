@@ -39,20 +39,20 @@ enum Action: CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .clear: "eraser"
-        case .find: "magnifyingglass"
-        case .toggleDestination: "arrow.left.arrow.right"
-        case .searchHistory: "clock.arrow.circlepath"
-        case .newTab: "plus"
-        case .newSession: "sparkle"
-        case .openProject: "folder.badge.plus"
-        case .showWaiting: "exclamationmark.circle"
-        case .splitRight: "rectangle.split.2x1"
-        case .splitDown: "rectangle.split.1x2"
-        case .closePane: "xmark"
-        case .openFile: "doc"
-        case .showChanges: "plusminus"
-        case .save: "square.and.arrow.down"
+        case .clear: "ink_eraser"
+        case .find: "search"
+        case .toggleDestination: "swap_horiz"
+        case .searchHistory: "history"
+        case .newTab: "add"
+        case .newSession: "claude"
+        case .openProject: "create_new_folder"
+        case .showWaiting: "front_hand"
+        case .splitRight: "splitscreen_right"
+        case .splitDown: "splitscreen_bottom"
+        case .closePane: "close"
+        case .openFile: "draft"
+        case .showChanges: "difference"
+        case .save: "save"
         }
     }
 
