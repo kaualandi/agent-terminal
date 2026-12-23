@@ -2,7 +2,11 @@
 
 Terminal nativo de macOS para rodar vários agentes de código (Claude Code, Codex) em paralelo, com pouco consumo de memória. Mostra o tempo todo qual agente precisa de você.
 
-**Status:** em design. Ainda não há código. O plano de construção está em [`GOAL.md`](GOAL.md). Os prompts das telas estão em [`design/PROMPTS-v1.md`](design/PROMPTS-v1.md) e [`design/PROMPTS-v2.md`](design/PROMPTS-v2.md).
+**Status:** em construção. O plano de construção está em [`GOAL.md`](GOAL.md). Os prompts das telas estão em [`design/PROMPTS-v1.md`](design/PROMPTS-v1.md) e [`design/PROMPTS-v2.md`](design/PROMPTS-v2.md).
+
+## Compilar
+
+Precisa de Xcode 27, XcodeGen, Zig 0.17+, jq e o Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`). Depois, `script/check` baixa e compila o Ghostty (cerca de 20 minutos na primeira vez), compila o app e roda os testes.
 
 ## Por que não usar só o Warp
 

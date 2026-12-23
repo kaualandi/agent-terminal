@@ -1,0 +1,34 @@
+import Foundation
+
+/// Evento da nossa integração de shell, recebido por OSC 777.
+public enum ShellEvent: Equatable, Sendable {
+    case prompt(directory: String)
+    case started(command: String, directory: String)
+    case finished(exitCode: Int)
+
+    public static let channel = "agent-terminal://shell"
+
+    /// `token;evento;chave=valor;…` com valores codificados em %XX. Devolve `nil` se o segredo não bate.
+    public init?(body: String, token: String) {
+        let parts = body.split(separator: ";", omittingEmptySubsequences: false)
+        guard parts.count >= 2, !token.isEmpty, parts[0] == token else { return nil }
+        var fields: [Substring: String] = [:]
+        for part in parts.dropFirst(2) {
+            guard let separator = part.firstIndex(of: "=") else { continue }
+            fields[part[..<separator]] = String(part[part.index(after: separator)...]).removingPercentEncoding
+        }
+        switch parts[1] {
+        case "prompt":
+            guard let directory = fields["cwd"] else { return nil }
+            self = .prompt(directory: directory)
+        case "start":
+            guard let command = fields["cmd"], let directory = fields["cwd"] else { return nil }
+            self = .started(command: command, directory: directory)
+        case "end":
+            guard let code = fields["code"].flatMap({ Int($0) }) else { return nil }
+            self = .finished(exitCode: code)
+        default:
+            return nil
+        }
+    }
+}

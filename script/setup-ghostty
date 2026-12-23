@@ -1,0 +1,22 @@
+#!/bin/bash
+# Baixa o Ghostty no commit fixado, aplica o patch e gera o GhosttyKit.
+# Precisa de Zig 0.17+ (brew install zig) e do Metal Toolchain (xcodebuild -downloadComponent MetalToolchain).
+set -euo pipefail
+COMMIT=d898337d17433100ae042a47a91934160f80c758
+cd "$(dirname "$0")/.."
+PATCH="$PWD/patches/ghostty-embedder-events.patch"
+STAMP=vendor/ghostty/.agent-terminal-build
+KEY="$COMMIT $(shasum -a 256 "$PATCH" "$0" | cut -d' ' -f1 | tr '\n' ' ')"
+[ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$KEY" ] && exit 0
+
+if [ ! -d vendor/ghostty/.git ]; then
+  git init -q vendor/ghostty
+  git -C vendor/ghostty remote add origin https://github.com/ghostty-org/ghostty.git
+fi
+cd vendor/ghostty
+git cat-file -e "$COMMIT" 2>/dev/null || git fetch -q --depth 1 origin "$COMMIT"
+git checkout -q --force "$COMMIT"
+git apply "$PATCH"
+zig build -Doptimize=ReleaseFast -Demit-xcframework=true -Dxcframework-target=native \
+  -Demit-macos-app=false -Dsentry=false
+echo "$KEY" > .agent-terminal-build

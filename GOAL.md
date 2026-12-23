@@ -59,15 +59,15 @@ Pare e me devolva o controle, explicando o motivo com evidência, se: um critér
 
 ### Fase 0: provar a base
 Protótipo de uma janela simples, sem design. Responde se a stack funciona antes de investir na interface.
-- [ ] Repositório git iniciado, com a documentação atual no primeiro commit da main e o resto na branch da fase.
-- [ ] `xcodegen generate`, build e testes rodam por um único script, `script/check`.
-- [ ] Uma janela SwiftUI roda zsh pelo `libghostty`, com Fira Code embutida e ligaduras visíveis em captura de tela.
-- [ ] `vim`, `htop` ou `top`, redimensionamento, acentos, emoji, copiar e colar funcionam.
-- [ ] O Claude Code abre e responde dentro do app.
-- [ ] Os eventos do plugin `claude-code-warp` chegam ao app como dados estruturados: prompt enviado, permissão pedida e fim.
-- [ ] Está demonstrado como o app descobre início, fim e código de saída de cada comando. A Fase 2 depende disso.
-- [ ] Memória medida com `footprint`: 1 e 8 shells ociosos, e 8 shells depois de imprimir 100 mil linhas em cada. Depois de abrir e fechar 50 abas, o consumo volta a até 20% do inicial.
-- [ ] Meta proposta: até 300 MB com 8 shells ociosos. Se não der, registrar o número real e onde está a memória.
+- [x] Repositório git iniciado, com a documentação atual no primeiro commit da main e o resto na branch da fase.
+- [x] `xcodegen generate`, build e testes rodam por um único script, `script/check`.
+- [x] Uma janela SwiftUI roda zsh pelo `libghostty`, com Fira Code embutida e ligaduras visíveis em captura de tela.
+- [x] `vim`, `htop` ou `top`, redimensionamento, acentos, emoji, copiar e colar funcionam.
+- [x] O Claude Code abre e responde dentro do app.
+- [x] Os eventos do plugin `claude-code-warp` chegam ao app como dados estruturados: prompt enviado, permissão pedida e fim.
+- [x] Está demonstrado como o app descobre início, fim e código de saída de cada comando. A Fase 2 depende disso.
+- [x] Memória medida com `footprint`: 1 e 8 shells ociosos, e 8 shells depois de imprimir 100 mil linhas em cada. Depois de abrir e fechar 50 abas, o consumo volta a até 20% do inicial.
+- [x] Meta proposta: até 300 MB com 8 shells ociosos. Se não der, registrar o número real e onde está a memória.
 
 ### Fase 1: janela
 Telas: v1, prompts 1, 2, 3 e 7.
@@ -123,4 +123,21 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 
 ## Progresso
 
-Nada iniciado.
+### Fase 0 (23/12/2026, `feat/fase-0-base`)
+
+**Conclusão:** a stack funciona. Nenhuma decisão do README precisou mudar.
+
+| Medição (`footprint`, janela de 1400x800, tela bloqueada) | Resultado |
+|---|---|
+| 1 shell ocioso | 128 a 150 MB |
+| 8 shells ociosos | 182 MB (meta: até 300) |
+| 8 shells com 100 mil linhas em cada | 239 MB |
+| Depois de abrir e fechar 50 abas | 153 MB, contra 128 no início (+19,5%). Estável a partir da 20ª |
+
+- **Início, fim e código de saída:** `App/Resources/shell/integration.zsh`, carregado por `ZDOTDIR` sem tocar no `.zshrc`. Emite OSC 133, para o emulador, e OSC 777 com um segredo por sessão, para o app. Sem o segredo, o evento é descartado.
+- **Patch no Ghostty:** o OSC 777 original corta o corpo em 255 bytes, descarta acima de 2 KB e limita a uma notificação por segundo no app inteiro. Isso perderia eventos do plugin. O patch entrega completos só os canais `warp://cli-agent` e `agent-terminal://`.
+- **`TERM=xterm-256color`:** com `xterm-ghostty`, o `top` não abre, porque é setuid e o ncurses ignora `TERMINFO`.
+- **Dependência além do previsto:** o Metal Toolchain do Xcode (`xcodebuild -downloadComponent MetalToolchain`), que compila os shaders.
+- **Branches empilhadas:** cada fase parte da anterior, porque o merge na main é manual.
+
+**Pendente:** os testes rodaram com a tela do Mac bloqueada. Teclas foram enviadas ao processo do app; copiar, colar e redimensionar foram acionados pelo `lldb`, não pelo mouse e pelo menu.

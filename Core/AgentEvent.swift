@@ -1,0 +1,46 @@
+import Foundation
+
+/// Evento do plugin `claude-code-warp`, recebido por OSC 777 com o título `warp://cli-agent`.
+/// Qualquer programa pode imitar: serve para mostrar estado, nunca para autorizar algo.
+public struct AgentEvent: Equatable, Sendable {
+    public enum Kind: Equatable, Sendable {
+        case sessionStarted
+        case promptSubmitted(String)
+        case toolCompleted
+        case permissionRequested(summary: String, tool: String)
+        case waiting(String)
+        case stopped(response: String, pendingTasks: Int)
+        case failed(String)
+    }
+
+    public static let channel = "warp://cli-agent"
+
+    public let kind: Kind
+    public let agent: String
+    public let sessionID: String
+    public let directory: String
+
+    private struct Payload: Decodable {
+        var event: String
+        var agent, session_id, cwd, summary, tool_name, query, response, error_type: String?
+        var background_task_count, session_cron_count: Int?
+    }
+
+    public init?(body: String) {
+        guard let payload = try? JSONDecoder().decode(Payload.self, from: Data(body.utf8)) else { return nil }
+        switch payload.event {
+        case "session_start": kind = .sessionStarted
+        case "prompt_submit": kind = .promptSubmitted(payload.query ?? "")
+        case "tool_complete": kind = .toolCompleted
+        case "permission_request": kind = .permissionRequested(summary: payload.summary ?? "", tool: payload.tool_name ?? "")
+        case "idle_prompt", "agent_needs_input": kind = .waiting(payload.summary ?? "")
+        case "stop":
+            kind = .stopped(response: payload.response ?? "", pendingTasks: (payload.background_task_count ?? 0) + (payload.session_cron_count ?? 0))
+        case "stop_failure": kind = .failed(payload.response ?? payload.error_type ?? "")
+        default: return nil
+        }
+        agent = payload.agent ?? "claude"
+        sessionID = payload.session_id ?? ""
+        directory = payload.cwd ?? ""
+    }
+}

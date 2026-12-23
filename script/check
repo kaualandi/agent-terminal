@@ -1,0 +1,11 @@
+#!/bin/bash
+# Gera o projeto, compila o app em Release e roda os testes. Sai com 0 só se tudo passar.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+script/setup-ghostty
+xcodegen generate --quiet
+XCB=(xcodebuild -project AgentTerminal.xcodeproj -scheme AgentTerminal -derivedDataPath build -destination 'platform=macOS,arch=arm64' -quiet)
+"${XCB[@]}" -configuration Release build
+"${XCB[@]}" -configuration Debug test -resultBundlePath "build/tests-$(date +%s).xcresult"
+xcrun xcresulttool get test-results summary --path "$(ls -td build/tests-*.xcresult | head -1)" | jq -r '"testes: \(.passedTests) ok, \(.failedTests) falhas, \(.skippedTests) pulados"'
+echo "app: $PWD/build/Build/Products/Release/Agent Terminal.app"

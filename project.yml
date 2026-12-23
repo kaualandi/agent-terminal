@@ -1,0 +1,72 @@
+name: AgentTerminal
+options:
+  bundleIdPrefix: dev.kaualandi
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ARCHS: arm64
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  Core:
+    type: library.static
+    platform: macOS
+    sources: [Core]
+  Terminal:
+    type: library.static
+    platform: macOS
+    sources: [Terminal]
+    dependencies:
+      - framework: vendor/ghostty/macos/GhosttyKit.xcframework
+        embed: false
+  AgentTerminal:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: [Resources, Info.plist]
+      - path: App/Resources/ghostty.conf
+        buildPhase: resources
+      - { path: App/Resources/fonts, type: folder, buildPhase: resources }
+      - { path: App/Resources/themes, type: folder, buildPhase: resources }
+      - { path: App/Resources/shell, type: folder, buildPhase: resources }
+    dependencies:
+      - target: Core
+      - target: Terminal
+      - framework: vendor/ghostty/macos/GhosttyKit.xcframework
+        embed: false
+      - sdk: Carbon.framework
+      - sdk: GameController.framework
+      - sdk: libc++.tbd
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Agent Terminal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        ATSApplicationFontsPath: fonts
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHighResolutionCapable: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kaualandi.agent-terminal
+        PRODUCT_NAME: Agent Terminal
+        PRODUCT_MODULE_NAME: AgentTerminal
+        ENABLE_HARDENED_RUNTIME: NO
+  CoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [CoreTests]
+    dependencies: [{ target: Core }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  AgentTerminal:
+    build: { targets: { AgentTerminal: all, CoreTests: [test] } }
+    run: { config: Release }
+    test: { targets: [CoreTests] }
