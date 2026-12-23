@@ -24,7 +24,7 @@ public enum AgentActivity: Equatable, Sendable {
 
     public mutating func apply(_ event: AgentEvent.Kind) {
         switch event {
-        case .sessionStarted: self = .idle
+        case .sessionStarted, .interrupted: self = .idle
         case .promptSubmitted, .toolCompleted: self = .working
         case .permissionRequested(let summary, _): self = .needsYou(summary)
         // Lembrete de inatividade depois do fim: não rebaixa "concluído" para "precisa de você".

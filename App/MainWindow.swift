@@ -40,6 +40,20 @@ struct MainWindow: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if !model.waiting.isEmpty {
+            ToolbarItem {
+                Button { model.showWaiting() } label: {
+                    Label("\(model.waiting.count) aguardando", systemImage: "exclamationmark.circle.fill")
+                        .labelStyle(.titleAndIcon)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .orange)
+                }
+                .help("Ir para quem está aguardando (⌘⇧A)")
+            }
+            ToolbarSpacer(.fixed)
+        }
+        ToolbarItem { CaffeineButton() }
+        ToolbarSpacer(.fixed)
         ToolbarItem {
             Menu("Dividir painel", systemImage: "rectangle.split.2x1") {
                 Button("Dividir à direita", systemImage: "rectangle.split.2x1") { model.split(.horizontal) }

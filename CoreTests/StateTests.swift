@@ -93,3 +93,19 @@ import Testing
         #expect(copy?.name == "loja" && copy?.branch == "outra" && copy?.root == tree.path)
     }
 }
+
+@Suite struct AgentTitleTests {
+    /// Títulos gravados do Claude Code 2.1.357 e do Codex 0.154.0.
+    @Test(arguments: [
+        ("◐ Conto sobre o mar", true, false, "Conto sobre o mar"),
+        ("✳ Conto sobre o mar", false, false, "Conto sobre o mar"),
+        ("⠙ Dev", true, false, "Dev"),
+        ("⠼ Criar arquivo | Dev", true, false, "Criar arquivo"),
+        ("[ ! ] Action Required | Criar arquivo | Dev", false, true, "Criar arquivo"),
+        ("Criar arquivo | Dev", false, false, "Criar arquivo"),
+        ("", false, false, ""),
+    ]) func reads(raw: String, busy: Bool, asking: Bool, name: String) {
+        let title = AgentTitle(raw)
+        #expect(title.isBusy == busy && title.isAsking == asking && title.name == name)
+    }
+}

@@ -12,12 +12,22 @@ final class Pane: Identifiable {
     /// Comando em execução, informado pela integração do shell.
     private(set) var command: String?
     private(set) var agent: Agent?
-    private(set) var activity = AgentActivity.idle
+    private(set) var activity = AgentActivity.idle {
+        didSet {
+            guard activity != oldValue else { return }
+            if oldValue == .working { stoppedAt = .now }
+            waitingSince = if case .needsYou = activity { waitingSince ?? .now } else { nil }
+            onActivity()
+        }
+    }
+    private(set) var waitingSince: Date?
+    /// Quando o agente parou de trabalhar pela última vez.
+    private(set) var stoppedAt: Date?
     private(set) var memory: UInt64 = 0
     /// A entrada aparece quando o shell espera um comando e some quando um programa assume o terminal.
     private(set) var showsEntry = false
     let entry = Entry()
-    private var terminalTitle = ""
+    private var terminalTitle = AgentTitle("") { didSet { titleChanged(from: oldValue) } }
     var search: Search?
 
     struct Search: Equatable { var query = ""; var total: Int?; var selected: Int? }
@@ -25,9 +35,12 @@ final class Pane: Identifiable {
     @ObservationIgnored private let token = UUID().uuidString
     @ObservationIgnored private var isReady = false
     @ObservationIgnored private var started = Date.now
+    @ObservationIgnored private var eventCount = 0
+    @ObservationIgnored private var hasPendingTasks = false
     @ObservationIgnored private var device: dev_t?
     @ObservationIgnored var onFocus: () -> Void = {}
     @ObservationIgnored var onExit: () -> Void = {}
+    @ObservationIgnored var onActivity: () -> Void = {}
 
     init(id: UUID = UUID(), directory: String) {
         self.id = id
@@ -68,9 +81,9 @@ final class Pane: Identifiable {
 
     var title: String {
         if agent != nil {
-            // O Claude anima um símbolo no começo do título; sem ele, a linha não pisca.
-            let clean = terminalTitle.drop { !$0.isLetter && !$0.isNumber }
-            return clean.isEmpty ? agent!.name : String(clean)
+            let name = terminalTitle.name
+            // Muitos temas do zsh põem o comando no título antes de o agente abrir.
+            return name.isEmpty || command?.hasPrefix(name) == true ? agent!.name : name
         }
         if let command { return command.components(separatedBy: .newlines)[0] }
         return directory == NSHomeDirectory() ? "Início" : URL(filePath: directory).lastPathComponent
@@ -88,7 +101,7 @@ final class Pane: Identifiable {
 
     private func handle(_ event: TerminalEvent) {
         switch event {
-        case .title(let title): terminalTitle = title
+        case .title(let title): terminalTitle = AgentTitle(title)
         case .message(ShellEvent.channel, let body):
             guard let event = ShellEvent(body: body, token: token) else { return }
             switch event {
@@ -120,12 +133,16 @@ final class Pane: Identifiable {
             if agent == nil { agent = Agent(rawValue: event.agent) }
             // `cd pasta && claude` não passa pelo prompt: só o agente sabe onde está.
             if case .sessionStarted = event.kind, !event.directory.isEmpty, event.directory != directory { directory = event.directory }
+            eventCount += 1
+            // Com tarefas em segundo plano o título fica parado, mas o trabalho continua.
+            if case .stopped(_, let pending) = event.kind { hasPendingTasks = pending > 0 } else { hasPendingTasks = false }
             activity.apply(event.kind)
         case .searchTotal(let total): search?.total = total
         case .searchSelected(let index): search?.selected = index
         case .openURL(let text):
             if let url = URL(string: text), ["http", "https", "mailto"].contains(url.scheme) { NSWorkspace.shared.open(url) }
         case .focused: onFocus()
+        case .answerKey: if case .needsYou = activity { settle(after: 2) }
         case .exited: onExit()
         default: break
         }
@@ -135,6 +152,30 @@ final class Pane: Identifiable {
         guard agent != new else { return }
         agent = new
         activity = .idle
+    }
+
+    private func titleChanged(from old: AgentTitle) {
+        if terminalTitle.isBusy, case .needsYou = activity { activity = .working }
+        if old.isBusy, !terminalTitle.isBusy { settle(after: 3) }
+    }
+
+    /// Se nenhum evento explicar a parada nesse tempo, o agente foi interrompido, falhou ou teve o pedido negado.
+    private func settle(after seconds: Double) {
+        let events = eventCount
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.eventCount == events, !self.hasPendingTasks, !self.terminalTitle.isBusy, !self.terminalTitle.isAsking else { return }
+            switch self.activity {
+            case .working, .needsYou: self.activity = .idle
+            default: break
+            }
+        }
+    }
+
+    /// Última vez que um programa escreveu no terminal. Vale também para abas escondidas.
+    var lastOutput: Date {
+        var info = stat()
+        guard let tty = terminal.tty, stat(tty, &info) == 0 else { return .distantPast }
+        return Date(timeIntervalSince1970: Double(info.st_mtimespec.tv_sec))
     }
 
     /// Terminal deste painel, para achar os processos dele na tabela do sistema.

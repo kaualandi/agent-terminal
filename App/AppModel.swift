@@ -11,6 +11,7 @@ final class AppModel {
 
     struct Project: Identifiable { let id: String; let panes: [Pane] }
 
+    let caffeine = CaffeineControl()
     @ObservationIgnored private let stateFile: URL
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
@@ -34,6 +35,7 @@ final class AppModel {
         selectedID = sessions.contains { $0.id == saved.selected } ? saved.selected : sessions.first?.id
         if sessions.isEmpty { newTab() }
         save()
+        Notifier.shared.start { [weak self] in self?.reveal($0) }
         monitor = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.measure()
@@ -61,6 +63,7 @@ final class AppModel {
             guard let newValue, let session = sessions.first(where: { $0.panes[newValue] != nil }) else { return }
             session.focusedID = newValue
             selectedID = session.id
+            Notifier.shared.remove(newValue)
         }
     }
 
@@ -85,6 +88,25 @@ final class AppModel {
         if visible.indices.contains(position - 1) { focusedPane = visible[position - 1].id }
     }
 
+    /// Quem espera há mais tempo primeiro.
+    var waiting: [Pane] { panes.filter { $0.waitingSince != nil }.sorted { $0.waitingSince! < $1.waitingSince! } }
+    var working: [Pane] { panes.filter { $0.activity == .working } }
+
+    /// ⌘⇧A. Repetir passa para o próximo da fila.
+    func showWaiting() {
+        let queue = waiting
+        guard !queue.isEmpty else { return }
+        let current = queue.firstIndex { $0.id == focusedPane }
+        reveal(queue[current.map { ($0 + 1) % queue.count } ?? 0].id)
+    }
+
+    func reveal(_ pane: UUID) {
+        focusedPane = pane
+        NSApp.activate()
+        // Fechada, a janela só é recriada pelo mesmo caminho do clique no Dock.
+        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) { window.makeKeyAndOrderFront(nil) }
+    }
+
     func requestClose() {
         guard let pane = selected?.focused else { return }
         if pane.isRunning, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
@@ -105,11 +127,17 @@ final class AppModel {
             sessions.remove(at: index)
             if selectedID == session.id { selectedID = sessions.isEmpty ? nil : sessions[min(index, sessions.count - 1)].id }
         }
+        Notifier.shared.remove(pane.id)
         pane.terminal.removeFromSuperview()
         pane.terminal.close()
     }
 
     private func connect(_ pane: Pane) {
+        pane.onActivity = { [weak self, weak pane] in
+            guard let self, let pane else { return }
+            let isWatching = NSApp.isActive && self.focusedPane == pane.id
+            Notifier.shared.update(pane, isWatching: isWatching)
+        }
         pane.onExit = { [weak self, weak pane] in if let pane { self?.close(pane) } }
         pane.onFocus = { [weak self, weak pane] in
             guard let pane, let session = self?.sessions.first(where: { $0.panes[pane.id] != nil }) else { return }
@@ -153,6 +181,7 @@ final class AppModel {
             }
         }.value
         for (pane, (memory, agent)) in zip(panes, measured) { pane.update(memory: memory, agent: agent) }
+        caffeine.update(self.panes.map { .init(isWorking: $0.activity == .working, lastOutput: $0.lastOutput, stoppedAt: $0.stoppedAt) })
     }
 }
 

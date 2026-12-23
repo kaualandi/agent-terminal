@@ -90,9 +90,9 @@ Telas: v1, prompt 4.
 
 ### Fase 3: agentes
 Telas: v1, prompt 6. v2, prompt 1.
-- [ ] Estado de cada sessão para Claude Code e Codex, incluindo interrupção com Esc e processo encerrado à força.
+- [x] Estado de cada sessão para Claude Code e Codex, incluindo interrupção com Esc e processo encerrado à força.
 - [ ] Notificação do macOS abre a sessão certa. ⌘⇧A vai para quem está aguardando.
-- [ ] Cafeína nos três modos, comprovada com `pmset -g assertions` antes, durante e depois de um agente trabalhar.
+- [x] Cafeína nos três modos, comprovada com `pmset -g assertions` antes, durante e depois de um agente trabalhar.
 
 ### Fase 4: arquivos
 Telas: v1, prompts 5, 8 e o visualizador do 11.
@@ -176,3 +176,28 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **Opções no autocomplete:** descrições próprias em `completions.json` para os comandos mais comuns. Nos outros, aparecem as opções já usadas antes.
 
 **Limites:** quem não usa zsh tem um terminal comum, sem entrada. A linha entre blocos quebra se a janela diminuir depois. Uma palavra única mandada ao Claude com ⌘I, se for igual a um subcomando dele, como `update`, executa o subcomando.
+
+### Fase 3 (23/12/2026, `feat/fase-3-agentes`): falta um critério
+
+| Critério | Evidência |
+|---|---|
+| Estado | Claude e Codex pedindo permissão ao mesmo tempo: "2 aguardando" e "Quer rodar touch …" em cada linha. Aprovar no Claude: Trabalhando, depois Concluído |
+| Esc | Pedido negado e resposta interrompida voltam para "Ocioso" em até 5 s, nos dois agentes |
+| `kill -9` | Claude aguardando e Codex trabalhando: a sessão volta a ser shell, com "código 137" |
+| ⌘⇧A | Com dois aguardando, foi ao Claude e depois ao Codex |
+| Notificação | **Não exercitada.** O macOS informa `authorizationStatus: Denied` para o app |
+
+| Cafeína, `pmset -g assertions` | Bloqueio do app |
+|---|---|
+| Inteligente, antes do agente | nenhum |
+| Inteligente, Codex trabalhando | `PreventUserIdleSystemSleep` |
+| Inteligente, depois que ele para | mantido na folga de 5 min, liberado 302 s depois |
+| Desligado, Codex trabalhando | nenhum |
+| Ligado, sem agente | `PreventUserIdleSystemSleep` |
+
+- **Eventos:** vêm dos plugins do Warp já instalados. O hook `Interrupt` do Claude entra por `--settings` só nas sessões do app, sem tocar em `~/.claude`.
+- **Título do terminal como segunda fonte:** o Codex não avisa interrupção nem falha, e nenhum dos dois avisa um pedido negado. A animação do título mostra se o agente ainda trabalha.
+
+**Pendente:** autorizar o Agent Terminal em Ajustes do Sistema > Notificações e comprovar que o clique abre a sessão certa. O popover da cafeína foi conferido em captura, mas os modos Desligado e Ligado foram trocados pela preferência salva, reabrindo o app, e não pelo clique.
+
+**Limite:** o Codex que falha aparece como "Ocioso", não como "Falhou", porque ele não informa o erro.

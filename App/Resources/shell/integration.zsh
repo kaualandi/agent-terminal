@@ -34,12 +34,15 @@ _at_footer() {
     printf -v label '%.*f s' $(( elapsed < 10 ? 2 : 0 )) $elapsed; label=${label/./,}
   elif (( whole < 3600 )); then label="$(( whole / 60 )) min $(( whole % 60 )) s"
   else label="$(( whole / 3600 )) h $(( whole / 60 % 60 )) min"; fi
+  # Programa morto à força deixa restos na tela e o mouse capturado.
+  (( code > 128 )) && print -n '\e[?1047l\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[<u'
+  print -n '\r\e[J'
   case $code in
     0) print -rn -- $'\e[2m✓ '"$label" ;;
     130) print -rn -- $'\e[2m⌃C interrompido · '"$label" ;;
     *) print -rn -- $'\e[31m✗ código '"$code"$' ·\e[0;2m '"$label" ;;
   esac
-  print -rn -- $'\e[0m\n\e[90;2m'"${(l:COLUMNS::─:)}"$'\e[0m\n'
+  print -rn -- $'\e[0m\r\n\e[90;2m'"${(l:COLUMNS::─:)}"$'\e[0m\r\n'
 }
 
 # Nomes que o shell sabe executar. Só vai de novo quando algum conjunto muda de tamanho.
@@ -93,6 +96,12 @@ _at_submit() {
   zle .accept-line
 }
 
+# Soma os hooks do app aos da pessoa só nesta sessão, sem tocar em ~/.claude.
+_at_claude() {
+  if [[ -n ${argv[(r)--settings*]} ]]; then command claude "$@"
+  else command claude --settings "$AGENT_TERMINAL_SHELL/claude-settings.json" "$@"; fi
+}
+
 # Entra por último, depois que o .zshrc montou os ganchos dele.
 _at_install() {
   local code=$? map
@@ -102,6 +111,7 @@ _at_install() {
   add-zle-hook-widget line-init _at_ready
   zle -N _at_submit
   for map in emacs viins vicmd; do bindkey -M $map '\e[9001~' _at_submit; done
+  (( $+functions[claude] )) || functions[claude]=$functions[_at_claude]
   unfunction _at_install
   (exit $code); _at_precmd
 }

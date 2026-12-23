@@ -22,7 +22,7 @@ import Testing
 @Suite struct AgentEventTests {
     @Test func decodesPermissionRequest() {
         let event = AgentEvent(body: #"{"v":1,"agent":"claude","event":"permission_request","session_id":"s","cwd":"/p","project":"p","summary":"Wants to run Bash: ls; pwd","tool_name":"Bash","tool_input":{"command":"ls; pwd"}}"#)
-        #expect(event?.kind == .permissionRequested(summary: "Wants to run Bash: ls; pwd", tool: "Bash"))
+        #expect(event?.kind == .permissionRequested(summary: "Quer rodar ls; pwd", tool: "Bash"))
         #expect(event?.sessionID == "s")
     }
 

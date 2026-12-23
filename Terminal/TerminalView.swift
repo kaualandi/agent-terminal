@@ -11,6 +11,8 @@ public enum TerminalEvent {
     case searchSelected(Int?)
     case openURL(String)
     case focused
+    /// Return, Esc ou um número: o que responde a um pedido do agente.
+    case answerKey
     case bell
     case exited
 }
@@ -23,8 +25,6 @@ public final class TerminalView: NSView {
     public var onDrop: (([URL]) -> Bool)?
     /// Chamado antes de digitar ou colar. Se devolver `true`, o app moveu o foco e o evento vai para o novo dono.
     public var onRedirectInput: () -> Bool = { false }
-    /// Instante da última saída, sem passar pelo estado do SwiftUI.
-    public private(set) var lastOutput = ContinuousClock.now
 
     nonisolated(unsafe) private(set) var surface: ghostty_surface_t?
     private var markedText = ""
@@ -179,8 +179,6 @@ public final class TerminalView: NSView {
             onEvent(.openURL(String(decoding: UnsafeRawBufferPointer(start: url.url, count: Int(url.len)), as: UTF8.self)))
         case GHOSTTY_ACTION_RING_BELL:
             onEvent(.bell)
-        case GHOSTTY_ACTION_RENDER, GHOSTTY_ACTION_SCROLLBAR:
-            lastOutput = .now
         case GHOSTTY_ACTION_MOUSE_SHAPE:
             cursor = switch value.mouse_shape {
             case GHOSTTY_MOUSE_SHAPE_POINTER: .pointingHand
@@ -342,6 +340,7 @@ public final class TerminalView: NSView {
             afterFocusMoves { NSApp.postEvent(event, atStart: true) }
             return
         }
+        if [36, 53, 76].contains(event.keyCode) || event.characters?.first?.isNumber == true { onEvent(.answerKey) }
         let wanted = ghostty_surface_key_translation_mods(surface, event.modifierFlags.ghostty)
         var flags = event.modifierFlags
         for (flag, bit) in [(NSEvent.ModifierFlags.shift, GHOSTTY_MODS_SHIFT), (.control, GHOSTTY_MODS_CTRL), (.option, GHOSTTY_MODS_ALT), (.command, GHOSTTY_MODS_SUPER)] {

@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '\\033]777;notify;warp://cli-agent;{\"v\":1,\"agent\":\"claude\",\"event\":\"interrupted\"}\\007' > /dev/tty"
+          }
+        ]
+      }
+    ]
+  }
+}

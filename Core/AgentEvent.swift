@@ -11,6 +11,7 @@ public struct AgentEvent: Equatable, Sendable {
         case waiting(String)
         case stopped(response: String, pendingTasks: Int)
         case failed(String)
+        case interrupted
     }
 
     public static let channel = "warp://cli-agent"
@@ -32,15 +33,23 @@ public struct AgentEvent: Equatable, Sendable {
         case "session_start": kind = .sessionStarted
         case "prompt_submit": kind = .promptSubmitted(payload.query ?? "")
         case "tool_complete": kind = .toolCompleted
-        case "permission_request": kind = .permissionRequested(summary: payload.summary ?? "", tool: payload.tool_name ?? "")
+        case "permission_request": kind = .permissionRequested(summary: Self.request(payload.summary ?? "", tool: payload.tool_name ?? ""), tool: payload.tool_name ?? "")
         case "idle_prompt", "agent_needs_input": kind = .waiting(payload.summary ?? "")
         case "stop":
             kind = .stopped(response: payload.response ?? "", pendingTasks: (payload.background_task_count ?? 0) + (payload.session_cron_count ?? 0))
         case "stop_failure": kind = .failed(payload.response ?? payload.error_type ?? "")
+        case "interrupted": kind = .interrupted
         default: return nil
         }
         agent = payload.agent ?? "claude"
         sessionID = payload.session_id ?? ""
         directory = payload.cwd ?? ""
+    }
+
+    /// O plugin manda "Wants to run Bash: npm test". Aqui vira "Quer rodar npm test".
+    private static func request(_ summary: String, tool: String) -> String {
+        guard let range = summary.range(of: "Wants to run \(tool)", options: .anchored) else { return summary }
+        let detail = summary[range.upperBound...].drop { $0 == ":" || $0 == " " }
+        return tool == "Bash" && !detail.isEmpty ? "Quer rodar \(detail)" : "Quer usar \(tool)" + (detail.isEmpty ? "" : ": \(detail)")
     }
 }

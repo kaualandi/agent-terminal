@@ -58,6 +58,9 @@ struct AppCommands: Commands {
                 .disabled(model.selected?.focused.showsEntry != true)
         }
         CommandMenu("Sessões") {
+            Button("Ir para quem está aguardando") { model.showWaiting() }.keyboardShortcut("a", modifiers: [.command, .shift])
+                .disabled(model.waiting.isEmpty)
+            Divider()
             ForEach(1..<10) { position in
                 Button("Ir para a sessão \(position)") { model.select(position: position) }
                     .keyboardShortcut(KeyEquivalent(Character("\(position)")))
