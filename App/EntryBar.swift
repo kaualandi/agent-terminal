@@ -34,6 +34,8 @@ private struct EntryBar: View {
     @Bindable var entry: Entry
     @FocusState private var focused: Bool
     @State private var width: CGFloat = 0
+    /// O foco foi pedido e o cursor ainda não foi para o fim.
+    @State private var isSettling = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -43,11 +45,18 @@ private struct EntryBar: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onAppear { focused = model.palette == nil }
-        .onChange(of: entry.focusRequest) { focused = true }
-        .onChange(of: focused) {
-            // Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
-            if focused, let editor, editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
+        .onChange(of: entry.focusRequest) {
+            if !focused { isSettling = true }
+            focused = true
         }
+        .onChange(of: focused) { if focused { settle() } else { isSettling = true } }
+    }
+
+    /// Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
+    private func settle() {
+        guard isSettling, let editor else { return }
+        isSettling = false
+        if editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
     }
 
     private var bar: some View {
@@ -116,6 +125,8 @@ private struct EntryBar: View {
     }
 
     private func handle(_ press: KeyPress) -> KeyPress.Result {
+        // A tecla pode chegar antes do aviso de foco.
+        settle()
         if press.modifiers.contains(.control) {
             switch press.key {
             case "c": entry.clear()
