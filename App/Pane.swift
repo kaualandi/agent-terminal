@@ -23,6 +23,8 @@ final class Pane: Identifiable {
     private(set) var waitingSince: Date?
     /// Quando o agente parou de trabalhar pela última vez.
     private(set) var stoppedAt: Date?
+    /// Primeira linha da última resposta do agente.
+    private(set) var lastResponse = ""
     private(set) var memory: UInt64 = 0
     /// A entrada aparece quando o shell espera um comando e some quando um programa assume o terminal.
     private(set) var showsEntry = false
@@ -56,6 +58,7 @@ final class Pane: Identifiable {
             "ZDOTDIR": shell + "/zsh",
             "AGENT_TERMINAL_SHELL": shell,
             "AGENT_TERMINAL_TOKEN": token,
+            "AGENT_TERMINAL_SOCKET": PermissionServer.path,
             "WARP_CLI_AGENT_PROTOCOL_VERSION": "1",
             "WARP_CLIENT_VERSION": "agent-terminal-\(Bundle.main.infoDictionary!["CFBundleShortVersionString"]!)",
         ]
@@ -141,7 +144,10 @@ final class Pane: Identifiable {
             if case .sessionStarted = event.kind, !event.directory.isEmpty, event.directory != directory { directory = event.directory }
             eventCount += 1
             // Com tarefas em segundo plano o título fica parado, mas o trabalho continua.
-            if case .stopped(_, let pending) = event.kind { hasPendingTasks = pending > 0 } else { hasPendingTasks = false }
+            if case .stopped(let response, let pending) = event.kind {
+                hasPendingTasks = pending > 0
+                lastResponse = response.split(separator: "\n").first.map(String.init) ?? ""
+            } else { hasPendingTasks = false }
             activity.apply(event.kind)
         case .searchTotal(let total): search?.total = total
         case .searchSelected(let index): search?.selected = index
@@ -159,6 +165,25 @@ final class Pane: Identifiable {
         guard agent != new else { return }
         agent = new
         activity = .idle
+    }
+
+    /// O hook pode chegar antes do evento do plugin, ou o plugin pode não estar instalado.
+    func asked(_ request: PermissionRequest) {
+        if case .needsYou = activity { return }
+        activity = .needsYou("Quer " + (request.isCommand ? "rodar \(request.detail)" : "usar \(request.tool)"))
+    }
+
+    /// A ilha respondeu ao pedido: com permissão ou sem, o agente volta a trabalhar.
+    func answered() { if case .needsYou = activity { activity = .working } }
+
+    /// Escreve e envia. Nunca com um pedido aberto, em que Return aprovaria.
+    func reply(_ text: String) {
+        guard agent != nil, activity == .finished || activity == .idle else { return }
+        terminal.paste(Destination.printable(text))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self, self.agent != nil, self.activity == .finished || self.activity == .idle else { return }
+            self.terminal.send("\r")
+        }
     }
 
     private func titleChanged(from old: AgentTitle) {

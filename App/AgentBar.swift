@@ -21,7 +21,7 @@ struct AgentBar: View {
                 }
                 .menuIndicator(.hidden).fixedSize().help("Anexar")
                 Button("Ditar", systemImage: "mic") { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
-                Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.secondary)
+                Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.secondary).lineLimit(1).fixedSize()
                 Spacer()
                 StatusLabel(status: pane.status)
                 Button("Arquivos", systemImage: "folder") { model.files.showsTree.toggle() }.help("Arquivos do projeto")

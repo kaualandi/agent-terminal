@@ -23,7 +23,7 @@ struct FilePanel: View {
                 ForEach(files.documents) { document in
                     let isActive = files.panel == .document(document.url)
                     HStack(spacing: 6) {
-                        Button { files.panel = .document(document.url) } label: {
+                        Button { files.show(document.url) } label: {
                             HStack(spacing: 5) {
                                 if document.isDirty { Circle().frame(width: 6, height: 6).accessibilityLabel("Não salvo") }
                                 Text(document.name).fontWeight(isActive ? .semibold : .regular)
@@ -60,6 +60,7 @@ private struct DocumentView: View {
             if document.hasConflict { conflict }
             content
         }
+        .onChange(of: document.isEditing) { if document.isEditing { document.editor.focus() } }
         .alert("Não foi possível salvar", isPresented: .constant(document.error != nil)) { Button("OK") { document.error = nil } } message: { Text(document.error ?? "") }
     }
 

@@ -64,6 +64,9 @@ struct AppCommands: Commands {
             Button("Buscar no histórico") { model.selected?.focused.entry.startSearch() }.keyboardShortcut("r", modifiers: .control)
                 .disabled(model.selected?.focused.showsEntry != true)
         }
+        CommandGroup(after: .toolbar) {
+            Toggle("Ilha no topo da tela", isOn: Bindable(model.island).isEnabled)
+        }
         CommandMenu("Sessões") {
             Button("Ir para quem está aguardando") { model.showWaiting() }.keyboardShortcut("a", modifiers: [.command, .shift])
                 .disabled(model.waiting.isEmpty)

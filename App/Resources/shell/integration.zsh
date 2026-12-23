@@ -102,6 +102,12 @@ _at_claude() {
   else command claude --settings "$AGENT_TERMINAL_SHELL/claude-settings.json" "$@"; fi
 }
 
+# O Codex só roda este hook depois que a pessoa o aprova em /hooks. Até lá, ele pergunta no terminal.
+_at_codex() {
+  [[ -S $AGENT_TERMINAL_SOCKET ]] || { command codex "$@"; return }
+  command codex -c 'hooks.PermissionRequest=[{hooks=[{type="command",command="\"$AGENT_TERMINAL_SHELL/permission-hook.zsh\"",timeout=600}]}]' "$@"
+}
+
 # Entra por último, depois que o .zshrc montou os ganchos dele.
 _at_install() {
   local code=$? map
@@ -112,6 +118,7 @@ _at_install() {
   zle -N _at_submit
   for map in emacs viins vicmd; do bindkey -M $map '\e[9001~' _at_submit; done
   (( $+functions[claude] )) || functions[claude]=$functions[_at_claude]
+  (( $+functions[codex] )) || functions[codex]=$functions[_at_codex]
   unfunction _at_install
   (exit $code); _at_precmd
 }

@@ -127,7 +127,13 @@ final class Files {
         let url = url.standardizedFileURL
         if !documents.contains(where: { $0.url == url }) { documents.append(Document(url)) }
         peek = nil
+        show(url)
+    }
+
+    /// A pessoa escolheu este arquivo, então o teclado vai para ele.
+    func show(_ url: URL) {
         panel = .document(url)
+        document?.editor.focus()
     }
 
     /// Abrir com o app padrão do tipo executaria um `.command`. O editor de texto padrão nunca executa.

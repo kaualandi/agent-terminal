@@ -105,9 +105,9 @@ Telas: v1, prompts 5, 8 e o visualizador do 11.
 
 ### Fase 5: ilha no notch
 Telas: v2, prompt 2.
-- [ ] Todos os estados, em Mac com notch e na versão em cápsula.
+- [x] Todos os estados, em Mac com notch e na versão em cápsula.
 - [ ] Permitir e Negar funcionam de verdade no Claude Code e no Codex.
-- [ ] Com o app fechado ou travado, o pedido aparece no terminal e nada é aprovado.
+- [x] Com o app fechado ou travado, o pedido aparece no terminal e nada é aprovado.
 - [ ] A ilha nunca tira o foco do teclado do app em uso.
 
 ### Fase 6: servidor remoto
@@ -222,3 +222,24 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **Ditado:** só com reconhecimento no próprio Mac. Sem o modelo instalado, avisa em vez de enviar o áudio.
 
 **Pendente:** arrastar da árvore para o terminal, que exige mover o cursor de verdade. Voz e captura de tela, que pedem permissões de Microfone, Reconhecimento de Fala e Gravação de Tela.
+
+### Fase 5 (23/12/2026, `feat/fase-5-ilha`): faltam dois critérios
+
+| Critério | Evidência |
+|---|---|
+| Estados com notch | Repouso, trabalhando, lista, permissão, comando longo inteiro, fila "1 de 2" e concluído, em capturas do app |
+| Estados em cápsula | Os mesmos, menos repouso, comando longo e fila. O Mac de teste tem notch, então as margens da tela foram zeradas pelo depurador |
+| Claude Code | Permitir cria o arquivo. Negar não cria e o Claude mostra "Negado pela pessoa no Agent Terminal" |
+| Codex | **Permitir e Negar não exercitados.** Sem a confiança da pessoa no hook, o pedido aparece no terminal e a ilha oferece só "Abrir sessão" |
+| App travado | Com o app parado (`kill -STOP`), o hook sai em 3 s, o pedido fica no terminal e nada roda, nem depois que o app volta |
+| App fechado | Sem o socket, o hook sai sem resposta e o Claude pergunta no terminal. Simulado com um caminho inexistente, porque fechar o app encerra as sessões |
+| Foco | O app da frente (Safari e Warp) não mudou ao surgir a ilha, permitir, negar e responder. **Botões acionados por acessibilidade, não com o mouse** |
+
+- **Caminho do pedido:** o hook `PermissionRequest` fala com o app por um socket que só este usuário abre. O app dá sinal de vida a cada segundo, e só as respostas `allow` e `deny` viram decisão.
+- **Identidade:** o painel vem do terminal do processo que conectou, informado pelo sistema, e não do texto recebido.
+- **O que é mostrado:** o comando por inteiro, com caracteres invisíveis revelados e sem a descrição escrita pelo agente. Os botões só valem 0,7 s depois de o pedido surgir.
+- **Ilha ligada substitui a notificação.** Visualizar > Ilha no topo da tela desliga a ilha e o hook, e as notificações voltam a valer.
+
+**Corrigido no caminho:** o editor tomava o teclado ao trocar de sessão, e o que era digitado para o terminal caía no arquivo aberto. Com 10 mil comandos no histórico, cada tecla custava 39 ms de CPU, agora 10 ms.
+
+**Pendente:** confiar no hook do Agent Terminal na tela "Hooks need review" do Codex, que grava em `~/.codex`, e então testar Permitir e Negar nele. Clicar na ilha com o mouse para comprovar o foco e a abertura da lista ao passar o cursor.

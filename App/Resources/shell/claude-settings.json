@@ -9,6 +9,17 @@
           }
         ]
       }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$AGENT_TERMINAL_SHELL/permission-hook.zsh\"",
+            "timeout": 600
+          }
+        ]
+      }
     ]
   }
 }

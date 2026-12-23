@@ -37,6 +37,19 @@ public struct ProcessTable: Sendable {
         return found.sorted()
     }
 
+    /// Terminal do processo ou do ancestral mais próximo que tenha um.
+    public func terminal(of pid: pid_t) -> dev_t? {
+        let byID = Dictionary(entries.map { ($0.pid, $0) }) { first, _ in first }
+        var current = byID[pid]
+        // O limite evita girar para sempre se a tabela vier inconsistente.
+        for _ in 0..<64 {
+            guard let entry = current, entry.pid > 1 else { return nil }
+            if entry.terminal != -1 { return entry.terminal }
+            current = byID[entry.parent]
+        }
+        return nil
+    }
+
     /// Mesma medida da coluna "Memória" do Monitor de Atividade. Zero para processos de outro usuário.
     public static func memory(of pid: pid_t) -> UInt64 {
         var usage = rusage_info_v4()

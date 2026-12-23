@@ -13,6 +13,7 @@ final class AppModel {
 
     let caffeine = CaffeineControl()
     let files: Files
+    @ObservationIgnored private(set) lazy var island = Island(model: self)
     @ObservationIgnored private let stateFile: URL
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
@@ -37,6 +38,7 @@ final class AppModel {
         selectedID = sessions.contains { $0.id == saved.selected } ? saved.selected : sessions.first?.id
         if sessions.isEmpty { newTab() }
         save()
+        island.start()
         Notifier.shared.start { [weak self] in self?.reveal($0) }
         monitor = Task { [weak self] in
             while !Task.isCancelled {
@@ -66,8 +68,12 @@ final class AppModel {
             session.focusedID = newValue
             selectedID = session.id
             Notifier.shared.remove(newValue)
+            island.releaseWatched()
         }
     }
+
+    /// A pessoa está com esta sessão na frente.
+    func isWatching(_ pane: Pane) -> Bool { NSApp.isActive && focusedPane == pane.id }
 
     // MARK: Ações
 
@@ -154,13 +160,15 @@ final class AppModel {
     private func connect(_ pane: Pane) {
         pane.onActivity = { [weak self, weak pane] in
             guard let self, let pane else { return }
-            let isWatching = NSApp.isActive && self.focusedPane == pane.id
-            Notifier.shared.update(pane, isWatching: isWatching)
+            self.island.update(pane)
+            // Com a ilha ligada, ela já avisa.
+            Notifier.shared.update(pane, isWatching: self.isWatching(pane) || self.island.isEnabled)
         }
         pane.onExit = { [weak self, weak pane] in if let pane { self?.close(pane) } }
         pane.onFocus = { [weak self, weak pane] in
             guard let pane, let session = self?.sessions.first(where: { $0.panes[pane.id] != nil }) else { return }
             if session.focusedID != pane.id { session.focusedID = pane.id }
+            self?.island.releaseWatched()
         }
     }
 

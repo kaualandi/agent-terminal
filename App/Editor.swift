@@ -46,6 +46,13 @@ final class Editor: NSObject, NSTextViewDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(moved), name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
     }
 
+    /// Ligado quando a pessoa abre o arquivo, e gasto na primeira vez em que ele aparece.
+    fileprivate(set) var wantsFocus = false
+
+    func focus() {
+        if let window = textView.window { window.makeFirstResponder(textView) } else { wantsFocus = true }
+    }
+
     var isFocused: Bool {
         guard let responder = scrollView.window?.firstResponder as? NSView else { return false }
         return responder.isDescendant(of: scrollView)
@@ -183,7 +190,8 @@ struct EditorHost: NSViewRepresentable {
             super.viewDidMoveToWindow()
             DispatchQueue.main.async { [self] in
                 guard let window, let editor else { return }
-                window.makeFirstResponder(editor.textView)
+                // O SwiftUI recria a view ao abrir o app ou trocar de sessão. Nesses casos o teclado é do terminal.
+                if editor.wantsFocus { editor.wantsFocus = false; window.makeFirstResponder(editor.textView) }
                 editor.moved()
             }
         }
