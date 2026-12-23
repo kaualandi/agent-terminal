@@ -12,6 +12,11 @@ public struct HistoryEntry: Codable, Equatable, Sendable {
     }
 }
 
+extension String {
+    /// Compara bytes. `hasPrefix` normaliza Unicode e, com milhares de comandos, atrasa cada tecla.
+    func begins(with prefix: String) -> Bool { utf8.starts(with: prefix.utf8) }
+}
+
 /// Histórico em ordem cronológica, com o que veio do zsh e o que rodou no app.
 public struct History: Sendable {
     public private(set) var entries: [HistoryEntry]
@@ -24,7 +29,7 @@ public struct History: Sendable {
     public func suggestion(for text: String, in directory: String) -> String? {
         guard !text.isEmpty else { return nil }
         var fallback: String?
-        for entry in entries.reversed() where entry.command.count > text.count && entry.command.hasPrefix(text) && !entry.command.contains("\n") {
+        for entry in entries.reversed() where entry.command.utf8.count > text.utf8.count && entry.command.begins(with: text) && !entry.command.utf8.contains(10) {
             if entry.directory == directory { return entry.command }
             if fallback == nil { fallback = entry.command }
         }

@@ -95,3 +95,18 @@ import Testing
         #expect(complete("cat Minha\\ pa") == ["cat Minha\\ pasta/"])
     }
 }
+
+@Suite struct TypingSpeedTests {
+    /// Cada tecla percorre o histórico inteiro, então 10 mil comandos precisam caber em um quadro.
+    @Test func suggestsWithinAFrame() {
+        let history = History((0..<10_000).map { HistoryEntry(command: "echo -c 'comando número \($0)' --opção", date: Date(timeIntervalSince1970: Double($0))) })
+        let completer = Completer(specs: ["echo": CommandSpec(subcommands: ["x": ""], options: nil)])
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<20 {
+                _ = history.suggestion(for: "echo -c 'comando número z", in: "/")
+                _ = completer.completions(for: "echo x", names: [], directory: "/", history: history)
+            }
+        }
+        #expect(elapsed / 20 < .milliseconds(50), "\(elapsed / 20) por tecla, sem otimização")
+    }
+}

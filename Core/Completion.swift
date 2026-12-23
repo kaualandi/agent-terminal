@@ -43,13 +43,13 @@ public struct Completer: Sendable {
             let known = names.filter { $0.hasPrefix(word) && $0 != word }.sorted { ($0.count, $0) < ($1.count, $1) }
             return known.prefix(limit).map { make(.command, $0, specs[$0] == nil ? "" : "Comando") }
         }
-        let spec = specs[command]
+        let spec = specs[command], prefix = command + " "
         if word.hasPrefix("-") {
             let sub = previous.dropFirst().first ?? ""
             var options = spec?.options?[""] ?? [:]
             options.merge(spec?.options?[sub] ?? [:]) { $1 }
             // Comando sem descrição: vale o que a pessoa já usou com ele.
-            for entry in history.entries.suffix(5000) where entry.command.hasPrefix(command + " ") {
+            for entry in history.entries.suffix(5000) where entry.command.begins(with: prefix) {
                 for used in entry.command.split(whereSeparator: \.isWhitespace) where used.hasPrefix("-") && used.count > 1 {
                     let name = String(used.prefix { $0 != "=" })
                     if options[name] == nil { options[name] = "Usada antes" }
@@ -59,7 +59,7 @@ public struct Completer: Sendable {
         }
         var found: [Completion] = []
         if previous.count == 1, let subcommands = spec?.subcommands {
-            let uses = Dictionary(history.entries.compactMap { $0.command.hasPrefix(command + " ") ? ($0.command.split(separator: " ").dropFirst().first ?? "", 1) : nil }, uniquingKeysWith: +)
+            let uses = Dictionary(history.entries.compactMap { $0.command.begins(with: prefix) ? ($0.command.split(separator: " ").dropFirst().first ?? "", 1) : nil }, uniquingKeysWith: +)
             // Os mais usados primeiro. A ordenação é estável, então o empate segue alfabético.
             found += matching(subcommands, .subcommand).sorted { uses[$0.name[...], default: 0] > uses[$1.name[...], default: 0] }
         }
