@@ -48,7 +48,7 @@ enum Status: Equatable {
 
 extension Pane {
     var status: Status {
-        guard agent != nil else { return command == nil ? .idle : .running }
+        guard agent != nil else { return remote?.showsEntry == true || command == nil ? .idle : .running }
         return switch activity {
         case .idle: .idle
         case .working: .working

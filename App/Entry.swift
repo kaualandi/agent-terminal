@@ -7,7 +7,6 @@ import Observation
 final class Entry {
     @ObservationIgnored weak var pane: Pane?
     var text = "" { didSet { if text != oldValue { textChanged() } } }
-    var names: Set<String> = []
     /// Muda para pedir o foco do teclado.
     var focusRequest = 0
     private(set) var suggestion = ""
@@ -21,9 +20,16 @@ final class Entry {
 
     var isSearching: Bool { found != nil }
 
+    /// Um servidor pode não ter o Claude. Aí tudo é comando.
+    var canAskAgent: Bool { pane?.remote.map { $0.names.contains("claude") } ?? true }
+
     var destination: Destination {
-        forced ?? Destination(for: text, names: names, directory: pane?.directory ?? "/")
+        guard canAskAgent else { return .command }
+        return forced ?? Destination(for: text, names: pane?.knownNames ?? [], directory: directory)
     }
+
+    private var history: History { pane?.history ?? History() }
+    private var directory: String { pane?.remote?.directory ?? pane?.directory ?? "/" }
 
     private static let completer: Completer = {
         let url = Bundle.main.url(forResource: "completions", withExtension: "json")!
@@ -66,18 +72,17 @@ final class Entry {
 
     private func textChanged() {
         if text.isEmpty { forced = nil }
-        if isSearching { found = HistoryStore.shared.history.search(text); selection = 0; return }
+        if isSearching { found = history.search(text); selection = 0; return }
         if let browsing, recent[browsing] == text { completions = []; suggestion = ""; return }
         browsing = nil
         refresh()
     }
 
-    private func refresh(explicit: Bool = false) {
+    func refresh(explicit: Bool = false) {
         selection = 0
         guard let pane, destination == .command, !text.isEmpty else { completions = []; suggestion = ""; return }
-        let history = HistoryStore.shared.history
-        suggestion = history.suggestion(for: text, in: pane.directory).map { String($0.dropFirst(text.count)) } ?? ""
-        completions = Self.completer.completions(for: text, names: names, directory: pane.directory, history: history, explicit: explicit)
+        suggestion = history.suggestion(for: text, in: directory).map { String($0.dropFirst(text.count)) } ?? ""
+        completions = Self.completer.completions(for: text, names: pane.knownNames, directory: directory, history: history, remote: pane.remote.map { remote in { remote.files(in: $0) } }, explicit: explicit)
     }
 
     func acceptSuggestion() -> Bool {
@@ -100,7 +105,7 @@ final class Entry {
         if browsing == nil {
             guard step < 0 else { return false }
             draft = text
-            recent = HistoryStore.shared.history.search("", limit: 500).map(\.command)
+            recent = history.search("", limit: 500).map(\.command)
         }
         let next = (browsing ?? -1) - step
         if next < 0 { browsing = nil; text = draft; completions = []; return true }
@@ -112,7 +117,7 @@ final class Entry {
 
     func startSearch() {
         draft = text
-        found = HistoryStore.shared.history.search(text)
+        found = history.search(text)
         selection = 0
         completions = []
         suggestion = ""

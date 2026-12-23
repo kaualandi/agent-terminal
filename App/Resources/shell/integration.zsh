@@ -116,9 +116,12 @@ _at_install() {
   autoload -Uz add-zle-hook-widget
   add-zle-hook-widget line-init _at_ready
   zle -N _at_submit
-  for map in emacs viins vicmd; do bindkey -M $map '\e[9001~' _at_submit; done
-  (( $+functions[claude] )) || functions[claude]=$functions[_at_claude]
-  (( $+functions[codex] )) || functions[codex]=$functions[_at_codex]
+  for map in emacs viins vicmd; do bindkey -M $map "${_at_key:-\\e[9001~}" _at_submit; done
+  # No servidor não existem os arquivos do app.
+  if [[ -n $AGENT_TERMINAL_SHELL ]]; then
+    (( $+functions[claude] )) || functions[claude]=$functions[_at_claude]
+    (( $+functions[codex] )) || functions[codex]=$functions[_at_codex]
+  fi
   unfunction _at_install
   (exit $code); _at_precmd
 }

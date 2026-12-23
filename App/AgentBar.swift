@@ -21,6 +21,7 @@ struct AgentBar: View {
                 }
                 .menuIndicator(.hidden).fixedSize().help("Anexar")
                 Button("Ditar", systemImage: "mic") { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
+                if let remote = pane.remote { ServerSeal(remote: remote) }
                 Label(pane.kind, systemImage: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.secondary).lineLimit(1).fixedSize()
                 Spacer()
                 StatusLabel(status: pane.status)

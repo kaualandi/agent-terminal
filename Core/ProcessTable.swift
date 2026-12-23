@@ -6,7 +6,11 @@ public struct ProcessTable: Sendable {
     public struct Entry: Sendable {
         public let pid, parent: pid_t
         public let terminal: dev_t
-        public init(pid: pid_t, parent: pid_t, terminal: dev_t) { (self.pid, self.parent, self.terminal) = (pid, parent, terminal) }
+        /// Recebe o que é digitado no terminal.
+        public let isForeground: Bool
+        public init(pid: pid_t, parent: pid_t, terminal: dev_t, isForeground: Bool = false) {
+            (self.pid, self.parent, self.terminal, self.isForeground) = (pid, parent, terminal, isForeground)
+        }
     }
 
     let entries: [Entry]
@@ -22,8 +26,31 @@ public struct ProcessTable: Sendable {
         var list = [kinfo_proc](repeating: kinfo_proc(), count: size / stride)
         guard sysctl(&name, 4, &list, &size, nil, 0) == 0 else { return ProcessTable(entries: []) }
         return ProcessTable(entries: list.prefix(size / stride).map {
-            Entry(pid: $0.kp_proc.p_pid, parent: $0.kp_eproc.e_ppid, terminal: $0.kp_eproc.e_tdev)
+            Entry(pid: $0.kp_proc.p_pid, parent: $0.kp_eproc.e_ppid, terminal: $0.kp_eproc.e_tdev, isForeground: $0.kp_eproc.e_pgid == $0.kp_eproc.e_tpgid)
         })
+    }
+
+    /// Servidor da conexão SSH aberta neste terminal.
+    /// O `ssh` só passa a repassar cada tecla depois de entrar, então pedido de senha não conta como conexão.
+    public func server(on terminal: dev_t, tty: String) -> String? {
+        guard let ssh = entries.first(where: { $0.terminal == terminal && $0.isForeground && Self.path(of: $0.pid).hasSuffix("/ssh") }) else { return nil }
+        let descriptor = open(tty, O_RDONLY | O_NOCTTY | O_NONBLOCK)
+        guard descriptor >= 0 else { return nil }
+        defer { close(descriptor) }
+        var mode = termios()
+        guard tcgetattr(descriptor, &mode) == 0, mode.c_lflag & tcflag_t(ICANON) == 0 else { return nil }
+        return RemoteShell.host(arguments: Self.arguments(of: ssh.pid))
+    }
+
+    static func arguments(of pid: pid_t) -> [String] {
+        var name = [CTL_KERN, KERN_PROCARGS2, pid], size = 0
+        guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > 4 else { return [] }
+        var bytes = [UInt8](repeating: 0, count: size)
+        guard sysctl(&name, 3, &bytes, &size, nil, 0) == 0, size > 4 else { return [] }
+        let count = bytes.withUnsafeBytes { Int($0.load(as: Int32.self)) }
+        // Contagem, caminho do executável, zeros de alinhamento e os argumentos, separados por zero.
+        let rest = bytes[4..<size].drop { $0 != 0 }.drop { $0 == 0 }
+        return rest.split(separator: 0, omittingEmptySubsequences: false).prefix(count).map { String(decoding: $0, as: UTF8.self) }
     }
 
     /// Processos do terminal e todos os descendentes, inclusive os que se soltaram dele.

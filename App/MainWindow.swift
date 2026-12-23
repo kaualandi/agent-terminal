@@ -55,6 +55,10 @@ struct MainWindow: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if let remote = model.selected?.focused.remote {
+            ToolbarItem { ServerSeal(remote: remote) }
+            ToolbarSpacer(.fixed)
+        }
         if !model.waiting.isEmpty {
             ToolbarItem {
                 Button { model.showWaiting() } label: {

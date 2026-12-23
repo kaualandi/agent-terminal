@@ -7,7 +7,8 @@ struct PaneFooter: View {
 
     var body: some View {
         Group {
-            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.agent != nil { AgentBar(pane: pane) } else if pane.isRunning { running }
+            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.agent != nil { AgentBar(pane: pane) }
+            else if let remote = pane.remote, remote.stage != .active, remote.stage != .declined { RemoteBar(remote: remote) } else if pane.isRunning { running }
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
@@ -17,6 +18,7 @@ struct PaneFooter: View {
 
     private var running: some View {
         HStack(spacing: 8) {
+            if let remote = pane.remote { ServerSeal(remote: remote) }
             Label(pane.kind, systemImage: pane.symbol).foregroundStyle(.secondary)
             Spacer()
             StatusLabel(status: pane.status)
@@ -49,7 +51,20 @@ private struct EntryBar: View {
     }
 
     private var bar: some View {
+        // O selo nunca some: sem largura para ele ao lado, sobe para a linha de cima.
+        let remote = entry.pane?.remote, stacked = width < 560
+        return VStack(alignment: .leading, spacing: 6) {
+            if let remote, stacked { ServerSeal(remote: remote) }
+            line(seal: stacked ? nil : remote)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .glassEffect(in: .rect(cornerRadius: 20))
+    }
+
+    private func line(seal: Remote?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
+            if let seal { ServerSeal(remote: seal) }
             indicator
             field
             if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.secondary).fixedSize() }
@@ -59,9 +74,6 @@ private struct EntryBar: View {
                 .imageScale(.large)
                 .disabled(entry.text.isEmpty)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .glassEffect(in: .rect(cornerRadius: 20))
     }
 
     private var indicator: some View {
@@ -81,7 +93,7 @@ private struct EntryBar: View {
     }
 
     private var field: some View {
-        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : "Digite um comando ou peça algo ao Claude", text: $entry.text, selection: $cursor, axis: .vertical)
+        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : entry.canAskAgent ? "Digite um comando ou peça algo ao Claude" : "Digite um comando para o servidor", text: $entry.text, selection: $cursor, axis: .vertical)
             .textFieldStyle(.plain)
             .font(.custom("Fira Code", size: 13))
             .lineLimit(1...8)

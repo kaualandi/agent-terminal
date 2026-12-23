@@ -8,6 +8,10 @@ public enum ShellEvent: Equatable, Sendable {
     /// O shell espera um comando. `text` vem preenchido quando ele devolve a linha para revisão.
     case ready(text: String)
     case names(Set<String>, historyFile: String)
+    /// Só do servidor, onde o app não tem como ler os arquivos.
+    case history([String])
+    case files([String], in: String)
+    case unsupported
 
     public static let channel = "agent-terminal://shell"
 
@@ -34,6 +38,12 @@ public enum ShellEvent: Equatable, Sendable {
             self = .ready(text: fields["text"] ?? "")
         case "names":
             self = .names(Set((fields["list"] ?? "").split(separator: " ").map(String.init)), historyFile: fields["history"] ?? "")
+        case "history":
+            self = .history((fields["list"] ?? "").split(separator: "\n").map(String.init))
+        case "files":
+            self = .files((fields["list"] ?? "").split(separator: "\n").map(String.init), in: fields["dir"] ?? "")
+        case "unsupported":
+            self = .unsupported
         default:
             return nil
         }
@@ -41,6 +51,8 @@ public enum ShellEvent: Equatable, Sendable {
 
     /// Bytes que fazem a integração executar `command` exatamente como está.
     public static func submission(of command: String) -> String {
-        "\u{1b}[9001~" + command.utf8.map { String(format: "%%%02X", $0) }.joined() + ";"
+        "\u{1b}[9001~" + encode(command) + ";"
     }
+
+    static func encode(_ text: String) -> String { text.utf8.map { String(format: "%%%02X", $0) }.joined() }
 }

@@ -198,16 +198,17 @@ final class AppModel {
 
     private func measure() async {
         let panes = panes
-        let devices = panes.map(\.terminalDevice)
+        let devices = panes.map { ($0.terminalDevice, $0.terminal.tty ?? "") }
         let measured = await Task.detached(priority: .utility) {
             let table = ProcessTable.current()
-            return devices.map { device -> (UInt64, Agent?) in
-                guard let device else { return (0, nil) }
+            return devices.map { device, tty -> (UInt64, Agent?, String?) in
+                guard let device else { return (0, nil, nil) }
                 let processes = table.processes(on: device)
-                return (processes.reduce(0) { $0 + ProcessTable.memory(of: $1) }, processes.lazy.compactMap { Agent(executable: ProcessTable.path(of: $0)) }.first)
+                return (processes.reduce(0) { $0 + ProcessTable.memory(of: $1) }, processes.lazy.compactMap { Agent(executable: ProcessTable.path(of: $0)) }.first,
+                        table.server(on: device, tty: tty))
             }
         }.value
-        for (pane, (memory, agent)) in zip(panes, measured) { pane.update(memory: memory, agent: agent) }
+        for (pane, (memory, agent, server)) in zip(panes, measured) { pane.update(memory: memory, agent: agent, server: server) }
         caffeine.update(self.panes.map { .init(isWorking: $0.activity == .working, lastOutput: $0.lastOutput, stoppedAt: $0.stoppedAt) })
     }
 }

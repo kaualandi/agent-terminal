@@ -22,8 +22,9 @@ public struct Completer: Sendable {
 
     private static let branchCommands: Set = ["checkout", "switch", "merge", "rebase", "branch", "cherry-pick", "diff", "log", "push", "pull"]
 
+    /// `remote` lista uma pasta do servidor, com `/` no fim das pastas. Sem ele, vale o disco deste Mac.
     /// `explicit` é o Tab com a palavra vazia: aí vale listar tudo o que cabe na posição.
-    public func completions(for text: String, names: Set<String>, directory: String, history: History, explicit: Bool = false, limit: Int = 8) -> [Completion] {
+    public func completions(for text: String, names: Set<String>, directory: String, history: History, remote: ((String) -> [String])? = nil, explicit: Bool = false, limit: Int = 8) -> [Completion] {
         // Só o último comando da linha interessa: `cd x && git ch`.
         let start = text.ranges(of: /\|\||&&|[|;\n]/).last?.upperBound ?? text.startIndex
         let words = Self.words(text[start...])
@@ -38,7 +39,7 @@ public struct Completer: Sendable {
         }
 
         guard let command = previous.first else {
-            if word.contains("/") || word.hasPrefix("~") { return Array(files(word, in: directory, foldersOnly: false, make).prefix(limit)) }
+            if word.contains("/") || word.hasPrefix("~") { return Array(files(word, in: directory, remote: remote, foldersOnly: false, make).prefix(limit)) }
             guard !word.isEmpty else { return [] }
             let known = names.filter { $0.hasPrefix(word) && $0 != word }.sorted { ($0.count, $0) < ($1.count, $1) }
             return known.prefix(limit).map { make(.command, $0, specs[$0] == nil ? "" : "Comando") }
@@ -63,25 +64,26 @@ public struct Completer: Sendable {
             // Os mais usados primeiro. A ordenação é estável, então o empate segue alfabético.
             found += matching(subcommands, .subcommand).sorted { uses[$0.name[...], default: 0] > uses[$1.name[...], default: 0] }
         }
-        if command == "git", previous.count > 1, Self.branchCommands.contains(previous[1]) {
+        if command == "git", remote == nil, previous.count > 1, Self.branchCommands.contains(previous[1]) {
             found += (Repository(containing: directory)?.branches ?? []).filter { $0.hasPrefix(word) && $0 != word }.map { make(.branch, $0, "Branch") }
         }
-        if previous.count > 1 || spec?.subcommands == nil { found += files(word, in: directory, foldersOnly: command == "cd", make) }
+        if previous.count > 1 || spec?.subcommands == nil { found += files(word, in: directory, remote: remote, foldersOnly: command == "cd", make) }
         return Array(found.prefix(limit))
     }
 
-    private func files(_ word: String, in directory: String, foldersOnly: Bool, _ make: (Completion.Kind, String, String, String?) -> Completion) -> [Completion] {
+    private func files(_ word: String, in directory: String, remote: ((String) -> [String])?, foldersOnly: Bool, _ make: (Completion.Kind, String, String, String?) -> Completion) -> [Completion] {
         let cut = word.lastIndex(of: "/").map { word.index(after: $0) } ?? word.startIndex
         let folder = String(word[..<cut]), prefix = word[cut...]
         let expanded = (folder as NSString).expandingTildeInPath
         let path = folder.isEmpty ? directory : expanded.hasPrefix("/") ? expanded : directory + "/" + expanded
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+        let names = remote?(folder.isEmpty ? "." : folder).map { Destination.printable($0) } ?? (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
         return names.filter { $0.range(of: prefix, options: [.anchored, .caseInsensitive]) != nil || prefix.isEmpty }
             .filter { prefix.hasPrefix(".") || !$0.hasPrefix(".") }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-            .compactMap { name in
-                var isFolder: ObjCBool = false
-                FileManager.default.fileExists(atPath: path + "/" + name, isDirectory: &isFolder)
+            .compactMap { entry in
+                var isFolder = ObjCBool(remote != nil && entry.hasSuffix("/"))
+                let name = isFolder.boolValue ? String(entry.dropLast()) : entry
+                if remote == nil { FileManager.default.fileExists(atPath: path + "/" + name, isDirectory: &isFolder) }
                 if foldersOnly, !isFolder.boolValue { return nil }
                 return make(isFolder.boolValue ? .folder : .file, name, isFolder.boolValue ? "Pasta" : "Arquivo", Self.escape(folder + name) + (isFolder.boolValue ? "/" : " "))
             }

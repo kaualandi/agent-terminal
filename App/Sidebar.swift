@@ -57,6 +57,7 @@ private struct PaneRow: View {
             Image(systemName: pane.symbol).frame(width: 18).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(pane.title).fontWeight(.semibold).lineLimit(1)
+                if let remote = pane.remote { ServerSeal(remote: remote, isMenu: false).font(.subheadline) }
                 HStack(spacing: 4) {
                     StatusLabel(status: pane.status)
                     Spacer(minLength: 4)
@@ -67,7 +68,7 @@ private struct PaneRow: View {
         }
         .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(pane.kind), \(pane.title)")
+        .accessibilityLabel("\(pane.kind), \(pane.title)\(pane.remote.map { ", servidor \($0.host)" } ?? "")")
         .accessibilityValue("\(pane.status.text), \(pane.memory.megabytes)")
     }
 }

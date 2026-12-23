@@ -27,8 +27,18 @@ final class Pane: Identifiable {
     private(set) var lastResponse = ""
     private(set) var memory: UInt64 = 0
     /// A entrada aparece quando o shell espera um comando e some quando um programa assume o terminal.
-    private(set) var showsEntry = false
+    var showsEntry: Bool { remote.map(\.showsEntry) ?? showsLocalEntry }
+    private var showsLocalEntry = false
+    /// Servidor em que este painel está por SSH.
+    private(set) var remote: Remote? {
+        // O que foi escrito para o servidor não pode ficar a um Return de rodar neste Mac.
+        didSet { if oldValue != nil, remote == nil { entry.clear() } }
+    }
     let entry = Entry()
+    private var names: Set<String> = []
+    /// Comandos que o shell em uso sabe executar.
+    var knownNames: Set<String> { remote?.names ?? names }
+    var history: History { remote?.history ?? HistoryStore.shared.history }
     private var terminalTitle = AgentTitle("") { didSet { titleChanged(from: oldValue) } }
     var search: Search?
     /// Anexos escolhidos, ainda fora do campo do agente.
@@ -80,6 +90,7 @@ final class Pane: Identifiable {
 
     /// Executa o comando exato no shell. Devolve `false` se ele ainda está ocupado.
     func run(_ command: String) -> Bool {
+        if let remote { return remote.run(command) }
         guard isReady else { return false }
         isReady = false
         terminal.send(ShellEvent.submission(of: command))
@@ -94,6 +105,7 @@ final class Pane: Identifiable {
             // Muitos temas do zsh põem o comando no título antes de o agente abrir.
             return name.isEmpty || command?.hasPrefix(name) == true ? agent!.name : name
         }
+        if let remote { return remote.command?.components(separatedBy: .newlines)[0] ?? (remote.stage == .active ? URL(filePath: remote.directory).lastPathComponent : remote.host) }
         if let command { return command.components(separatedBy: .newlines)[0] }
         return directory == NSHomeDirectory() ? "Início" : URL(filePath: directory).lastPathComponent
     }
@@ -112,10 +124,16 @@ final class Pane: Identifiable {
         switch event {
         case .title(let title): terminalTitle = AgentTitle(title)
         case .message(ShellEvent.channel, let body):
+            if let remote, let event = ShellEvent(body: body, token: remote.token) {
+                if case .prompt = event { setAgent(nil) }
+                remote.handle(event)
+                return
+            }
             guard let event = ShellEvent(body: body, token: token) else { return }
             switch event {
             case .prompt(let directory):
                 command = nil
+                remote = nil
                 setAgent(nil)
                 if self.directory != directory || repository != Repository(containing: directory) { self.directory = directory }
             case .started(let command, _):
@@ -124,19 +142,22 @@ final class Pane: Identifiable {
                 started = .now
                 // Comando rápido não tira a entrada do lugar: o que for digitado enquanto isso já é o próximo.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-                    if let self, !self.isReady { self.showsEntry = false }
+                    if let self, !self.isReady { self.showsLocalEntry = false }
                 }
             case .finished(let code):
                 if let command { HistoryStore.shared.add(.init(command: command, date: started, directory: directory, project: project, exitCode: code)) }
                 command = nil
+                remote = nil
             case .ready(let text):
                 isReady = true
-                showsEntry = true
+                showsLocalEntry = true
                 if !text.isEmpty { entry.text = text }
             case .names(let names, let file):
-                entry.names = names
+                self.names = names
                 HistoryStore.shared.load(shellFile: file)
+            case .history, .files, .unsupported: break
             }
+        case .message(RemoteShell.channel, let body): remote?.send(to: body)
         case .message(AgentEvent.channel, let body):
             guard let event = AgentEvent(body: body), command != nil else { return }
             if agent == nil { agent = Agent(rawValue: event.agent) }
@@ -219,8 +240,12 @@ final class Pane: Identifiable {
         return device
     }
 
-    func update(memory: UInt64, agent: Agent?) {
+    func update(memory: UInt64, agent: Agent?, server: String?) {
         if self.memory != memory { self.memory = memory }
-        if command != nil { setAgent(agent) }
+        if remote?.host != server, command != nil { remote = server.map { Remote(host: $0, pane: self) } }
+        // Agente no servidor não é um processo deste Mac: só os eventos dele contam.
+        if command != nil, remote == nil { setAgent(agent) }
+        // Um segundo sem novidade na tela, para não digitar no meio da abertura da sessão.
+        if let remote, remote.stage == .offered, Remote.always.contains(remote.host), lastOutput.timeIntervalSinceNow < -1 { remote.activate() }
     }
 }

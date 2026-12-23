@@ -112,8 +112,8 @@ Telas: v2, prompt 2.
 
 ### Fase 6: servidor remoto
 Telas: v1, prompt 9.
-- [ ] Blocos, autocomplete e histórico em bash e zsh por SSH, sem instalar nada permanente no servidor.
-- [ ] O selo do servidor fica visível junto da entrada durante toda a sessão remota.
+- [x] Blocos, autocomplete e histórico em bash e zsh por SSH, sem instalar nada permanente no servidor.
+- [x] O selo do servidor fica visível junto da entrada durante toda a sessão remota.
 
 ### Fase 7: acabamento
 Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
@@ -243,3 +243,21 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 **Corrigido no caminho:** o editor tomava o teclado ao trocar de sessão, e o que era digitado para o terminal caía no arquivo aberto. Com 10 mil comandos no histórico, cada tecla custava 39 ms de CPU, agora 10 ms.
 
 **Pendente:** confiar no hook do Agent Terminal na tela "Hooks need review" do Codex, que grava em `~/.codex`, e então testar Permitir e Negar nele. Clicar na ilha com o mouse para comprovar o foco e a abertura da lista ao passar o cursor.
+
+### Fase 6 (23/12/2026, `feat/fase-6-remoto`): concluída
+
+Servidor de teste: `sshd` neste Mac, em 127.0.0.1, com bash 5, zsh 5.9 e dash. **Não testado em Linux:** o Docker está instalado, mas o motor não respondia.
+
+| Critério | Evidência |
+|---|---|
+| Blocos | Sucesso, "código 1" e "⌃C interrompido", com duração, em bash e zsh. Laço com pipe, aspas, acentos e `%41` chegam iguais. `vi` abre e fecha |
+| Autocomplete | `cd /var/` mostra só pastas do servidor. Comandos vêm da lista do shell remoto |
+| Histórico | Texto cinza e ⌃R com o histórico do servidor, separado do local |
+| Nada instalado | Depois de sair, as pastas do servidor têm os mesmos arquivos. O histórico delas ganhou só os comandos digitados |
+| Selo | Na entrada, na barra de programa aberto, na toolbar e na sidebar. Em painel estreito, sobe para a linha de cima |
+| Queda | Com a conexão encerrada no meio da digitação, a entrada volta vazia e nada roda neste Mac |
+
+- **Ativação:** só depois que o `ssh` põe o terminal em modo direto, então nunca durante o pedido de senha. "Sempre neste servidor" espera um segundo sem novidade na tela.
+- **Segredo próprio:** o servidor recebe um token só dele. O da sessão local não sai deste Mac.
+- **Teclas diferentes das locais:** se a conexão cair no meio do envio, o shell local recebe só texto codificado.
+- **Limites:** bash 4 ou mais novo, ou zsh. Em outros shells, a faixa explica e a sessão segue como terminal comum. No bash, texto com caracteres largos pode deslocar o ❯ do bloco.
