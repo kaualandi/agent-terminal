@@ -164,10 +164,15 @@ struct TerminalHost: NSViewRepresentable {
 
     final class Coordinator { var focused = false }
     func makeCoordinator() -> Coordinator { Coordinator() }
-    func makeNSView(context: Context) -> TerminalContainer { TerminalContainer() }
+    /// Só quem acaba de ser criado pega o terminal. Ao desfazer uma divisão, o contêiner antigo ainda é atualizado
+    /// uma vez: se pegasse o terminal de volta, sairia da tela com ele.
+    func makeNSView(context: Context) -> TerminalContainer {
+        let container = TerminalContainer()
+        container.host(terminal)
+        return container
+    }
 
     func updateNSView(_ container: TerminalContainer, context: Context) {
-        container.host(terminal)
         terminal.isAtPrompt = isAtPrompt
         if focused, !context.coordinator.focused {
             DispatchQueue.main.async { terminal.window?.makeFirstResponder(terminal) }
