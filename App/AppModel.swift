@@ -166,16 +166,27 @@ final class AppModel {
         reveal(queue[current.map { ($0 + 1) % queue.count } ?? 0].id)
     }
 
+    @ObservationIgnored private var isRevealing = false
+
     func reveal(_ pane: UUID) {
         focusedPane = pane
+        isRevealing = !NSApp.isActive
         NSApp.activate()
+        showWindow()
+        focusTerminal()
+    }
+
+    /// Em tela cheia a janela fica em outro Space, e o macOS só vai até lá se o app já estiver ativo.
+    func becameActive() {
+        guard isRevealing else { return }
+        isRevealing = false
         showWindow()
         focusTerminal()
     }
 
     private func showWindow() {
         // Fechada, a janela só é recriada pelo mesmo caminho do clique no Dock.
-        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) { window.makeKeyAndOrderFront(nil) }
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true }) { window.makeKeyAndOrderFront(nil) }
     }
 
     func requestClose() {

@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Fechar a janela não encerra os agentes. Ela volta pelo Dock.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
+    func applicationDidBecomeActive(_ notification: Notification) { model.becameActive() }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         model.confirmQuit() ? .terminateNow : .terminateCancel
     }
