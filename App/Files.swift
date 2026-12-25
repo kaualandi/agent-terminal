@@ -46,7 +46,7 @@ final class Files {
     }
 
     /// Documento com o teclado, para ⌘W e ⌘F agirem nele e não no terminal.
-    var focusedDocument: Document? { document.flatMap { $0.editor.isFocused ? $0 : nil } }
+    var focusedDocument: Document? { document.flatMap { $0.editor.isFocused || $0.viewer?.isFocused == true ? $0 : nil } }
 
     func follow(directory: String, repository: Repository?) {
         let new = repository?.root ?? directory

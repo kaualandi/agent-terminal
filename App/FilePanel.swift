@@ -96,7 +96,7 @@ private struct DocumentView: View {
         } else {
             switch document.content {
             case .text where document.isEditing: EditorHost(editor: document.editor).overlay(alignment: .topTrailing) { sendSelection }
-            case .text: MarkdownView(text: document.text, base: document.url)
+            case .text: MarkdownView(document: document)
             case .excerpt(let text, let isWhole):
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {

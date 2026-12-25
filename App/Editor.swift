@@ -53,6 +53,11 @@ final class Editor: NSObject, NSTextViewDelegate {
         if let window = textView.window { window.makeFirstResponder(textView) } else { wantsFocus = true }
     }
 
+    func takeFocusRequest() -> Bool {
+        defer { wantsFocus = false }
+        return wantsFocus
+    }
+
     var isFocused: Bool {
         guard let responder = scrollView.window?.firstResponder as? NSView else { return false }
         return responder.isDescendant(of: scrollView)

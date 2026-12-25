@@ -89,7 +89,7 @@ enum Action: CaseIterable, Identifiable {
     @MainActor func perform(_ model: AppModel) {
         switch self {
         case .clear: model.selected?.focused.clear()
-        case .find: if let document = model.files.focusedDocument { document.editor.find() } else { model.selected?.focused.search = .init() }
+        case .find: if let document = model.files.focusedDocument, document.isEditing { document.editor.find() } else { model.selected?.focused.search = .init() }
         case .toggleDestination: model.selected?.focused.entry.toggleDestination()
         case .searchHistory: model.selected?.focused.entry.startSearch()
         case .newTab: model.newTab()

@@ -190,7 +190,11 @@ final class AppModel {
     }
 
     func requestClose() {
-        if let document = files.focusedDocument { files.close(document); return }
+        if let document = files.focusedDocument {
+            files.close(document)
+            if files.document == nil { focusTerminal() }
+            return
+        }
         guard let pane = selected?.focused else { return }
         if pane.isRunning, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
         close(pane)

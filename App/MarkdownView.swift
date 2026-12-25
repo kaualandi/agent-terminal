@@ -4,19 +4,20 @@ import SwiftUI
 /// Markdown desenhado só com texto nativo. Sem HTML, sem scripts e sem rede.
 struct MarkdownView: View {
     @Environment(AppModel.self) private var model
-    let text: String
-    let base: URL
+    let document: Document
+    private var base: URL { document.url }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(MarkdownBlock.parse(text).enumerated()), id: \.offset) { block($1) }
+                ForEach(Array(MarkdownBlock.parse(document.text).enumerated()), id: \.offset) { block($1) }
             }
             .padding(22)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .textSelection(.enabled)
         .environment(\.openURL, OpenURLAction(handler: open))
+        .background { ViewerFocus(document: document) }
     }
 
     @ViewBuilder private func block(_ block: MarkdownBlock) -> some View {
@@ -61,5 +62,67 @@ struct MarkdownView: View {
         if ["http", "https", "mailto"].contains(url.scheme) { return .systemAction }
         if let file = local(url.relativeString) { model.files.open(file) }
         return .handled
+    }
+}
+
+/// Teclado do documento desenhado. O SwiftUI não entrega teclas quando o foco está em um texto só selecionável.
+private struct ViewerFocus: NSViewRepresentable {
+    let document: Document
+    func makeNSView(context: Context) -> ViewerFocusView { ViewerFocusView(document) }
+    func updateNSView(_ view: ViewerFocusView, context: Context) {}
+}
+
+final class ViewerFocusView: NSView {
+    private let document: Document
+    private var monitor: Any?
+    /// Quem recebeu o teclado no último clique aqui dentro: esta view ou um texto do documento.
+    private weak var owner: NSResponder?
+
+    init(_ document: Document) {
+        self.document = document
+        super.init(frame: .zero)
+        document.viewer = self
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    var isFocused: Bool { owner != nil && window?.firstResponder === owner }
+    override var acceptsFirstResponder: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        guard let window else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .keyDown]) { [weak self] event in
+            guard let self, event.window === self.window else { return event }
+            if event.type == .leftMouseDown { self.clicked(event); return event }
+            guard self.isFocused, event.charactersIgnoringModifiers == "c", [.command, .control].contains(event.modifierFlags.intersection([.command, .control, .option, .shift])) else { return event }
+            self.copySelectionOrAll()
+            return nil
+        }
+        if document.editor.takeFocusRequest() { window.makeFirstResponder(self); owner = self }
+    }
+
+    private func clicked(_ event: NSEvent) {
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { owner = nil; return }
+        let before = window?.firstResponder
+        // Depois do clique: se nenhum texto pegou o teclado, ele vem para cá.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.window else { return }
+            if window.firstResponder === before, !self.isFocused { window.makeFirstResponder(self) }
+            self.owner = window.firstResponder
+        }
+    }
+
+    private func copySelectionOrAll() {
+        let before = NSPasteboard.general.changeCount
+        NSApp.sendAction(#selector(copy(_:)), to: nil, from: nil)
+        if NSPasteboard.general.changeCount == before { copy(nil) }
+    }
+
+    @objc func copy(_ sender: Any?) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(document.text, forType: .string)
     }
 }

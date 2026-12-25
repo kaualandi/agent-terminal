@@ -12,6 +12,7 @@ final class Document: Identifiable {
     private(set) var hasConflict = false
     private(set) var comparison: [FileDiff]?
     var isEditing: Bool
+    @ObservationIgnored weak var viewer: ViewerFocusView?
     var error: String?
     @ObservationIgnored let editor = Editor()
     @ObservationIgnored private var excerptLength = 1_048_576
