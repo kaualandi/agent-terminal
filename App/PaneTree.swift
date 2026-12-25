@@ -80,14 +80,11 @@ private struct PaneView: View {
             if Pane.hasIntegration {
                 VStack(alignment: .leading, spacing: 0) {
                     if pane.agent == nil { Indicators(pane: pane).padding(.horizontal, 14).padding(.vertical, 8) }
-                    Color.clear.frame(height: 64)
-                        .overlay(alignment: .bottom) { if focused { PaneFooter(pane: pane).transition(.offset(y: 16).combined(with: .opacity)) } }
-                        .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.15), value: focused)
+                    Color.clear.frame(height: 64).anchorPreference(key: FooterSlots.self, value: .bounds) { [pane.id: $0] }
                 }
-                .zIndex(1)
             }
         }
-        .opacity(focused || !divided ? 1 : 0.6)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3)) { $0.opacity(focused || !divided ? 1 : 0.6) }
         .background(Color.terminal)
     }
 

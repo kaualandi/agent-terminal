@@ -31,7 +31,9 @@ struct MainWindow: View {
 
     @ViewBuilder private var detail: some View {
         if let session = model.selected {
-            PaneTree(session: session, layout: session.layout).id(session.id)
+            // Sem o contêiner, o `id` recriaria também a barra, e ela não viajaria entre abas.
+            ZStack { PaneTree(session: session, layout: session.layout).id(session.id) }
+                .overlayPreferenceValue(FooterSlots.self) { FooterLayer(pane: session.focused, slots: $0) }
         } else {
             VStack(spacing: 10) {
                 Text("Abra um projeto para começar").font(.title2).fontWeight(.semibold)

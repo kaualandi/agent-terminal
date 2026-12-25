@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 struct AgentBar: View {
     @Environment(AppModel.self) private var model
     let pane: Pane
+    let glass: Namespace.ID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -23,17 +24,18 @@ struct AgentBar: View {
                 Button("Ditar", image: .mic) { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
                 if let remote = pane.remote { ServerSeal(remote: remote) }
                 Label(pane.kind, image: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.muted).lineLimit(1).fixedSize()
+                    .matchedGeometryEffect(id: "kind", in: glass, properties: .position, anchor: .leading)
                 Spacer()
                 StatusLabel(status: pane.status)
                 Button("Arquivos", image: .folder) { model.files.showsTree.toggle() }.help("Arquivos do projeto")
                 Button("Alterações", image: .difference) { model.files.panel = .changes }.help("Alterações do projeto")
+                    .matchedGeometryEffect(id: "action", in: glass, properties: .position)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
-        .glassEffect(in: .rect(cornerRadius: 18))
     }
 
     private var attachments: some View {

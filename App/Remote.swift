@@ -157,7 +157,6 @@ struct RemoteBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
-        .glassEffect(in: .rect(cornerRadius: 18))
     }
 
     /// Em linha quando cabe, empilhado em painel estreito.

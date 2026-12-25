@@ -1,65 +1,24 @@
 import Core
 import SwiftUI
 
-/// Faixa abaixo do terminal: a entrada quando o shell está livre, o estado do programa quando não está.
-struct PaneFooter: View {
-    let pane: Pane
+/// Histórico ou sugestões, logo acima da barra.
+struct EntrySuggestions: View {
+    @Bindable var entry: Entry
 
     var body: some View {
-        Group {
-            if pane.showsEntry { EntryBar(entry: pane.entry) } else if pane.agent != nil { AgentBar(pane: pane) }
-            else if let remote = pane.remote, remote.stage != .active, remote.stage != .declined { RemoteBar(remote: remote) } else if pane.isRunning { running }
-        }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 12)
-        // Cresce para cima, sobre o terminal, em vez de caber na faixa.
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var running: some View {
-        HStack(spacing: 8) {
-            if let remote = pane.remote { ServerSeal(remote: remote) }
-            Label(pane.kind, image: pane.symbol).foregroundStyle(.muted)
-            Spacer()
-            StatusLabel(status: pane.status)
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 36)
-        .glassEffect()
+        if let found = entry.found { HistoryList(found: found, selection: $entry.selection, choose: entry.submit) }
+        else if !entry.completions.isEmpty { CompletionList(completions: entry.completions, selection: $entry.selection, choose: entry.acceptCompletion) }
     }
 }
 
-private struct EntryBar: View {
-    @Environment(AppModel.self) private var model
-    @Bindable var entry: Entry
-    @FocusState private var focused: Bool
-    @State private var width: CGFloat = 0
-    /// O foco foi pedido e o cursor ainda não foi para o fim.
-    @State private var isSettling = true
+struct EntryBar: View {
+    let entry: Entry
+    /// Largura de destino, para o conteúdo não oscilar enquanto a barra estica.
+    let width: CGFloat
+    let glass: Namespace.ID
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let found = entry.found { HistoryList(found: found, selection: $entry.selection, choose: entry.submit) }
-            else if !entry.completions.isEmpty { CompletionList(completions: entry.completions, selection: $entry.selection, choose: entry.acceptCompletion) }
-            bar
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onAppear { focused = model.palette == nil }
-        .onChange(of: entry.focusRequest) {
-            if !focused { isSettling = true }
-            focused = true
-        }
-        .onChange(of: focused) { if focused { settle() } else { isSettling = true } }
-    }
-
-    /// Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
-    private func settle() {
-        guard isSettling, let editor else { return }
-        isSettling = false
-        if editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
-    }
-
-    private var bar: some View {
         // O selo nunca some: sem largura para ele ao lado, sobe para a linha de cima.
         let remote = entry.pane?.remote, stacked = width < 560
         return VStack(alignment: .leading, spacing: 6) {
@@ -68,14 +27,14 @@ private struct EntryBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
-        .glassEffect(in: .rect(cornerRadius: 22))
+        .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.2), value: entry.destination)
     }
 
     private func line(seal: Remote?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             if let seal { ServerSeal(remote: seal) }
             indicator
-            field
+            EntryField(entry: entry, width: width).id(ObjectIdentifier(entry)).transition(.blurReplace)
             if let hint, width > 640 { Text(hint).font(.subheadline).foregroundStyle(.muted).fixedSize() }
             Button("Enviar", image: .arrowUpward, action: entry.submit)
                 .labelStyle(.iconOnly)
@@ -87,6 +46,7 @@ private struct EntryBar: View {
                 // Centro do botão na altura do texto, sem aumentar a barra.
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                 .disabled(entry.text.isEmpty)
+                .matchedGeometryEffect(id: "action", in: glass, properties: .position)
         }
     }
 
@@ -94,6 +54,8 @@ private struct EntryBar: View {
         let agent = entry.destination == .agent
         return Button(action: entry.toggleDestination) {
             Label(entry.isSearching ? "Histórico" : agent ? "Claude" : "Comando", image: entry.isSearching ? "history" : agent ? "claude" : "terminal")
+                .id(agent)
+                .transition(.blurReplace)
                 .fixedSize()
                 .fontWeight(.semibold)
                 .padding(.horizontal, 10)
@@ -102,11 +64,29 @@ private struct EntryBar: View {
                 .foregroundStyle(agent ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         }
         .buttonStyle(.plain)
+        .matchedGeometryEffect(id: "kind", in: glass, properties: .position, anchor: .leading)
         .help("Trocar o destino (⌘I)")
         .accessibilityLabel("Destino: \(agent ? "Claude" : "Comando")")
     }
 
-    private var field: some View {
+    private var hint: String? {
+        if entry.isSearching { return "Return usa · Esc fecha" }
+        if entry.text.isEmpty { return nil }
+        if entry.destination == .agent { return "Return abre o Claude · ⌘I troca para Comando" }
+        return [entry.completions.isEmpty ? nil : "Tab escolhe", entry.suggestion.isEmpty ? nil : "→ aceita o texto cinza"].compactMap(\.self).joined(separator: " · ")
+    }
+}
+
+/// Um campo por painel: texto, desfazer e composição de um nunca chegam ao outro.
+private struct EntryField: View {
+    @Environment(AppModel.self) private var model
+    @Bindable var entry: Entry
+    let width: CGFloat
+    @FocusState private var focused: Bool
+    /// O foco foi pedido e o cursor ainda não foi para o fim.
+    @State private var isSettling = true
+
+    var body: some View {
         TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : entry.canAskAgent ? "Digite um comando ou peça algo ao Claude" : "Digite um comando para o servidor", text: $entry.text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(.code(13))
@@ -122,6 +102,19 @@ private struct EntryBar: View {
                 }
             }
             .onKeyPress(phases: [.down, .repeat], action: handle)
+            .onAppear { focused = model.palette == nil }
+            .onChange(of: entry.focusRequest) {
+                if !focused { isSettling = true }
+                focused = true
+            }
+            .onChange(of: focused) { if focused { settle() } else { isSettling = true } }
+    }
+
+    /// Ganhar foco seleciona tudo, e a próxima tecla apagaria o que já estava escrito.
+    private func settle() {
+        guard isSettling, let editor else { return }
+        isSettling = false
+        if editor.selectedRange().length > 0 { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
     }
 
     private func handle(_ press: KeyPress) -> KeyPress.Result {
@@ -150,13 +143,6 @@ private struct EntryBar: View {
 
     private var editor: NSTextView? { entry.pane?.terminal.window?.firstResponder as? NSTextView }
     private var isCaretAtEnd: Bool { editor?.selectedRange() == NSRange(location: entry.text.utf16.count, length: 0) }
-
-    private var hint: String? {
-        if entry.isSearching { return "Return usa · Esc fecha" }
-        if entry.text.isEmpty { return nil }
-        if entry.destination == .agent { return "Return abre o Claude · ⌘I troca para Comando" }
-        return [entry.completions.isEmpty ? nil : "Tab escolhe", entry.suggestion.isEmpty ? nil : "→ aceita o texto cinza"].compactMap(\.self).joined(separator: " · ")
-    }
 }
 
 private struct CompletionList: View {
