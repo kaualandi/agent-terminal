@@ -75,8 +75,6 @@ private struct ViewerFocus: NSViewRepresentable {
 final class ViewerFocusView: NSView {
     private let document: Document
     private var monitor: Any?
-    /// Quem recebeu o teclado no último clique aqui dentro: esta view ou um texto do documento.
-    private weak var owner: NSResponder?
 
     init(_ document: Document) {
         self.document = document
@@ -86,7 +84,12 @@ final class ViewerFocusView: NSView {
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-    var isFocused: Bool { owner != nil && window?.firstResponder === owner }
+    /// O teclado está nesta view ou em um texto do documento, que fica dentro da área dela.
+    var isFocused: Bool {
+        guard let view = window?.firstResponder as? NSView else { return false }
+        let left = convert(view.bounds, from: view).minX
+        return view === self || (left >= bounds.minX && left < bounds.maxX)
+    }
     override var acceptsFirstResponder: Bool { true }
 
     override func viewDidMoveToWindow() {
@@ -101,23 +104,23 @@ final class ViewerFocusView: NSView {
             self.copySelectionOrAll()
             return nil
         }
-        if document.editor.takeFocusRequest() { window.makeFirstResponder(self); owner = self }
+        if document.editor.takeFocusRequest() { window.makeFirstResponder(self) }
     }
 
     private func clicked(_ event: NSEvent) {
-        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { owner = nil; return }
-        let before = window?.firstResponder
-        // Depois do clique: se nenhum texto pegou o teclado, ele vem para cá.
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+        // Depois do clique, o teclado vai para o texto clicado ou, fora de texto, vem para cá.
         DispatchQueue.main.async { [weak self] in
             guard let self, let window = self.window else { return }
-            if window.firstResponder === before, !self.isFocused { window.makeFirstResponder(self) }
-            self.owner = window.firstResponder
+            let hit = window.contentView?.superview?.hitTest(event.locationInWindow)
+            let target = hit?.acceptsFirstResponder == true ? hit : self
+            if window.firstResponder !== target { window.makeFirstResponder(target) }
         }
     }
 
     private func copySelectionOrAll() {
         let before = NSPasteboard.general.changeCount
-        NSApp.sendAction(#selector(copy(_:)), to: nil, from: nil)
+        window?.firstResponder?.tryToPerform(#selector(copy(_:)), with: nil)
         if NSPasteboard.general.changeCount == before { copy(nil) }
     }
 
