@@ -95,7 +95,7 @@ private struct PaneView: View {
             Spacer(minLength: 0)
             ViewThatFits(in: .horizontal) {
                 StatusLabel(status: pane.status).fixedSize()
-                Image(pane.status.symbol).foregroundStyle(pane.status.color).imageScale(.small).accessibilityLabel(pane.status.text)
+                StatusIcon(status: pane.status).accessibilityLabel(pane.status.text)
             }
         }
         .font(.subheadline)

@@ -46,6 +46,67 @@ enum Status: Equatable {
     }
 }
 
+/// Gira enquanto o agente trabalha.
+struct StatusIcon: View {
+    let status: Status
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let icon = Image(status.symbol).foregroundStyle(status.color).imageScale(.small)
+        if status == .working, !reduceMotion { icon.hidden().overlay { Spinner(symbol: status.symbol, color: NSColor(status.color)) } } else { icon }
+    }
+}
+
+/// No Core Animation o giro roda fora do app. As animações do SwiftUI gastavam 12% de CPU por agente trabalhando.
+private struct Spinner: NSViewRepresentable {
+    let symbol: String
+    let color: NSColor
+
+    func makeNSView(context: Context) -> SpinnerView { SpinnerView() }
+    func updateNSView(_ view: SpinnerView, context: Context) { (view.symbol, view.color, view.needsDisplay) = (symbol, color, true) }
+}
+
+private final class SpinnerView: NSView {
+    var symbol = "", color = NSColor.labelColor
+    private let icon = CALayer()
+
+    override var wantsUpdateLayer: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        wantsLayer = true
+        guard window != nil else { return }
+        if icon.superlayer == nil { layer?.addSublayer(icon) }
+        let turn = CABasicAnimation(keyPath: "transform.rotation.z")
+        (turn.fromValue, turn.toValue, turn.duration, turn.repeatCount, turn.isRemovedOnCompletion) = (0, -2 * Double.pi, 1, .infinity, false)
+        icon.add(turn, forKey: "turn")
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        (icon.bounds.size, icon.position) = (bounds.size, CGPoint(x: bounds.midX, y: bounds.midY))
+        CATransaction.commit()
+        needsDisplay = true
+    }
+
+    /// Chamado também quando a aparência muda, com a cor certa para ela.
+    override func updateLayer() {
+        guard let image = NSImage(named: symbol), !bounds.isEmpty else { return }
+        let scale = window?.backingScaleFactor ?? 2, color = color
+        let tinted = NSImage(size: bounds.size, flipped: false) { rect in
+            image.draw(in: rect)
+            color.set()
+            rect.fill(using: .sourceAtop)
+            return true
+        }
+        icon.contentsScale = scale
+        icon.contents = tinted.layerContents(forContentsScale: scale)
+    }
+}
+
 extension Pane {
     var status: Status {
         guard agent != nil else { return remote?.showsEntry == true || command == nil ? .idle : .running }

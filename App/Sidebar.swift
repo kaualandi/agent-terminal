@@ -108,7 +108,7 @@ struct StatusLabel: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(status.symbol).foregroundStyle(status.color).imageScale(.small)
+            StatusIcon(status: status)
             Text(status.text).lineLimit(1).foregroundStyle(status.isUrgent ? AnyShapeStyle(.primary) : AnyShapeStyle(.muted))
         }
     }
