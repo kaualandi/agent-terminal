@@ -3,6 +3,7 @@ import SwiftUI
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
     @State private var collapsed: Set<String> = []
+    @FocusState private var listFocused: Bool
 
     var body: some View {
         let files = model.files
@@ -34,10 +35,10 @@ struct Sidebar: View {
     }
 
     private var sessions: some View {
-        // O clique deixa o teclado na lista. Quem anda por ela com as setas continua nela.
+        // O clique deixaria o teclado na lista. Quem anda por ela com as setas continua nela.
         let chosen = Binding { model.focusedPane } set: {
             model.focusedPane = $0
-            if NSApp.currentEvent?.type != .keyDown { DispatchQueue.main.async { model.focusTerminal() } }
+            leaveList()
         }
         return List(selection: chosen) {
             if model.panes.isEmpty { Text("Suas sessões aparecem aqui.").foregroundStyle(.muted) }
@@ -51,6 +52,13 @@ struct Sidebar: View {
                 }
             }
         }
+        .focused($listFocused)
+        // Clicar na aba que já está selecionada não muda a seleção, só dá o teclado à lista.
+        .onChange(of: listFocused) { if listFocused { leaveList() } }
+    }
+
+    private func leaveList() {
+        if NSApp.currentEvent?.type != .keyDown { DispatchQueue.main.async { model.focusTerminal() } }
     }
 
     private func expanded(_ project: String) -> Binding<Bool> {
