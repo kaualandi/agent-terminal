@@ -38,17 +38,15 @@ struct CaffeineButton: View {
     var body: some View {
         let caffeine = model.caffeine
         Button { isOpen.toggle() } label: {
-            HStack(spacing: 3) {
-                Image(caffeine.isAwake ? "coffee-fill" : "coffee")
-                if caffeine.mode == .smart {
-                    Text("A").font(.system(size: 9, weight: .bold)).padding(.horizontal, 3).overlay { Capsule().stroke(lineWidth: 1) }
-                    if !model.working.isEmpty { Text("\(model.working.count)").monospacedDigit() }
-                }
+            HStack(spacing: 5) {
+                // A gota diz que os agentes decidem, e a xícara cheia, que o Mac está acordado.
+                Image("coffee" + (caffeine.mode == .smart ? "-auto" : "") + (caffeine.isAwake ? "-fill" : ""))
+                if caffeine.mode == .smart, caffeine.isAwake, !model.working.isEmpty { Text("\(model.working.count)").monospacedDigit() }
             }
             .foregroundStyle(caffeine.mode == .off ? .secondary : .primary)
         }
         .help("Modo cafeína")
-        .accessibilityLabel("Modo cafeína: \(caffeine.mode.title)")
+        .accessibilityLabel("Modo cafeína: \(caffeine.mode.title), \(caffeine.isAwake ? "Mac acordado" : "o Mac pode dormir")")
         .popover(isPresented: $isOpen, arrowEdge: .bottom) { CaffeineMenu(caffeine: caffeine, working: model.working) }
     }
 }
