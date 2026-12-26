@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$AGENT_TERMINAL_SHELL/permission-hook.zsh\"",
+            "command": "\"$EPICTETO_SHELL/permission-hook.zsh\"",
             "timeout": 600
           }
         ]

@@ -5,10 +5,10 @@ public enum RemoteShell: String, Sendable {
     case zsh, bash
 
     /// Onde a linha de ativação avisa que está pronta para receber o script.
-    public static let channel = "agent-terminal://ssh"
+    public static let channel = "epicteto://ssh"
 
     /// Lê o script com o eco desligado e o executa na memória. O espaço inicial mantém a linha fora do histórico.
-    public static let loader = #" stty -echo;printf "\33]777;notify;agent-terminal://ssh;${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}\7";IFS= read -rd . x;stty echo;eval "$(printf %s "$x"|base64 -d)""# + "\r"
+    public static let loader = #" stty -echo;printf "\33]777;notify;epicteto://ssh;${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}\7";IFS= read -rd . x;stty echo;eval "$(printf %s "$x"|base64 -d)""# + "\r"
 
     /// Linhas curtas, porque o terminal só aceita 1024 bytes por linha neste modo.
     public static func payload(_ script: String) -> String {

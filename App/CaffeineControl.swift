@@ -22,7 +22,7 @@ final class CaffeineControl {
         guard wanted != isAwake else { return }
         if wanted {
             let result = IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleSystemSleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                     "Agent Terminal: modo cafeína" as CFString, &assertion)
+                                                     "Epicteto: modo cafeína" as CFString, &assertion)
             isAwake = result == kIOReturnSuccess
         } else {
             IOPMAssertionRelease(assertion)

@@ -46,7 +46,7 @@ final class Island {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.appearance = NSAppearance(named: .darkAqua)
-        panel.title = "Ilha do Agent Terminal"
+        panel.title = "Ilha do Epicteto"
         let content = NSHostingView(rootView: IslandView(island: self).environment(model))
         content.sizingOptions = []
         panel.contentView = content

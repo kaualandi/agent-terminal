@@ -68,13 +68,13 @@ final class Pane: Identifiable {
         let shell = Bundle.main.resourceURL!.appending(path: "shell").path
         var environment = [
             "ZDOTDIR": shell + "/zsh",
-            "AGENT_TERMINAL_SHELL": shell,
-            "AGENT_TERMINAL_TOKEN": token,
-            "AGENT_TERMINAL_SOCKET": PermissionServer.path,
+            "EPICTETO_SHELL": shell,
+            "EPICTETO_TOKEN": token,
+            "EPICTETO_SOCKET": PermissionServer.path,
             "WARP_CLI_AGENT_PROTOCOL_VERSION": "1",
-            "WARP_CLIENT_VERSION": "agent-terminal-\(Bundle.main.infoDictionary!["CFBundleShortVersionString"]!)",
+            "WARP_CLIENT_VERSION": "epicteto-\(Bundle.main.infoDictionary!["CFBundleShortVersionString"]!)",
         ]
-        environment["AGENT_TERMINAL_ZDOTDIR"] = ProcessInfo.processInfo.environment["ZDOTDIR"]
+        environment["EPICTETO_ZDOTDIR"] = ProcessInfo.processInfo.environment["ZDOTDIR"]
         terminal = TerminalView(directory: directory, environment: environment)
         repository = Repository(containing: directory)
         terminal.onEvent = { [weak self] in self?.handle($0) }

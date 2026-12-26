@@ -12,7 +12,7 @@ struct MainWindow: View {
             detail
                 .background(Color.terminal, ignoresSafeAreaEdges: .all)
                 .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-                .navigationTitle(model.selected?.focused.title ?? "Agent Terminal")
+                .navigationTitle(model.selected?.focused.title ?? "Epicteto")
                 .navigationSubtitle(subtitle)
                 .toolbar { toolbar }
                 .inspector(isPresented: showsPanel) {

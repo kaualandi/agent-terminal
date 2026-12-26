@@ -7,7 +7,7 @@ final class HistoryStore {
     static let shared = HistoryStore()
 
     private(set) var history = History()
-    private let file = URL.applicationSupportDirectory.appending(path: "Agent Terminal/history.jsonl")
+    private let file = URL.applicationSupportDirectory.appending(path: "Epicteto/history.jsonl")
     private var isLoaded = false
     private static let limit = 10_000
 

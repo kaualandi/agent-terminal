@@ -22,7 +22,7 @@ final class AppModel {
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init() {
-        let folder = URL.applicationSupportDirectory.appending(path: "Agent Terminal")
+        let folder = URL.applicationSupportDirectory.appending(path: "Epicteto")
         stateFile = folder.appending(path: "state.json")
         let saved = SavedState.load(from: stateFile)
         files = Files(restoring: saved.files)

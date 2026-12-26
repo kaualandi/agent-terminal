@@ -53,7 +53,7 @@ final class Remote {
         }
         self.shell = kind
         func read(_ path: String) -> String { (try? String(contentsOf: Bundle.main.resourceURL!.appending(path: "shell/" + path), encoding: .utf8)) ?? "" }
-        let header = "AGENT_TERMINAL_TOKEN=\(token)\n"
+        let header = "EPICTETO_TOKEN=\(token)\n"
         // Empurra o que já estava na tela para o histórico de rolagem, com a linha de ativação junto.
         let clean = "\nprintf '\\n%.0s' $(seq ${LINES:-24}); printf '\\33[H\\33[J'\n"
         pane.terminal.send(RemoteShell.payload(header + (kind == .bash ? read("remote/remote.bash") : "_at_key='\\e[9002~'\n" + read("integration.zsh") + read("remote/remote.zsh")) + clean))

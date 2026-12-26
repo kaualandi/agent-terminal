@@ -1,6 +1,6 @@
 # Integração do bash por SSH. Vive só na memória deste shell: nada é gravado no servidor.
-_at_token=$AGENT_TERMINAL_TOKEN
-unset AGENT_TERMINAL_TOKEN
+_at_token=$EPICTETO_TOKEN
+unset EPICTETO_TOKEN
 _at_running= _at_pending= _at_known= _at_started=0
 
 _at_encode() {
@@ -17,7 +17,7 @@ _at_emit() {
   local out=$1 REPLY
   shift
   while (( $# > 1 )); do _at_encode "$2"; out+=";$1=$REPLY"; shift 2; done
-  printf '\e]777;notify;agent-terminal://shell;%s;%s\a' "$_at_token" "$out" > /dev/tty
+  printf '\e]777;notify;epicteto://shell;%s;%s\a' "$_at_token" "$out" > /dev/tty
 }
 
 # Milissegundos. Antes do bash 5 só há segundos inteiros.
@@ -58,7 +58,7 @@ _at_prompt() {
     _at_emit end code "$_at_code"
   fi
   # O aviso de pronto vai no prompt: só ali o readline já controla o terminal.
-  PS1='\[\e]133;A;cl=line\a\e[?25l\]  \[\e]133;B\a\e]777;notify;agent-terminal://shell;'$_at_token';ready\a\]'
+  PS1='\[\e]133;A;cl=line\a\e[?25l\]  \[\e]133;B\a\e]777;notify;epicteto://shell;'$_at_token';ready\a\]'
   _at_emit prompt cwd "$PWD"
   _at_names
 }
@@ -98,7 +98,7 @@ else
   bind '"\e[9002~": "\C-x\C-a"'; bind '"\e[9003~": "\C-x\C-f"'
   # A linha que ativou os recursos não é um comando da pessoa.
   read -r _at_line REPLY <<< "$(HISTTIMEFORMAT= history 1)"
-  [[ $REPLY == *agent-terminal://ssh* ]] && history -d "$_at_line"
+  [[ $REPLY == *epicteto://ssh* ]] && history -d "$_at_line"
   unset _at_line
   _at_emit history list "$(fc -ln -1000 2>/dev/null | sed 's/^[[:space:]]*//')"
   _at_previous=$(IFS=$'\n'; printf %s "${PROMPT_COMMAND[*]}")
