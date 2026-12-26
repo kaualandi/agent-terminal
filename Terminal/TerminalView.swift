@@ -311,7 +311,11 @@ public final class TerminalView: NSView {
         moved(event)
         button(event, GHOSTTY_MOUSE_PRESS, GHOSTTY_MOUSE_LEFT)
     }
-    public override func mouseUp(with event: NSEvent) { button(event, GHOSTTY_MOUSE_RELEASE, GHOSTTY_MOUSE_LEFT) }
+    public override func mouseUp(with event: NSEvent) {
+        button(event, GHOSTTY_MOUSE_RELEASE, GHOSTTY_MOUSE_LEFT)
+        // Com texto selecionado o teclado fica aqui, para o ⌘C copiar.
+        if selection == nil { _ = onRedirectInput() }
+    }
     public override func rightMouseDown(with event: NSEvent) {
         guard let surface, ghostty_surface_mouse_captured(surface) else { return super.rightMouseDown(with: event) }
         button(event, GHOSTTY_MOUSE_PRESS, GHOSTTY_MOUSE_RIGHT)
