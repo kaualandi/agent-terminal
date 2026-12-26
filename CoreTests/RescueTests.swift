@@ -16,20 +16,25 @@ import Testing
         #expect(Rescue.output(of: "outro", in: screen) == "")
     }
 
-    @Test func editsOnlyInsideTheProject() throws {
+    @Test func findsTheProject() throws {
         let files = FileManager.default, base = files.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? files.removeItem(at: base) }
-        try files.createDirectory(at: base.appending(path: "p/src"), withIntermediateDirectories: true)
-        try files.createDirectory(at: base.appending(path: "fora"), withIntermediateDirectories: true)
-        try files.createSymbolicLink(at: base.appending(path: "p/link"), withDestinationURL: base.appending(path: "fora"))
-        try files.createSymbolicLink(at: base.appending(path: "p/quebrado"), withDestinationURL: base.appending(path: "fora/novo"))
-        let root = try #require(Rescue.editableRoot(base.path + "/p", home: base.path + "/fora"))
-        func can(_ path: String) -> Bool { Rescue.canEdit(base.path + "/" + path, in: root) }
-        #expect(can("p/src/a.ts") && can("p/nova/pasta/b.ts"))
-        for path in ["fora/a", "p/../fora/a", "p/link/a", "p/quebrado", "p/.git/hooks/pre-commit", "p/.env", "p/src/.x/a", "p", "p2/a"] { #expect(!can(path), "\(path)") }
-        #expect(!Rescue.canEdit("src/a.ts", in: root) && !Rescue.canEdit(base.path + "/p/a", in: nil))
+        for name in ["p", "casa"] { try files.createDirectory(at: base.appending(path: name), withIntermediateDirectories: true) }
+        #expect(Rescue.projectRoot(base.path + "/p", home: base.path + "/casa")?.hasSuffix("/p") == true)
         // A pasta pessoal, ou uma acima dela, não é um projeto.
-        #expect(Rescue.editableRoot(base.path, home: base.path + "/fora") == nil && Rescue.editableRoot(base.path + "/p", home: base.path + "/p") == nil && Rescue.editableRoot("/") == nil)
+        #expect(Rescue.projectRoot(base.path, home: base.path + "/casa") == nil && Rescue.projectRoot(base.path + "/p", home: base.path + "/p") == nil && Rescue.projectRoot("/") == nil)
+    }
+
+    @Test func predictsTheProposedEdit() {
+        func edited(_ tool: String, _ input: [String: Any], _ current: String?) -> String? { Rescue.edited(tool, .init(input), current: current) }
+        let edit: [String: Any] = ["file_path": "/a", "old_string": "x", "new_string": "y"]
+        #expect(edited("Edit", edit, "a x b") == "a y b")
+        // O que não dá para prever aparece cru, nunca como um diff errado.
+        #expect(edited("Edit", edit, "x x") == nil && edited("Edit", edit, "a") == nil && edited("Edit", edit, nil) == nil)
+        #expect(edited("Edit", edit.merging(["replace_all": true]) { $1 }, "x x") == "y y")
+        #expect(edited("Edit", edit.merging(["novo": "campo"]) { $1 }, "x") == nil)
+        #expect(edited("Write", ["file_path": "/a", "content": "z"], "x") == "z" && edited("Bash", ["command": "ls"], nil) == nil)
+        #expect(RescueMessage.Input(edit).replacing("new_string", with: "w")["new_string"] == "w")
     }
 
     @Test(arguments: ["df -h /", "du -sh /var/log/journal", "journalctl -u nginx -n 50 --no-pager", "journalctl --disk-usage", "ps aux | grep node | head -5", "systemctl status loja-api --no-pager", "docker logs --tail 20 api", "cd /srv && ls -la && cat a.sh", "cat a 2>/dev/null || echo nada", "ls x 2>&1; df", "du -ah . | sort -rh | head -20"])

@@ -52,8 +52,7 @@ private struct OfferView: View {
 
     private var scope: String {
         if let remote = pane.remote { return "Roda neste Mac, age por SSH em \(remote.host) e pergunta antes de mudar algo." }
-        guard let root = Rescue.editableRoot(pane.repository?.root) else { return "Roda em segundo plano, pergunta antes de editar e repete o comando." }
-        return "Roda em segundo plano, edita em \((root as NSString).abbreviatingWithTildeInPath) e repete o comando."
+        return "Roda em segundo plano, só lê e propõe a correção. Nada muda até você executar."
     }
 
     @ViewBuilder private var buttons: some View {
@@ -80,7 +79,7 @@ private struct RescueCard: View {
         if !rescue.changes.isEmpty { diff }
         if let error = rescue.undoError { Text(error).font(.subheadline).foregroundStyle(Color.removed) }
         if !shown.isEmpty { steps }
-        if let ask = rescue.asks.first { AskView(rescue: rescue, ask: ask).id(ask.id) }
+        if let ask = rescue.asks.first { AskView(pane: pane, rescue: rescue, ask: ask).id(ask.id) }
     }
 
     private var isFailed: Bool { if case .failed = rescue.outcome { true } else { false } }
@@ -97,7 +96,7 @@ private struct RescueCard: View {
 
     private var headline: String {
         switch rescue.outcome {
-        case nil: rescue.asks.isEmpty ? "Claude resolvendo" : "Claude parou para perguntar"
+        case nil: rescue.asks.isEmpty ? "Claude resolvendo" : rescue.host == nil ? "Claude propõe uma mudança" : "Claude parou para perguntar"
         case .resolved: "Claude resolveu"
         case .answered: "Claude terminou"
         case .stopped: "Claude interrompido"
@@ -108,6 +107,7 @@ private struct RescueCard: View {
 
     private func detail(at date: Date) -> String {
         let time = Self.duration(date.timeIntervalSince(rescue.started))
+        if rescue.host == nil, !rescue.asks.isEmpty, !rescue.hasApproved { return "nada mudou ainda" }
         guard let host = rescue.host else { return rescue.isRunning ? "em segundo plano, \(time)" : "em \(time)" }
         return rescue.isRunning ? "por SSH em \(host), \(time)" : "em \(time), por SSH em \(host)"
     }
@@ -133,10 +133,7 @@ private struct RescueCard: View {
         Fitted(maxHeight: 140) { Text(text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
     }
 
-    private var diff: some View {
-        let lines = rescue.changes.flatMap { file in (rescue.changes.count > 1 ? [FileDiff.Line(header: file.path)] : []) + file.lines.filter { [.added, .removed].contains($0.kind) } }
-        return Fitted(maxHeight: 150) { DiffView(lines: lines, scrolls: false) }.clipShape(.rect(cornerRadius: 8))
-    }
+    private var diff: some View { ChangedLines(files: rescue.changes) }
 
     /// Só os últimos, para o cartão não tomar o terminal. Com a edição à vista, basta a prova de que funcionou.
     private var shown: [RescueSession.Step] {
@@ -163,27 +160,57 @@ private struct RescueCard: View {
     }
 }
 
+private struct ChangedLines: View {
+    let files: [FileDiff]
+
+    var body: some View {
+        let lines = files.flatMap { file in (files.count > 1 ? [FileDiff.Line(header: file.path)] : []) + file.lines.filter { [.added, .removed].contains($0.kind) } }
+        Fitted(maxHeight: 150) { DiffView(lines: lines, scrolls: false) }.clipShape(.rect(cornerRadius: 8))
+    }
+}
+
+/// No servidor, permite ou nega. Neste Mac, é uma proposta: executa, ajusta antes ou descarta.
 private struct AskView: View {
+    let pane: Pane
     let rescue: RescueSession
     let ask: RescueSession.Ask
     /// O pedido surge sozinho, então um clique que já estava a caminho não pode aprovar nada.
     @State private var isArmed = false
+    @State private var draft: String?
+    @FocusState private var isEditing: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(ask.title, image: "front_hand").fontWeight(.semibold).foregroundStyle(Color.changed)
             // Inteiro, sem reticências. O que não cabe na altura rola.
-            Fitted(maxHeight: 160) { Text(ask.detail).font(.code(15)).fixedSize(horizontal: false, vertical: true) }
+            if let draft {
+                TextEditor(text: Binding { self.draft ?? "" } set: { self.draft = $0 }).font(.code(13)).scrollContentBackground(.hidden).padding(6)
+                    .frame(height: min(CGFloat(draft.count { $0 == "\n" } + 2) * 18 + 12, 160)).background(.quaternary, in: .rect(cornerRadius: 8))
+                    .focused($isEditing).onAppear { isEditing = true }
+                    .accessibilityLabel("Texto que será executado")
+            } else if ask.changes.isEmpty {
+                Fitted(maxHeight: 160) { Text(ask.detail).font(.code(15)).fixedSize(horizontal: false, vertical: true) }
+            } else { ChangedLines(files: ask.changes) }
+            if let command = ask.repeats {
+                HStack(spacing: 6) { Text("Depois repete").foregroundStyle(.muted); Fitted(maxHeight: 60) { Text(command).font(.code(12)).fixedSize(horizontal: false, vertical: true) } }.font(.subheadline)
+            }
             if let reason = ask.reason, !reason.isEmpty { Text("O Claude diz: \(reason)").font(.subheadline).foregroundStyle(.muted).lineLimit(3) }
             HStack {
-                Button("Permitir") { rescue.answer(ask, allowed: true) }.buttonStyle(.borderedProminent)
-                Button("Negar") { rescue.answer(ask, allowed: false) }
+                Button(rescue.host == nil ? "Executar" : "Permitir") { answer(true) }.buttonStyle(.borderedProminent)
+                if let text = ask.editable, draft == nil, rescue.host == nil { Button("Editar antes") { draft = text } }
+                Button(rescue.host == nil ? "Descartar" : "Negar") { answer(false) }
                 if rescue.asks.count > 1 { Text("mais \(rescue.asks.count - 1) na fila").font(.subheadline).foregroundStyle(.muted) }
             }
             .buttonBorderShape(.capsule)
             .disabled(!isArmed)
         }
         .task { try? await Task.sleep(for: .milliseconds(700)); isArmed = true }
+    }
+
+    private func answer(_ allowed: Bool) {
+        // O campo some com a resposta, e o teclado volta para a barra.
+        if draft != nil { pane.entry.focusRequest += 1 }
+        rescue.answer(ask, allowed: allowed, edited: allowed && draft != ask.editable ? draft : nil)
     }
 }
 

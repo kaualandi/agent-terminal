@@ -22,16 +22,20 @@ public enum Rescue {
         return String(lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines).suffix(limit))
     }
 
-    /// Pasta que o Claude pode editar sem perguntar. Fora de um projeto, ou se o projeto for a pasta pessoal inteira, nenhuma.
-    public static func editableRoot(_ root: String?, home: String = NSHomeDirectory()) -> String? {
+    /// Projeto que o Claude pode ler sem perguntar. A pasta pessoal inteira, ou uma acima dela, não conta.
+    public static func projectRoot(_ root: String?, home: String = NSHomeDirectory()) -> String? {
         guard let root = root.flatMap(real), let home = real(home), root != "/", root != home, !home.hasPrefix(root + "/") else { return nil }
         return root
     }
 
-    /// Edição liberada pelo clique em "Resolver": dentro do projeto e fora de tudo que começa com ponto, como `.git` e `.env`.
-    public static func canEdit(_ path: String, in root: String?) -> Bool {
-        guard let root, path.hasPrefix("/"), let path = real(path), path.hasPrefix(root + "/") else { return false }
-        return !path.dropFirst(root.count + 1).split(separator: "/").contains { $0.hasPrefix(".") }
+    /// Como o arquivo fica depois da edição proposta. `nil` se não der para prever, e então o pedido aparece cru.
+    public static func edited(_ tool: String, _ input: RescueMessage.Input, current: String?) -> String? {
+        let keys = Set(input.values.keys)
+        if tool == "Write" { return keys == ["file_path", "content"] ? input["content"] : nil }
+        guard tool == "Edit", keys.isSubset(of: ["file_path", "old_string", "new_string", "replace_all"]), let old = input["old_string"], let new = input["new_string"] else { return nil }
+        guard let current, !current.isEmpty else { return old.isEmpty ? new : nil }
+        let count = old.isEmpty ? 0 : current.components(separatedBy: old).count - 1
+        return count == 1 || count > 1 && input.values["replace_all"] as? Bool == true ? current.replacingOccurrences(of: old, with: new) : nil
     }
 
     /// Caminho sem links simbólicos, mesmo que o fim dele ainda não exista.
@@ -97,7 +101,7 @@ public enum Rescue {
         \(output.replacing("</saida>", with: "< /saida>"))
         </saida>
 
-        Descubra a causa, faça a menor correção que resolve e repita o comando exato, sem juntar com outro, para confirmar. Você já está na pasta. \
+        \(host == nil ? "Descubra a causa só lendo e proponha a menor correção que resolve, de preferência em uma única edição ou comando. Depois de aprovada, repita" : "Descubra a causa, faça a menor correção que resolve e repita") o comando exato, sem juntar com outro, para confirmar. Você já está na pasta. \
         Se não der para resolver com segurança, não mude nada e diga o que a pessoa precisa fazer.
         """
     }
@@ -106,7 +110,7 @@ public enum Rescue {
         let place = host.map { """
         Você roda no Mac da pessoa e age no servidor \($0) só pela ferramenta rodar, um comando por vez. \
         Comandos simples de leitura rodam direto. Os outros esperam a permissão dela, então no motivo diga o que muda e se dá para desfazer.
-        """ } ?? "Edições dentro do projeto já estão liberadas. Comandos que mudam algo esperam a permissão da pessoa."
+        """ } ?? "Ler é livre. Cada edição ou comando que muda algo aparece para a pessoa como proposta e só acontece se ela aprovar. Ela pode mudar a proposta antes, então confira o resultado."
         return """
         Você foi aberto em segundo plano por um terminal. \(place) Se um pedido for negado, não tente o mesmo efeito por outro caminho. \
         Termine com até três frases em português simples, sem Markdown: a causa e o que mudou, ou a resposta à pergunta.
@@ -120,6 +124,8 @@ public enum RescueMessage: Equatable, Sendable {
         public let json: Data
         public var values: [String: Any] { (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] ?? [:] }
         public subscript(_ key: String) -> String? { values[key] as? String }
+        /// A mesma entrada com um campo trocado pela pessoa.
+        public func replacing(_ key: String, with text: String) -> Input { Input(values.merging([key: text]) { $1 }) }
         init(_ object: Any?) { json = (try? JSONSerialization.data(withJSONObject: object as? [String: Any] ?? [:])) ?? Data("{}".utf8) }
     }
 

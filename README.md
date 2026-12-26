@@ -36,7 +36,8 @@ O Claude só roda headless (`claude -p`) em dois casos, e sempre por uma ação 
 
 - Quando um comando falha, o app oferece "Resolver". Nada é enviado ao Claude antes do clique.
 - O Claude recebe o comando, o código de saída e o fim da saída, que podem conter senhas ou chaves.
-- O clique libera duas coisas: editar arquivos dentro do projeto, menos os que começam com ponto (`.git`, `.env`), e repetir o comando que falhou. Todo outro comando que muda algo aparece por inteiro e espera "Permitir".
+- Ele só lê e propõe. A mudança aparece por inteiro, como diff ou comando, e só acontece com "Executar". Dá para ajustar o texto antes ("Editar antes") ou recusar ("Descartar").
+- "Executar" vale para aquela mudança e para repetir, uma vez, o comando que falhou, que também aparece no cartão. Outra mudança é outra proposta.
 - "Desfazer edição" devolve os arquivos, mas não o que o comando repetido fez.
 
 **Mexer no servidor**

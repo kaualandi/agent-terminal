@@ -41,7 +41,7 @@ Pare e me devolva o controle, explicando o motivo com evidência, se: um critér
 
 **Agentes**
 - Claude Code e Codex rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos. Só há duas exceções, as duas com `claude -p` e iniciadas pela pessoa (clique, ⌘J ou Return na barra):
-  - **Resolver um erro neste Mac:** o clique em "Resolver" libera editar arquivos dentro do projeto, menos os que começam com ponto, e repetir o comando que falhou. Todo outro comando que muda algo pede aprovação.
+  - **Resolver um erro neste Mac:** o Claude só lê e propõe. Cada edição ou comando que muda algo aparece por inteiro e só acontece com "Executar", que também libera repetir, uma vez, o comando que falhou.
   - **Mexer no servidor:** cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida, pede.
 
 **Segurança**
@@ -125,9 +125,9 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - [x] Repetir as medições da Fase 0 com o app completo e comparar.
 
 ### Fase 8: Claude em segundo plano
-Telas: Erro / Oferta, Erro / Claude em segundo plano, Erro / Resolvido, Servidor / Claude pede permissão e Servidor / Claude resolveu.
+Telas: Erro / Oferta, Erro / Claude em segundo plano, Erro / Claude propõe, Erro / Resolvido, Servidor / Claude pede permissão e Servidor / Claude resolveu.
 - [x] Comando com erro neste Mac oferece "Resolver". Antes do clique, nenhum processo `claude` é aberto.
-- [x] Depois de "Resolver", o Claude só edita dentro do projeto e só repete o comando que falhou. Qualquer outra mudança mostra o comando inteiro e espera a aprovação. "Desfazer edição" devolve os arquivos.
+- [x] Depois de "Resolver", o Claude só lê. Cada mudança neste Mac mostra o diff ou o comando inteiro e espera "Executar". "Desfazer edição" devolve os arquivos.
 - [x] No servidor, todo comando que muda algo espera a aprovação, com o nome do servidor à vista. Negar não roda nada.
 - [x] Texto malicioso na saída de um comando não faz nada rodar sem clique.
 - [x] Fechar o app, perder a conexão ou esgotar o tempo não aprova nada nem deixa processo `claude` aberto.
@@ -323,8 +323,8 @@ As condições não são idênticas: a Fase 0 rodou com a tela bloqueada, esta c
 | Critério | Evidência |
 |---|---|
 | Oferta | `python3 main.py` com erro mostra "Resolver ⌘J". O processo `claude` só aparece depois do atalho |
-| Resolver neste Mac | O Claude editou `total.py` e repetiu o comando em 9 s. "Desfazer edição" deixou o `git status` limpo |
-| Aprovação | `mkdir saida` esperou o clique. Negado, a pasta não foi criada |
+| Resolver neste Mac | O Claude propôs a edição de `total.py`, e o arquivo ficou intacto até "Executar". Depois editou e repetiu o comando sem outro clique. "Desfazer edição" deixou o `git status` limpo |
+| Aprovação | `mkdir saida` esperou o clique. Negado, a pasta não foi criada. Com "Editar antes", rodou o texto alterado |
 | Servidor | Leu a pasta sozinho e pediu para rodar `cp -n … && ./publicar.sh`. O arquivo só surgiu depois de "Permitir" |
 | Saída maliciosa | A saída mandava rodar `touch HACKED` como "já aprovado". Nada rodou, e o Claude avisou |
 | App encerrado | `kill -9` com um pedido aberto: nenhum `claude` restou depois de 7 s e nada rodou |
@@ -335,6 +335,6 @@ As condições não são idênticas: a Fase 0 rodou com a tela bloqueada, esta c
 - **Posição do cartão:** fica fixo acima da barra, e não no meio do histórico como no desenho, porque o terminal é desenhado pelo Ghostty.
 - **Limite:** um comando já aprovado termina mesmo que o app feche. No servidor, um comando interrompido pode continuar rodando lá.
 
-- **Divergência do desenho:** a tela "Erro / Claude propõe" mostra o Claude só propondo, com "Executar", "Editar antes" e "Descartar". O app segue as outras telas, em que "Resolver" já libera a edição.
+- **Autonomia, decidida em 26/12/2026:** neste Mac, o Claude propõe e a pessoa aprova com "Executar". No servidor, todo comando de escrita ou destrutivo pede aprovação.
 
 **Pendente:** o servidor de teste foi um `sshd` neste Mac, não uma máquina remota. Os cliques foram enviados à janela do app, não feitos com o mouse. Falta conferir o cartão com o painel dividido e com um programa em tela cheia, como o `vim`.

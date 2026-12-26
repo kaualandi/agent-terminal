@@ -7,7 +7,8 @@ final class RescueSession {
     enum Outcome: Equatable { case resolved, answered, stopped, undone, failed(String) }
 
     struct Step: Identifiable {
-        let id: String, tool: String, detail: String
+        let id: String, tool: String
+        var detail: String
         var isRepeat = false, isApproved = false, isDenied = false
         var started = Date.now
         var ended: Date?
@@ -16,8 +17,15 @@ final class RescueSession {
 
     struct Ask: Identifiable {
         let id: String, title: String, detail: String, reason: String?
+        /// Edição proposta. Vazio quando o pedido é um comando ou quando o resultado não dá para prever.
+        var changes: [FileDiff] = []
+        /// Comando que a aprovação também libera, uma vez.
+        var repeats: String?
+        /// Texto que a pessoa pode mudar antes de executar.
+        var editable: String?
         fileprivate let step: String
-        fileprivate let decide: (Bool) -> Void
+        /// Aprovou, e com qual texto se ela o mudou.
+        fileprivate let decide: (Bool, String?) -> Void
     }
 
     let id = UUID()
@@ -31,6 +39,8 @@ final class RescueSession {
     private(set) var text = ""
     private(set) var changes: [FileDiff] = []
     private(set) var undoError: String?
+    /// Se algo já foi aprovado.
+    var hasApproved: Bool { steps.contains(where: \.isApproved) }
     var isRunning: Bool { outcome == nil }
 
     @ObservationIgnored private let failure: Rescue.Failure?
@@ -42,6 +52,8 @@ final class RescueSession {
     @ObservationIgnored private let input = Pipe()
     @ObservationIgnored private let writes = DispatchQueue(label: "rescue.input")
     @ObservationIgnored private var commands: [Process] = []
+    /// A última aprovação também vale para repetir, uma vez, o comando que falhou.
+    @ObservationIgnored private var canRepeat = false
     /// Conteúdo de cada arquivo antes da primeira edição e depois da última. `nil` é arquivo que não existe.
     @ObservationIgnored private var before: [String: Data?] = [:]
     @ObservationIgnored private var after: [String: Data?] = [:]
@@ -49,7 +61,7 @@ final class RescueSession {
     /// `question` vem da barra de digitação. Sem ela, o assunto é a falha.
     init(failure: Rescue.Failure?, output: String = "", question: String? = nil, directory: String, root: String?, remote: Remote?, onChange: @escaping () -> Void) {
         (self.failure, self.directory, self.onChange) = (failure, directory, onChange)
-        self.root = remote == nil ? Rescue.editableRoot(root) : nil
+        self.root = remote == nil ? Rescue.projectRoot(root) : nil
         (host, connection, remoteDirectory) = (remote?.host, remote?.connection, remote?.directory ?? "")
         let prompt = question ?? failure.map { Rescue.prompt(for: $0, output: output, directory: remote?.directory ?? directory, host: remote?.host) } ?? ""
         start(prompt)
@@ -133,18 +145,16 @@ final class RescueSession {
             switch message {
             case .started(let tool, let id, let input):
                 let command = input["command"]
-                let path = (input["file_path"] ?? input["path"]).map { root != nil && $0.hasPrefix(root! + "/") ? String($0.dropFirst(root!.count + 1)) : $0 }
+                let path = (input["file_path"] ?? input["path"]).map(short)
                 let detail = command ?? input["pattern"] ?? path ?? ""
                 steps.append(Step(id: id, tool: tool, detail: PermissionRequest.visible(detail), isRepeat: command != nil && command == failure?.command))
             case .ended(let id, let failed):
                 guard let index = steps.firstIndex(where: { $0.id == id }) else { break }
                 (steps[index].ended, steps[index].failed) = (.now, failed)
             case .asks(let tool, let id, let request, let input):
-                if isGranted(tool, input) { allow(tool, request, input); break }
-                guard let shown = PermissionRequest(tool: tool, input: input.values) else { send(RescueMessage.deny(request)); break }
-                ask(shown.isCommand ? "Quer rodar neste Mac" : ["Edit", "Write"].contains(tool) ? "Quer editar este arquivo" : "Quer usar \(shown.tool)", shown.detail, reason: input["description"], step: id) { [weak self] allowed in
-                    if allowed { self?.allow(tool, request, input) } else { self?.send(RescueMessage.deny(request)) }
-                }
+                let isRepeat = repeats(tool, input)
+                if isRepeat, canRepeat { canRepeat = false; allow(tool, request, input); break }
+                propose(tool, id, request, input, isRepeat: isRepeat)
             case .calls("tools/call", let rpc, let request, let step, let input): call(input["command"] ?? "", reason: input["motivo"], rpc: rpc, request: request, step: step)
             case .calls(let method, let rpc, let request, _, let input): send(RescueMessage.answer(request, rpc: rpc, method: method, input))
             case .finished(let text, let failed):
@@ -155,14 +165,36 @@ final class RescueSession {
         }
     }
 
-    /// O clique em "Resolver" libera duas coisas: editar dentro do projeto e repetir o comando que falhou.
-    private func isGranted(_ tool: String, _ input: RescueMessage.Input) -> Bool {
-        switch tool {
-        case "Edit", "Write": Rescue.canEdit(input["file_path"] ?? "", in: root)
-        case "Bash": input["command"] == failure?.command && Set(input.values.keys).isSubset(of: ["command", "description", "timeout"])
-        default: false
-        }
+    private func repeats(_ tool: String, _ input: RescueMessage.Input) -> Bool {
+        tool == "Bash" && input["command"] == failure?.command && Set(input.values.keys).isSubset(of: ["command", "description", "timeout"])
     }
+
+    /// Neste Mac nada muda sem "Executar". A pessoa vê a mudança inteira e pode ajustá-la antes.
+    private func propose(_ tool: String, _ step: String, _ request: String, _ input: RescueMessage.Input, isRepeat: Bool) {
+        guard let shown = PermissionRequest(tool: tool, input: input.values) else { send(RescueMessage.deny(request)); return }
+        let path = input["file_path"] ?? "", name = PermissionRequest.visible(short(path)), exists = FileManager.default.fileExists(atPath: path)
+        let title = shown.isCommand ? (isRepeat ? "Quer repetir o comando" : "Quer rodar neste Mac") : ["Edit", "Write"].contains(tool) ? "Quer \(exists ? "alterar" : "criar") \(name)" : "Quer usar \(shown.tool)"
+        var ask = Ask(id: UUID().uuidString, title: title, detail: shown.detail, reason: input["description"].map(PermissionRequest.visible), step: step) { [weak self] allowed, text in
+            guard let self else { return }
+            canRepeat = allowed && !isRepeat
+            guard allowed else { send(RescueMessage.deny(request)); return }
+            allow(tool, request, text.flatMap { text in Self.editableKey[tool].map { input.replacing($0, with: text) } } ?? input)
+        }
+        let current = exists ? FileManager.default.contents(atPath: path).flatMap { String(data: $0, encoding: .utf8) } : nil
+        if current != nil || !exists, let new = Rescue.edited(tool, input, current: current) {
+            let files = FileDiff.between(PermissionRequest.visible(current ?? ""), PermissionRequest.visible(new), name: name)
+            if files.contains(where: { $0.added + $0.removed > 0 }) { ask.changes = files }
+        }
+        ask.repeats = isRepeat ? nil : failure.map { PermissionRequest.visible($0.command) }
+        // Com caractere invisível, o campo mostraria algo diferente do que roda.
+        ask.editable = Self.editableKey[tool].flatMap { input[$0] }.flatMap { PermissionRequest.visible($0) == $0 ? $0 : nil }
+        asks.append(ask)
+        onChange()
+    }
+
+    private static let editableKey = ["Bash": "command", "Edit": "new_string", "Write": "content"]
+
+    private func short(_ path: String) -> String { root != nil && path.hasPrefix(root! + "/") ? String(path.dropFirst(root!.count + 1)) : path }
 
     private func allow(_ tool: String, _ request: String, _ input: RescueMessage.Input) {
         if ["Edit", "Write"].contains(tool), let path = input["file_path"], before[path] == nil { before[path] = .some(FileManager.default.contents(atPath: path)) }
@@ -171,16 +203,15 @@ final class RescueSession {
 
     // MARK: Pedidos
 
-    private func ask(_ title: String, _ detail: String, reason: String?, step: String, decide: @escaping (Bool) -> Void) {
-        asks.append(Ask(id: UUID().uuidString, title: title, detail: detail, reason: reason.map(PermissionRequest.visible), step: step, decide: decide))
-        onChange()
-    }
-
-    func answer(_ ask: Ask, allowed: Bool) {
+    /// `edited` é o texto que a pessoa mudou antes de executar.
+    func answer(_ ask: Ask, allowed: Bool, edited: String? = nil) {
         guard isRunning, let index = asks.firstIndex(where: { $0.id == ask.id }) else { return }
         asks.remove(at: index)
-        if let step = steps.firstIndex(where: { $0.id == ask.step }) { (steps[step].isApproved, steps[step].isDenied, steps[step].started) = (allowed, !allowed, .now) }
-        ask.decide(allowed)
+        if let step = steps.firstIndex(where: { $0.id == ask.step }) {
+            (steps[step].isApproved, steps[step].isDenied, steps[step].started) = (allowed, !allowed, .now)
+            if let edited, steps[step].tool == "Bash" { (steps[step].detail, steps[step].isRepeat) = (PermissionRequest.visible(edited), edited == failure?.command) }
+        }
+        ask.decide(allowed, edited)
         onChange()
     }
 
@@ -188,10 +219,11 @@ final class RescueSession {
 
     private func call(_ command: String, reason: String?, rpc: Int, request: String, step: String) {
         if Rescue.onlyReads(command) { run(command, limit: 60, rpc: rpc, request: request); return }
-        ask("Quer rodar em \(host ?? "")", PermissionRequest.visible(command), reason: reason, step: step) { [weak self] allowed in
+        asks.append(Ask(id: UUID().uuidString, title: "Quer rodar em \(host ?? "")", detail: PermissionRequest.visible(command), reason: reason.map(PermissionRequest.visible), step: step) { [weak self] allowed, _ in
             if allowed { self?.run(command, limit: 1800, rpc: rpc, request: request) }
             else { self?.send(RescueMessage.answer(request, rpc: rpc, output: RescueMessage.denied, failed: true)) }
-        }
+        })
+        onChange()
     }
 
     private func run(_ command: String, limit: Double, rpc: Int, request: String) {
@@ -222,7 +254,7 @@ final class RescueSession {
     private func showChanges() {
         let pairs = before.sorted { $0.key < $1.key }.compactMap { path, old -> (String, Data, Data)? in
             let new = after[path] ?? nil
-            return old == new ? nil : (root != nil && path.hasPrefix(root! + "/") ? String(path.dropFirst(root!.count + 1)) : path, old ?? Data(), new ?? Data())
+            return old == new ? nil : (short(path), old ?? Data(), new ?? Data())
         }
         guard !pairs.isEmpty else { return }
         Task {
