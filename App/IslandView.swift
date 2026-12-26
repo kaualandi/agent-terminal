@@ -17,7 +17,9 @@ struct IslandView: View {
         .fixedSize(horizontal: true, vertical: true)
         .background(.black, in: IslandShape(isAttached: hasNotch, radius: content == .working ? 12 : 24))
         .contentShape(.rect)
-        .onHover { island.isExpanded = $0 && (content == .working || content == .list) }
+        .onHover { if island.pinned == nil { island.isExpanded = $0 && (content == .working || content == .list) } }
+        // Pedido respondido: não há mais o que manter aberto.
+        .onChange(of: content) { if content == .resting || content == .working { island.collapse() } }
         .opacity(content == .resting ? 0 : 1)
         .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: content)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -40,10 +42,10 @@ struct IslandView: View {
     /// Faixa ao lado da câmera. O centro fica vazio.
     private func bar(_ content: Island.Content) -> some View {
         HStack {
-            Button { island.isExpanded.toggle() } label: {
-                Image((model.waiting.first ?? model.working.first ?? island.agents.first)?.symbol ?? "terminal").frame(width: 34, height: 28)
+            Button { if content == .list { island.collapse() } else { island.isExpanded = true } } label: {
+                Image((model.waiting.first ?? model.working.first ?? island.agents.first)?.symbol ?? "face").frame(width: 34, height: 28)
             }
-            .accessibilityLabel(island.isExpanded ? "Recolher ilha" : "Ver agentes")
+            .accessibilityLabel(content == .list ? "Recolher ilha" : "Ver agentes")
             Spacer()
             if !model.waiting.isEmpty {
                 Label("\(model.waiting.count)", image: "front_hand").foregroundStyle(.orange).accessibilityLabel("\(model.waiting.count) aguardando")

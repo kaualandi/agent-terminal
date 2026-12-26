@@ -1,8 +1,35 @@
 import SwiftUI
 import Terminal
 
-@main
-struct AgentTerminalApp: App {
+@main @MainActor
+enum Main {
+    /// Antes de qualquer cena: o modelo já nasce lendo preferências e sessões salvas.
+    static func main() {
+        adoptOldData()
+        EpictetoApp.main()
+    }
+
+    /// O app se chamava Agent Terminal. Na primeira abertura, traz os dados e as preferências dele.
+    private static func adoptOldData() {
+        let oldID = "dev.kaualandi.agent-terminal", files = FileManager.default
+        let old = URL.applicationSupportDirectory.appending(path: "Agent Terminal"), new = URL.applicationSupportDirectory.appending(path: "Epicteto")
+        guard files.fileExists(atPath: old.path), !files.fileExists(atPath: new.path) else { return }
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: oldID).isEmpty else {
+            let alert = NSAlert()
+            alert.messageText = "Feche o Agent Terminal primeiro"
+            alert.informativeText = "O Epicteto é o novo nome dele e vai trazer suas sessões, seu histórico e suas preferências. Depois de fechar, abra o Epicteto de novo."
+            alert.runModal()
+            exit(0)
+        }
+        do { try files.moveItem(at: old, to: new) } catch {
+            NSAlert(error: error).runModal()
+            exit(1)
+        }
+        for (key, value) in UserDefaults.standard.persistentDomain(forName: oldID) ?? [:] { UserDefaults.standard.set(value, forKey: key) }
+    }
+}
+
+struct EpictetoApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     init() {
@@ -13,7 +40,7 @@ struct AgentTerminalApp: App {
     }
 
     var body: some Scene {
-        Window("Agent Terminal", id: "main") {
+        Window("Epicteto", id: "main") {
             MainWindow().environment(delegate.model)
         }
         .defaultSize(width: 1280, height: 820)
@@ -26,6 +53,9 @@ struct AgentTerminalApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private var statusItem: StatusItem?
+
+    func applicationDidFinishLaunching(_ notification: Notification) { statusItem = StatusItem(model: model) }
 
     /// Fechar a janela não encerra os agentes. Ela volta pelo Dock.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

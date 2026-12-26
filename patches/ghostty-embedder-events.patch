@@ -29,7 +29,7 @@ index e583ac5..f8c276b 100644
      /// The terminal has reported a change in the working directory.
      pwd_change: WriteReq,
  
-+    /// agent-terminal: a full, unthrottled event addressed to the embedder.
++    /// epicteto: a full, unthrottled event addressed to the embedder.
 +    /// The data is the title, a zero byte, and the body.
 +    embedder_event: WriteReq,
 +
@@ -52,7 +52,7 @@ index 1b4b0fe..3d5e63b 100644
                  else => self.unknownOrInvalid(c),
              },
  
-+            // agent-terminal: agent events carry JSON larger than MAX_BUF.
++            // epicteto: agent events carry JSON larger than MAX_BUF.
 +            .@"777" => switch (c) {
 +                ';' => self.captureTrailing(.allocating),
 +                else => self.unknownOrInvalid(c),
@@ -77,10 +77,10 @@ index 0990690..6defb1b 100644
          title: []const u8,
          body: []const u8,
      ) !void {
-+        // agent-terminal: these channels are data, not notifications, so they
++        // epicteto: these channels are data, not notifications, so they
 +        // must arrive complete and must not be rate limited.
 +        if (std.mem.eql(u8, title, "warp://cli-agent") or
-+            std.mem.startsWith(u8, title, "agent-terminal://"))
++            std.mem.startsWith(u8, title, "epicteto://"))
 +        {
 +            const data = try std.mem.concat(self.alloc, u8, &.{ title, "\x00", body });
 +            defer self.alloc.free(data);

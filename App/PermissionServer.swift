@@ -16,7 +16,7 @@ final class PermissionServer {
         fileprivate init(_ descriptor: Int32, terminal: dev_t?) { (self.descriptor, self.terminal) = (descriptor, terminal) }
     }
 
-    static let path = URL.applicationSupportDirectory.appending(path: "Agent Terminal/permission.sock").path
+    static let path = URL.applicationSupportDirectory.appending(path: "Epicteto/permission.sock").path
     var onRequest: (Connection) -> Void = { _ in }
     var onClose: (Connection) -> Void = { _ in }
     private var connections: [UUID: Connection] = [:]

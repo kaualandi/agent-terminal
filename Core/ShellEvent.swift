@@ -13,7 +13,7 @@ public enum ShellEvent: Equatable, Sendable {
     case files([String], in: String)
     case unsupported
 
-    public static let channel = "agent-terminal://shell"
+    public static let channel = "epicteto://shell"
 
     /// `token;evento;chave=valor;…` com valores codificados em %XX. Devolve `nil` se o segredo não bate.
     public init?(body: String, token: String) {

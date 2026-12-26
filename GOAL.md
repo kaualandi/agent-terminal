@@ -1,13 +1,13 @@
-# Goal: construir o Agent Terminal em SwiftUI
+# Goal: construir o Epicteto em SwiftUI
 
 Um goal por fase, uma branch por fase. O texto abaixo funciona no Claude Code e no Codex. Para a fase seguinte, troque só o número.
 
 ## Prompt para colar
 
 ```text
-/goal Conclua TODAS as fases do arquivo GOAL.md do projeto Agent Terminal, um terminal nativo de macOS em SwiftUI para rodar agentes de código.
+/goal Conclua TODAS as fases do arquivo GOAL.md do projeto Epicteto, um terminal nativo de macOS em SwiftUI para rodar agentes de código.
 
-Antes de começar, leia por inteiro: GOAL.md (regras e critérios), README.md (decisões técnicas) e, em design/, os prompts das telas desta fase. Se existir design/agent-terminal.pen, ele é a referência visual. Se não existir, siga o texto dos prompts.
+Antes de começar, leia por inteiro: GOAL.md (regras e critérios), README.md (decisões técnicas) e, em design/, os prompts das telas desta fase. Se existir design/epicteto.pen, ele é a referência visual. Se não existir, siga o texto dos prompts.
 
 A fase está concluída quando TODOS os critérios de aceite dela em GOAL.md foram atendidos e a conversa mostra a evidência de cada um:
 1. A saída do build e dos testes, os dois com código de saída 0, executados depois da última alteração.
@@ -135,7 +135,7 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 | Depois de abrir e fechar 50 abas | 153 MB, contra 128 no início (+19,5%). Estável a partir da 20ª |
 
 - **Início, fim e código de saída:** `App/Resources/shell/integration.zsh`, carregado por `ZDOTDIR` sem tocar no `.zshrc`. Emite OSC 133, para o emulador, e OSC 777 com um segredo por sessão, para o app. Sem o segredo, o evento é descartado.
-- **Patch no Ghostty:** o OSC 777 original corta o corpo em 255 bytes, descarta acima de 2 KB e limita a uma notificação por segundo no app inteiro. Isso perderia eventos do plugin. O patch entrega completos só os canais `warp://cli-agent` e `agent-terminal://`.
+- **Patch no Ghostty:** o OSC 777 original corta o corpo em 255 bytes, descarta acima de 2 KB e limita a uma notificação por segundo no app inteiro. Isso perderia eventos do plugin. O patch entrega completos só os canais `warp://cli-agent` e `epicteto://`.
 - **`TERM=xterm-256color`:** com `xterm-ghostty`, o `top` não abre, porque é setuid e o ncurses ignora `TERMINFO`.
 - **Dependência além do previsto:** o Metal Toolchain do Xcode (`xcodebuild -downloadComponent MetalToolchain`), que compila os shaders.
 - **Branches empilhadas:** cada fase parte da anterior, porque o merge na main é manual.
@@ -172,7 +172,7 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **O prompt do zsh é substituído:** a entrada é do app, então temas como o powerlevel10k não aparecem. O `.zshrc` continua carregando aliases, funções e `PATH`.
 - **Envio sem digitar:** o app manda o comando codificado, e um widget do zsh o decodifica e executa. Nada passa pela interpretação de teclas.
 - **Faixa de altura fixa** abaixo do terminal: trocar a entrada pela barra do agente não redimensiona o programa aberto.
-- **Histórico próprio** em `Application Support/Agent Terminal/history.jsonl`, só com leitura do dono, porque o do zsh não guarda projeto nem código de saída. O do zsh é só lido. Comando iniciado com espaço não é guardado.
+- **Histórico próprio** em `Application Support/Epicteto/history.jsonl`, só com leitura do dono, porque o do zsh não guarda projeto nem código de saída. O do zsh é só lido. Comando iniciado com espaço não é guardado.
 - **Opções no autocomplete:** descrições próprias em `completions.json` para os comandos mais comuns. Nos outros, aparecem as opções já usadas antes.
 
 **Limites:** quem não usa zsh tem um terminal comum, sem entrada. A linha entre blocos quebra se a janela diminuir depois. Uma palavra única mandada ao Claude com ⌘I, se for igual a um subcomando dele, como `update`, executa o subcomando.
@@ -198,7 +198,7 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - **Eventos:** vêm dos plugins do Warp já instalados. O hook `Interrupt` do Claude entra por `--settings` só nas sessões do app, sem tocar em `~/.claude`.
 - **Título do terminal como segunda fonte:** o Codex não avisa interrupção nem falha, e nenhum dos dois avisa um pedido negado. A animação do título mostra se o agente ainda trabalha.
 
-**Pendente:** autorizar o Agent Terminal em Ajustes do Sistema > Notificações e comprovar que o clique abre a sessão certa. O popover da cafeína foi conferido em captura, mas os modos Desligado e Ligado foram trocados pela preferência salva, reabrindo o app, e não pelo clique.
+**Pendente:** autorizar o Epicteto em Ajustes do Sistema > Notificações e comprovar que o clique abre a sessão certa. O popover da cafeína foi conferido em captura, mas os modos Desligado e Ligado foram trocados pela preferência salva, reabrindo o app, e não pelo clique.
 
 **Limite:** o Codex que falha aparece como "Ocioso", não como "Falhou", porque ele não informa o erro.
 
@@ -229,7 +229,7 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 |---|---|
 | Estados com notch | Repouso, trabalhando, lista, permissão, comando longo inteiro, fila "1 de 2" e concluído, em capturas do app |
 | Estados em cápsula | Os mesmos, menos repouso, comando longo e fila. O Mac de teste tem notch, então as margens da tela foram zeradas pelo depurador |
-| Claude Code | Permitir cria o arquivo. Negar não cria e o Claude mostra "Negado pela pessoa no Agent Terminal" |
+| Claude Code | Permitir cria o arquivo. Negar não cria e o Claude mostra "Negado pela pessoa no Epicteto" |
 | Codex | **Permitir e Negar não exercitados.** Sem a confiança da pessoa no hook, o pedido aparece no terminal e a ilha oferece só "Abrir sessão" |
 | App travado | Com o app parado (`kill -STOP`), o hook sai em 3 s, o pedido fica no terminal e nada roda, nem depois que o app volta |
 | App fechado | Sem o socket, o hook sai sem resposta e o Claude pergunta no terminal. Simulado com um caminho inexistente, porque fechar o app encerra as sessões |
@@ -242,7 +242,7 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 
 **Corrigido no caminho:** o editor tomava o teclado ao trocar de sessão, e o que era digitado para o terminal caía no arquivo aberto. Com 10 mil comandos no histórico, cada tecla custava 39 ms de CPU, agora 10 ms.
 
-**Pendente:** confiar no hook do Agent Terminal na tela "Hooks need review" do Codex, que grava em `~/.codex`, e então testar Permitir e Negar nele. Clicar na ilha com o mouse para comprovar o foco e a abertura da lista ao passar o cursor.
+**Pendente:** confiar no hook do Epicteto na tela "Hooks need review" do Codex, que grava em `~/.codex`, e então testar Permitir e Negar nele. Clicar na ilha com o mouse para comprovar o foco e a abertura da lista ao passar o cursor.
 
 ### Fase 6 (23/12/2026, `feat/fase-6-remoto`): concluída
 

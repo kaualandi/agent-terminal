@@ -1,4 +1,4 @@
-# Agent Terminal
+# Epicteto
 
 Terminal nativo de macOS para rodar vários agentes de código (Claude Code, Codex) em paralelo, com pouco consumo de memória. Mostra o tempo todo qual agente precisa de você.
 
@@ -16,7 +16,7 @@ A memória dos próprios agentes não muda com o terminal: 8 processos `claude` 
 
 ## Stack (a validar na Fase 0 do [`GOAL.md`](GOAL.md))
 
-- **Interface:** SwiftUI, macOS 26 ou superior, com Liquid Glass nativo. AppKit só para a superfície do terminal, o editor de texto e o painel da ilha.
+- **Interface:** SwiftUI, macOS 26 ou superior, com Liquid Glass nativo. AppKit só para a superfície do terminal, o editor de texto, o painel da ilha e o ícone da barra de menus.
 - **Terminal:** `libghostty`, para emulação e renderização na GPU. A API ainda muda, então fica fixada em um commit e isolada em um módulo.
 - **Sem fork do Warp:** são cerca de 71 MB de código Rust, e quase tudo é AGPL v3. Só `warpui` e `warpui_core` são MIT.
 
@@ -31,7 +31,7 @@ A memória dos próprios agentes não muda com o terminal: 8 processos `claude` 
 ## Plugin do Claude
 
 - Usar o [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp) (MIT) sem fork.
-- O terminal define `WARP_CLI_AGENT_PROTOCOL_VERSION=1` e `WARP_CLIENT_VERSION=agent-terminal-<versão>` e lê as sequências OSC 777 com título `warp://cli-agent`.
+- O terminal define `WARP_CLI_AGENT_PROTOCOL_VERSION=1` e `WARP_CLIENT_VERSION=epicteto-<versão>` e lê as sequências OSC 777 com título `warp://cli-agent`.
 - Eventos: início de sessão, prompt enviado, ferramenta concluída, permissão pedida, aguardando resposta, fim e falha.
 - O canal deste plugin só vai do Claude para o terminal. A notificação do macOS abre a sessão. Para aprovar pela ilha, é preciso um hook nosso (ver "Ilha no notch").
 

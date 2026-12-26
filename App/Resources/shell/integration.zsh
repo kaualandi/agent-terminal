@@ -1,7 +1,7 @@
 # Avisa o app sobre prompt, início e fim de cada comando: OSC 133 para o emulador, OSC 777 para o app.
 # O OSC 777 leva um segredo por sessão, senão um `cat` em arquivo malicioso poderia fingir ser o shell.
-typeset -g _at_token=$AGENT_TERMINAL_TOKEN
-unset AGENT_TERMINAL_TOKEN
+typeset -g _at_token=$EPICTETO_TOKEN
+unset EPICTETO_TOKEN
 typeset -g _at_running= _at_started= _at_known=
 zmodload zsh/datetime zsh/parameter
 
@@ -21,7 +21,7 @@ _at_emit() {
   while (( $# > 1 )); do
     _at_encode "$2"; out+=";$1=$REPLY"; shift 2
   done
-  print -rn -- $'\e]777;notify;agent-terminal://shell;'"$_at_token;$out"$'\a' > $TTY
+  print -rn -- $'\e]777;notify;epicteto://shell;'"$_at_token;$out"$'\a' > $TTY
 }
 
 # Rodapé do bloco: resultado e duração do comando, seguidos de uma linha fina.
@@ -108,13 +108,13 @@ _at_submit() {
 # Soma os hooks do app aos da pessoa só nesta sessão, sem tocar em ~/.claude.
 _at_claude() {
   if [[ -n ${argv[(r)--settings*]} ]]; then command claude "$@"
-  else command claude --settings "$AGENT_TERMINAL_SHELL/claude-settings.json" "$@"; fi
+  else command claude --settings "$EPICTETO_SHELL/claude-settings.json" "$@"; fi
 }
 
 # O Codex só roda este hook depois que a pessoa o aprova em /hooks. Até lá, ele pergunta no terminal.
 _at_codex() {
-  [[ -S $AGENT_TERMINAL_SOCKET ]] || { command codex "$@"; return }
-  command codex -c 'hooks.PermissionRequest=[{hooks=[{type="command",command="\"$AGENT_TERMINAL_SHELL/permission-hook.zsh\"",timeout=600}]}]' "$@"
+  [[ -S $EPICTETO_SOCKET ]] || { command codex "$@"; return }
+  command codex -c 'hooks.PermissionRequest=[{hooks=[{type="command",command="\"$EPICTETO_SHELL/permission-hook.zsh\"",timeout=600}]}]' "$@"
 }
 
 # Entra por último, depois que o .zshrc montou os ganchos dele.
@@ -127,7 +127,7 @@ _at_install() {
   zle -N _at_submit
   for map in emacs viins vicmd; do bindkey -M $map "${_at_key:-\\e[9001~}" _at_submit; done
   # No servidor não existem os arquivos do app.
-  if [[ -n $AGENT_TERMINAL_SHELL ]]; then
+  if [[ -n $EPICTETO_SHELL ]]; then
     (( $+functions[claude] )) || functions[claude]=$functions[_at_claude]
     (( $+functions[codex] )) || functions[codex]=$functions[_at_codex]
   fi

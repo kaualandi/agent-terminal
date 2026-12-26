@@ -22,7 +22,7 @@ final class AppModel {
     @ObservationIgnored private var monitor: Task<Void, Never>?
 
     init() {
-        let folder = URL.applicationSupportDirectory.appending(path: "Agent Terminal")
+        let folder = URL.applicationSupportDirectory.appending(path: "Epicteto")
         stateFile = folder.appending(path: "state.json")
         let saved = SavedState.load(from: stateFile)
         files = Files(restoring: saved.files)
@@ -170,6 +170,10 @@ final class AppModel {
 
     func reveal(_ pane: UUID) {
         focusedPane = pane
+        showApp()
+    }
+
+    func showApp() {
         isRevealing = !NSApp.isActive
         NSApp.activate()
         showWindow()
@@ -181,7 +185,7 @@ final class AppModel {
         guard isRevealing else { return }
         isRevealing = false
         showWindow()
-        focusTerminal()
+        if palette == nil { focusTerminal() }
     }
 
     private func showWindow() {

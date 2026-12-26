@@ -5,7 +5,7 @@ set -euo pipefail
 COMMIT=d898337d17433100ae042a47a91934160f80c758
 cd "$(dirname "$0")/.."
 PATCH="$PWD/patches/ghostty-embedder-events.patch"
-STAMP=vendor/ghostty/.agent-terminal-build
+STAMP=vendor/ghostty/.epicteto-build
 KEY="$COMMIT $(shasum -a 256 "$PATCH" | cut -d' ' -f1)"
 [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$KEY" ] && exit 0
 
@@ -19,4 +19,4 @@ git checkout -q --force "$COMMIT"
 git apply "$PATCH"
 zig build -Doptimize=ReleaseFast -Demit-xcframework=true -Dxcframework-target=native \
   -Demit-macos-app=false -Dsentry=false
-echo "$KEY" > .agent-terminal-build
+echo "$KEY" > .epicteto-build
