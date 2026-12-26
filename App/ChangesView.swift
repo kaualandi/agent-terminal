@@ -91,15 +91,17 @@ private struct Counts: View {
 
 struct DiffView: View {
     let lines: [FileDiff.Line]
+    var scrolls = true
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { row($1) }
-            }
-            .padding(.vertical, 6)
+        Group { if scrolls { ScrollView { rows } } else { rows } }.font(.code(12))
+    }
+
+    private var rows: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { row($1) }
         }
-        .font(.code(12))
+        .padding(.vertical, 6)
     }
 
     private func row(_ line: FileDiff.Line) -> some View {

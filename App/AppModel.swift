@@ -108,6 +108,12 @@ final class AppModel {
         if let agent { pane.firstCommand = Destination.agentCommand(task, agent: agent) } else { pane.entry.text = task }
     }
 
+    /// Leva a conversa do segundo plano para o terminal. As duas não podem escrever nela ao mesmo tempo.
+    func open(_ rescue: RescueSession) {
+        rescue.stop()
+        newTab(in: rescue.directory).firstCommand = "claude --resume \(rescue.id.uuidString.lowercased())"
+    }
+
     func openProject() {
         guard let folder = Self.chooseFolder() else { return }
         open(project: folder)
@@ -206,7 +212,7 @@ final class AppModel {
             return
         }
         guard let pane = selected?.focused else { return }
-        if pane.isRunning, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
+        if pane.isRunning || pane.rescue?.isRunning == true, !confirm("Fechar “\(pane.title)”?", "Há um processo rodando neste painel. Ele será encerrado.", action: "Fechar") { return }
         close(pane)
     }
 
@@ -241,6 +247,7 @@ final class AppModel {
             if selectedID == session.id { selectedID = sessions.isEmpty ? nil : sessions[min(index, sessions.count - 1)].id }
         }
         Notifier.shared.remove(pane.id)
+        pane.closeRescue()
         pane.terminal.removeFromSuperview()
         pane.terminal.close()
     }
@@ -291,7 +298,7 @@ final class AppModel {
         let devices = panes.map { ($0.terminalDevice, $0.terminal.tty ?? "") }
         let measured = await Task.detached(priority: .utility) {
             let table = ProcessTable.current()
-            return devices.map { device, tty -> (UInt64, Agent?, String?) in
+            return devices.map { device, tty -> (UInt64, Agent?, RemoteShell.Connection?) in
                 guard let device else { return (0, nil, nil) }
                 let processes = table.processes(on: device)
                 return (processes.reduce(0) { $0 + ProcessTable.memory(of: $1) }, processes.lazy.compactMap { Agent(executable: ProcessTable.path(of: $0)) }.first,
@@ -299,7 +306,7 @@ final class AppModel {
             }
         }.value
         for (pane, (memory, agent, server)) in zip(panes, measured) { pane.update(memory: memory, agent: agent, server: server) }
-        caffeine.update(self.panes.map { .init(isWorking: $0.activity == .working, lastOutput: $0.lastOutput, stoppedAt: $0.stoppedAt) })
+        caffeine.update(self.panes.map { .init(isWorking: $0.activity == .working, lastOutput: $0.rescue?.isRunning == true ? .now : $0.lastOutput, stoppedAt: $0.stoppedAt) })
     }
 }
 

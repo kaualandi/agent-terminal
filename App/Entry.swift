@@ -20,11 +20,7 @@ final class Entry {
 
     var isSearching: Bool { found != nil }
 
-    /// Um servidor pode não ter o Claude. Aí tudo é comando.
-    var canAskAgent: Bool { pane?.remote.map { $0.names.contains("claude") } ?? true }
-
     var destination: Destination {
-        guard canAskAgent else { return .command }
         return forced ?? Destination(for: text, names: pane?.knownNames ?? [], directory: directory)
     }
 
@@ -49,6 +45,8 @@ final class Entry {
             return
         }
         guard !text.allSatisfy(\.isWhitespace), let pane else { return }
+        // No servidor, o Claude roda neste Mac e age por SSH.
+        if destination == .agent, pane.remote != nil { if pane.ask(text) { clear() }; return }
         if pane.run(destination == .agent ? Destination.agentCommand(text) : text) { clear() }
     }
 

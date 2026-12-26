@@ -3,12 +3,12 @@ import SwiftUI
 
 /// Estado mostrado para a pessoa. Sempre com ícone e texto, nunca só com cor.
 enum Status: Equatable {
-    case idle, running, working, finished, failed(String), needsYou(String)
+    case idle, running, working, resolving, finished, failed(String), needsYou(String)
 
     /// Encerrar agora perderia trabalho em andamento.
     var isBusy: Bool {
         switch self {
-        case .working, .needsYou: true
+        case .working, .resolving, .needsYou: true
         default: false
         }
     }
@@ -18,6 +18,7 @@ enum Status: Equatable {
         case .idle: "Ocioso"
         case .running: "Em execução"
         case .working: "Trabalhando"
+        case .resolving: "Claude resolvendo"
         case .finished: "Concluído"
         case .failed(let message): message.isEmpty ? "Erro" : "Erro: \(message)"
         case .needsYou(let summary): summary.isEmpty ? "Precisa de você" : summary
@@ -28,7 +29,7 @@ enum Status: Equatable {
         switch self {
         case .idle: "bedtime"
         case .running: "play_circle"
-        case .working: "progress_activity"
+        case .working, .resolving: "progress_activity"
         case .finished: "check_circle"
         case .failed: "error"
         case .needsYou: "front_hand"
@@ -38,7 +39,7 @@ enum Status: Equatable {
     var color: Color {
         switch self {
         case .idle: .secondary
-        case .running, .working: .blue
+        case .running, .working, .resolving: .blue
         case .finished: .green
         case .failed: .red
         case .needsYou: .orange
@@ -53,7 +54,7 @@ struct StatusIcon: View {
 
     var body: some View {
         let icon = Image(status.symbol).foregroundStyle(status.color).imageScale(.small)
-        if status == .working, !reduceMotion { icon.hidden().overlay { Spinner(symbol: status.symbol, color: NSColor(status.color)) } } else { icon }
+        if status.symbol == "progress_activity", !reduceMotion { icon.hidden().overlay { Spinner(symbol: status.symbol, color: NSColor(status.color)) } } else { icon }
     }
 }
 
@@ -109,10 +110,10 @@ private final class SpinnerView: NSView {
 
 extension Pane {
     var status: Status {
-        guard agent != nil else { return remote?.showsEntry == true || command == nil ? .idle : .running }
+        guard agent != nil || rescue?.isRunning == true else { return remote?.showsEntry == true || command == nil ? .idle : .running }
         return switch activity {
         case .idle: .idle
-        case .working: .working
+        case .working: agent == nil ? .resolving : .working
         case .needsYou(let summary): .needsYou(summary)
         case .finished: .finished
         case .failed(let message): .failed(message)

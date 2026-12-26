@@ -76,6 +76,7 @@ private struct PaneView: View {
                     }
                 }
                 .overlay(alignment: .topTrailing) { if pane.search != nil { SearchBar(pane: pane) } }
+            if Pane.hasIntegration { RescueArea(pane: pane) }
             // Altura fixa no shell: trocar a entrada pelo estado do programa não redimensiona o terminal.
             if Pane.hasIntegration {
                 VStack(alignment: .leading, spacing: 0) {

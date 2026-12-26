@@ -12,7 +12,12 @@ public struct PermissionRequest: Equatable, Sendable {
     /// `nil` quando a ilha não consegue mostrar o pedido. Nesse caso, quem decide é o terminal.
     public init?(_ data: Data) {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any], object["hook_event_name"] as? String == "PermissionRequest",
-              let tool = object["tool_name"] as? String, !Self.onlyInTerminal.contains(tool), let input = object["tool_input"] as? [String: Any] else { return nil }
+              let tool = object["tool_name"] as? String, let input = object["tool_input"] as? [String: Any] else { return nil }
+        self.init(tool: tool, input: input)
+    }
+
+    public init?(tool: String, input: [String: Any]) {
+        guard !Self.onlyInTerminal.contains(tool) else { return nil }
         var lines: [String] = []
         var rest = input
         // A descrição é escrita pelo próprio agente, então não serve de base para aprovar.
@@ -30,7 +35,7 @@ public struct PermissionRequest: Equatable, Sendable {
     public var isCommand: Bool { tool == "Bash" }
 
     /// Mostra o código do que não aparece na tela ou inverte a ordem do texto, para o comando lido ser o que roda.
-    static func visible(_ text: String) -> String {
+    public static func visible(_ text: String) -> String {
         text.unicodeScalars.reduce(into: "") { result, scalar in
             switch scalar.properties.generalCategory {
             case .control where scalar != "\n" && scalar != "\t", .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned:

@@ -143,7 +143,7 @@ private struct WaitingView: View {
     }
 
     private func headline(_ request: PermissionRequest?) -> String {
-        guard let request else { return "\(item.pane.kind) precisa de você" }
+        guard let request else { return "\(item.pane.speaker) precisa de você" }
         return request.isCommand ? "\(item.pane.kind) quer rodar um comando" : "\(item.pane.kind) quer usar \(request.tool)"
     }
 

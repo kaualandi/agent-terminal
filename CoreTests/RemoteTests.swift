@@ -9,7 +9,7 @@ import Testing
         // Sem shell do outro lado, não há o que ativar.
         ("ssh vps uptime", nil), ("ssh -N -L 80:a:80 vps", nil), ("ssh -T vps", nil), ("ssh", nil),
     ] as [(String, String?)]) func findsTheServer(_ line: String, _ host: String?) {
-        #expect(RemoteShell.host(arguments: line.components(separatedBy: " ")) == host)
+        #expect(RemoteShell.connection(arguments: line.components(separatedBy: " "))?.host == host)
     }
 
     @Test func payloadFitsTheTerminalLine() {
