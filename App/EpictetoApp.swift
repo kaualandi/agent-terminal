@@ -53,6 +53,9 @@ struct EpictetoApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private var statusItem: StatusItem?
+
+    func applicationDidFinishLaunching(_ notification: Notification) { statusItem = StatusItem(model: model) }
 
     /// Fechar a janela não encerra os agentes. Ela volta pelo Dock.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

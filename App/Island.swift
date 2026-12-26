@@ -21,6 +21,9 @@ final class Island {
         }
     }
     var isExpanded = false
+    /// Aberta pelo ícone da barra de menus: fica aberta quando o cursor sai.
+    private(set) var pinned: Content?
+    private var pinnedScreen: NSScreen?
     var position = 0
     private var connections: [PermissionServer.Connection] = []
     private var dismissed: Set<UUID> = []
@@ -30,6 +33,7 @@ final class Island {
     @ObservationIgnored private let server = PermissionServer()
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var expiry: Task<Void, Never>?
+    @ObservationIgnored private var outsideClicks: [Any?] = []
 
     init(model: AppModel) { self.model = model }
 
@@ -62,7 +66,7 @@ final class Island {
     /// A janela tem tamanho fixo e fundo transparente. O macOS entrega ao app de baixo os cliques fora da parte preta.
     private func place() {
         guard let panel else { return }
-        guard isEnabled, let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.screens.first else { panel.orderOut(nil); return }
+        guard isEnabled, let screen = NSScreen.screens.first(where: { $0 == pinnedScreen }) ?? NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.screens.first else { panel.orderOut(nil); return }
         if let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea, screen.safeAreaInsets.top > 0 {
             notch = CGSize(width: right.minX - left.maxX, height: screen.safeAreaInsets.top)
         } else { notch = nil }
@@ -85,6 +89,7 @@ final class Island {
     }
 
     var content: Content {
+        if let pinned, pinned == .list || !items.isEmpty { return pinned }
         if isExpanded { return .list }
         if items.contains(where: { !dismissed.contains($0.id) && !model.isWatching($0.pane) }) { return .waiting }
         if let finished { return .finished(finished) }
@@ -92,6 +97,37 @@ final class Island {
     }
 
     func pane(_ id: UUID) -> Pane? { model.panes.first { $0.id == id } }
+
+    // MARK: Ícone da barra de menus
+
+    /// Mostra o pedido pendente, mesmo já dispensado, ou a lista de agentes. Aberta, fecha.
+    func toggle(on screen: NSScreen?) {
+        if content == .list { return collapse() }
+        guard content == .resting || content == .working else { return dismiss() }
+        dismissed = []
+        position = 0
+        pinned = items.isEmpty ? .list : .waiting
+        pinnedScreen = screen
+        place()
+        guard pinned == .list else { return }
+        outsideClicks = [
+            NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in MainActor.assumeIsolated { self?.collapse() } },
+            // Só as janelas do app: o próprio ícone e o menu da cafeína também passam por aqui.
+            NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+                if event.window?.canBecomeMain == true { self?.collapse() }
+                return event
+            },
+        ]
+    }
+
+    /// Fecha a lista e volta para a tela de sempre, sem dispensar pedidos.
+    func collapse() {
+        isExpanded = false
+        pinned = nil
+        outsideClicks.compactMap(\.self).forEach(NSEvent.removeMonitor)
+        outsideClicks = []
+        if pinnedScreen != nil { pinnedScreen = nil; place() }
+    }
 
     // MARK: Eventos
 
@@ -137,12 +173,12 @@ final class Island {
     func dismiss() {
         dismissed = Set(items.map(\.id))
         finished = nil
-        isExpanded = false
+        collapse()
     }
 
     func open(_ pane: Pane) {
         finished = nil
-        isExpanded = false
+        collapse()
         model.reveal(pane.id)
         release(pane)
     }

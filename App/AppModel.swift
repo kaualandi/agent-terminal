@@ -170,6 +170,10 @@ final class AppModel {
 
     func reveal(_ pane: UUID) {
         focusedPane = pane
+        showApp()
+    }
+
+    func showApp() {
         isRevealing = !NSApp.isActive
         NSApp.activate()
         showWindow()
@@ -181,7 +185,7 @@ final class AppModel {
         guard isRevealing else { return }
         isRevealing = false
         showWindow()
-        focusTerminal()
+        if palette == nil { focusTerminal() }
     }
 
     private func showWindow() {
