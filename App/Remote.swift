@@ -110,28 +110,29 @@ final class Remote {
 /// Ícone e nome do servidor. Presente em todo lugar onde a pessoa pode digitar ou escolher a sessão.
 struct ServerSeal: View {
     let remote: Remote
-    var isMenu = true
+    /// A toolbar já tem o vidro dela em volta do botão.
+    var isInToolbar = false
 
     var body: some View {
-        if isMenu {
-            Menu {
-                if remote.stage == .declined { Button("Ativar recursos neste servidor") { remote.activate() } }
-                Toggle("Sempre neste servidor", isOn: Binding { Remote.always.contains(remote.host) } set: {
-                    if $0 { Remote.always.insert(remote.host) } else { Remote.always.remove(remote.host) }
-                })
-            } label: { label }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        } else { label }
+        let menu = Menu {
+            if remote.stage == .declined { Button("Ativar recursos neste servidor") { remote.activate() } }
+            Toggle("Sempre neste servidor", isOn: Binding { Remote.always.contains(remote.host) } set: {
+                if $0 { Remote.always.insert(remote.host) } else { Remote.always.remove(remote.host) }
+            })
+        } label: {
+            if isInToolbar { name } else {
+                name.foregroundStyle(.purple).padding(.horizontal, 8).padding(.vertical, 3).background(.purple.opacity(0.18), in: .capsule)
+            }
+        }
+        .menuIndicator(.hidden).fixedSize()
+        if isInToolbar { menu } else { menu.menuStyle(.button).buttonStyle(.plain) }
     }
 
-    private var label: some View {
+    private var name: some View {
         Label(remote.host.count > 28 ? remote.host.prefix(27) + "…" : remote.host, image: "dns")
             .labelStyle(.titleAndIcon)
             .fontWeight(.semibold)
             .lineLimit(1)
-            .foregroundStyle(.purple)
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(.purple.opacity(0.18), in: .capsule)
             .fixedSize()
             .accessibilityLabel("Servidor \(remote.host)")
     }

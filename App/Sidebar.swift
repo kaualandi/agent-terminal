@@ -43,11 +43,16 @@ struct Sidebar: View {
         return List(selection: chosen) {
             if model.panes.isEmpty { Text("Suas sessões aparecem aqui.").foregroundStyle(.muted) }
             ForEach(model.projects) { project in
-                Section(project.id, isExpanded: expanded(project.id)) {
+                Section(isExpanded: expanded(project.id)) {
                     ForEach(project.panes) { pane in
                         let beside = model.focusedPane != pane.id && model.selected?.panes[pane.id] != nil
                         PaneRow(pane: pane)
                             .listRowBackground(beside ? RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.5)).padding(.horizontal, 10) : nil)
+                    }
+                } header: {
+                    HStack(spacing: 5) {
+                        if project.isServer { Image("dns").resizable().frame(width: 14, height: 14).accessibilityLabel("Servidor") }
+                        Text(project.name).lineLimit(1)
                     }
                 }
             }
@@ -95,7 +100,6 @@ private struct PaneRow: View {
                         Image("front_hand").resizable().frame(width: 14, height: 14).foregroundStyle(.white).padding(2).background(pane.status.color, in: .circle)
                     }
                 }
-                if let remote = pane.remote { ServerSeal(remote: remote, isMenu: false).font(.subheadline) }
                 HStack(spacing: 4) {
                     Text(pane.status.text).lineLimit(1).fontWeight(pane.status.isUrgent ? .semibold : nil).foregroundStyle(pane.status.isUrgent ? AnyShapeStyle(.primary) : AnyShapeStyle(.muted))
                     Spacer(minLength: 4)

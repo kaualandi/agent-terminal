@@ -112,8 +112,9 @@ final class Pane: Identifiable {
         return directory == NSHomeDirectory() ? "Início" : URL(filePath: directory).lastPathComponent
     }
 
+    /// Por SSH, a pasta deste Mac não diz mais onde a pessoa está: quem agrupa é o servidor.
     var project: String {
-        repository?.name ?? (directory == NSHomeDirectory() ? "Início" : URL(filePath: directory).lastPathComponent)
+        remote?.host ?? repository?.name ?? (directory == NSHomeDirectory() ? "Início" : URL(filePath: directory).lastPathComponent)
     }
 
     /// ⌘K. Com um programa aberto apaga só o histórico e pede que ele se redesenhe: nunca digita nada nele.

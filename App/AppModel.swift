@@ -13,7 +13,11 @@ final class AppModel {
     private(set) var palette: Palette?
     private var recents: [String]
 
-    struct Project: Identifiable { let id: String; let panes: [Pane] }
+    struct Project: Identifiable {
+        let name: String, isServer: Bool
+        var panes: [Pane]
+        var id: String { (isServer ? "ssh:" : "") + name }
+    }
 
     let caffeine = CaffeineControl()
     let files: Files
@@ -57,12 +61,14 @@ final class AppModel {
 
     var panes: [Pane] { sessions.flatMap(\.orderedPanes) }
 
-    /// Painéis agrupados por projeto, na ordem em que cada projeto apareceu.
+    /// Painéis agrupados por projeto ou servidor, na ordem em que cada um apareceu.
     var projects: [Project] {
-        let groups = Dictionary(grouping: panes, by: \.project)
-        var order: [String] = []
-        for pane in panes where !order.contains(pane.project) { order.append(pane.project) }
-        return order.map { Project(id: $0, panes: groups[$0]!) }
+        var groups: [Project] = []
+        for pane in panes {
+            let own = Project(name: pane.project, isServer: pane.remote != nil, panes: [pane])
+            if let index = groups.firstIndex(where: { $0.id == own.id }) { groups[index].panes.append(pane) } else { groups.append(own) }
+        }
+        return groups
     }
 
     /// Painel em foco. Escolher outro na sidebar leva à aba onde ele está.
