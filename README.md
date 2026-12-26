@@ -23,10 +23,27 @@ A memória dos próprios agentes não muda com o terminal: 8 processos `claude` 
 ## Comando ou linguagem natural
 
 - Se a primeira palavra existe no shell (comando, alias, função, builtin ou caminho), roda como comando. Caso contrário, abre `claude "<texto>"`, passando o texto como um argumento único e escapado.
-- O Claude abre sempre interativo, no próprio terminal da sessão, como se a pessoa tivesse digitado o comando. Nunca headless (`claude -p` ou SDK).
+- O Claude abre sempre interativo, no próprio terminal da sessão, como se a pessoa tivesse digitado o comando. As únicas exceções estão em "Claude em segundo plano".
 - Exceção para erros de digitação: uma palavra só, ou texto com sintaxe de shell (`|`, `>`, `--opção`), continua indo para o shell.
 - Casos ambíguos, como "make o botão azul", são resolvidos pelo indicador e pelo atalho de troca.
 - Não copiar o detector do Warp: as listas de palavras do heurístico são em inglês, e o código é AGPL.
+
+## Claude em segundo plano
+
+O Claude só roda headless (`claude -p`) em dois casos, e sempre depois de um clique da pessoa.
+
+**Resolver um erro neste Mac**
+
+- Quando um comando falha, o app oferece "Resolver". Nada é enviado ao Claude antes do clique.
+- O Claude recebe o comando, o código de saída e o fim da saída, que podem conter senhas ou chaves.
+- Ele só lê, explica e propõe um comando. O comando aparece por inteiro e só roda quando a pessoa clica em "Executar".
+
+**Mexer no servidor**
+
+- Cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida se um comando muda algo, pede.
+- Falha, tempo esgotado ou conexão encerrada nunca contam como aprovação.
+
+Resumos, títulos e qualquer outro recurso do app continuam sem execução headless. O Codex também: nada de `codex exec`.
 
 ## Plugin do Claude
 

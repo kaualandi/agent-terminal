@@ -40,17 +40,20 @@ Pare e me devolva o controle, explicando o motivo com evidência, se: um critér
 - App sem sandbox, porque precisa abrir shells e processos.
 
 **Agentes**
-- Claude Code e Codex sempre rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos.
+- Claude Code e Codex rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos. Só há duas exceções, as duas com `claude -p` e iniciadas por um clique da pessoa:
+  - **Resolver um erro neste Mac:** o Claude só lê, explica e propõe um comando. Nada roda sem o clique em "Executar".
+  - **Mexer no servidor:** cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida, pede.
 
 **Segurança**
 - Texto do usuário vai para processos como argumento, nunca montado em uma string de shell sem escape.
 - Tudo que chega pelo terminal (OSC, nomes de arquivo, Markdown) é conteúdo não confiável.
 - Não alterar `~/.claude`, `~/.codex`, `~/.zshrc` nem outra configuração global. Se for indispensável, parar e perguntar.
 - Pedidos de permissão nunca são aprovados por falha ou tempo esgotado.
+- A saída de um comando só vai para o Claude em segundo plano depois do clique em "Resolver", porque pode conter senhas ou chaves. Vão o comando, o código de saída e o fim da saída.
 
 **Git**
 - Branch `feat/fase-N-nome`, a partir da main atualizada. Commits focados, título em inglês com prefixo convencional e corpo em português explicando o porquê. Sem coautoria nem menção a assistentes.
-- Push só se já houver um remoto. Não criar repositório remoto e não fazer merge.
+- Push da branch e PR em `kaualandi/epicteto`. O merge é da pessoa.
 
 **Ambiente**
 - Verificado em 22/12/2026: Xcode 27.3, Swift 6.4.4, XcodeGen e jq instalados. Falta o Zig: o Ghostty atual exige 0.17.0 ou superior. Pode instalar com Homebrew.
@@ -120,6 +123,14 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - [x] Nova sessão com worktree, estado vazio, paleta de comandos e ajustes.
 - [ ] VoiceOver, navegação por teclado, Reduzir Transparência e Reduzir Movimento.
 - [x] Repetir as medições da Fase 0 com o app completo e comparar.
+
+### Fase 8: Claude em segundo plano
+Telas: em desenho no Pencil.
+- [ ] Comando com erro neste Mac oferece "Resolver". Antes do clique, nenhum processo `claude` é aberto.
+- [ ] A proposta mostra a explicação e o comando inteiro, e o comando só roda depois de "Executar". O Claude não consegue alterar arquivos nem rodar comandos por conta própria.
+- [ ] No servidor, todo comando que muda algo espera a aprovação, com o nome do servidor à vista. Negar não roda nada.
+- [ ] Texto malicioso na saída de um comando não faz nada rodar sem clique.
+- [ ] Fechar o app, perder a conexão ou esgotar o tempo não aprova nada nem deixa processo `claude` aberto.
 
 ## Progresso
 
