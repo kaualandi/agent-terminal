@@ -63,12 +63,12 @@ struct MainWindow: View {
 
     private var subtitle: String {
         guard let pane = model.selected?.focused else { return "" }
-        return [pane.project, pane.repository?.branch].compactMap(\.self).joined(separator: " · ")
+        return [pane.project, pane.remote == nil ? pane.repository?.branch : nil].compactMap(\.self).joined(separator: " · ")
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if let remote = model.selected?.focused.remote {
-            ToolbarItem { ServerSeal(remote: remote) }
+            ToolbarItem { ServerSeal(remote: remote, isInToolbar: true) }
             ToolbarSpacer(.fixed)
         }
         if !model.waiting.isEmpty {
