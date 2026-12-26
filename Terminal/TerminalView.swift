@@ -529,7 +529,8 @@ extension TerminalView: @preconcurrency NSTextInputClient {
 }
 
 private extension String {
-    var isControl: Bool { unicodeScalars.count == 1 && unicodeScalars.first!.value < 0x20 }
+    /// Inclui o Delete (0x7F): enviado como texto, o libghostty descartaria o ⌥ de ⌥⌫.
+    var isControl: Bool { unicodeScalars.count == 1 && (unicodeScalars.first!.value < 0x20 || self == "\u{7F}") }
 }
 
 private extension NSEvent.ModifierFlags {
