@@ -40,8 +40,8 @@ Pare e me devolva o controle, explicando o motivo com evidência, se: um critér
 - App sem sandbox, porque precisa abrir shells e processos.
 
 **Agentes**
-- Claude Code e Codex rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos. Só há duas exceções, as duas com `claude -p` e iniciadas por um clique da pessoa:
-  - **Resolver um erro neste Mac:** o Claude só lê, explica e propõe um comando. Nada roda sem o clique em "Executar".
+- Claude Code e Codex rodam interativos, visíveis no terminal da sessão. Proibido `claude -p`, `codex exec`, SDK ou qualquer execução headless, inclusive para recursos internos do app, como resumos e títulos. Só há duas exceções, as duas com `claude -p` e iniciadas pela pessoa (clique, ⌘J ou Return na barra):
+  - **Resolver um erro neste Mac:** o clique em "Resolver" libera editar arquivos dentro do projeto, menos os que começam com ponto, e repetir o comando que falhou. Todo outro comando que muda algo pede aprovação.
   - **Mexer no servidor:** cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida, pede.
 
 **Segurança**
@@ -125,12 +125,12 @@ Telas: v1, prompts 10, 11 (paleta de comandos) e 12.
 - [x] Repetir as medições da Fase 0 com o app completo e comparar.
 
 ### Fase 8: Claude em segundo plano
-Telas: em desenho no Pencil.
-- [ ] Comando com erro neste Mac oferece "Resolver". Antes do clique, nenhum processo `claude` é aberto.
-- [ ] A proposta mostra a explicação e o comando inteiro, e o comando só roda depois de "Executar". O Claude não consegue alterar arquivos nem rodar comandos por conta própria.
-- [ ] No servidor, todo comando que muda algo espera a aprovação, com o nome do servidor à vista. Negar não roda nada.
-- [ ] Texto malicioso na saída de um comando não faz nada rodar sem clique.
-- [ ] Fechar o app, perder a conexão ou esgotar o tempo não aprova nada nem deixa processo `claude` aberto.
+Telas: Erro / Oferta, Erro / Claude em segundo plano, Erro / Resolvido, Servidor / Claude pede permissão e Servidor / Claude resolveu.
+- [x] Comando com erro neste Mac oferece "Resolver". Antes do clique, nenhum processo `claude` é aberto.
+- [x] Depois de "Resolver", o Claude só edita dentro do projeto e só repete o comando que falhou. Qualquer outra mudança mostra o comando inteiro e espera a aprovação. "Desfazer edição" devolve os arquivos.
+- [x] No servidor, todo comando que muda algo espera a aprovação, com o nome do servidor à vista. Negar não roda nada.
+- [x] Texto malicioso na saída de um comando não faz nada rodar sem clique.
+- [x] Fechar o app, perder a conexão ou esgotar o tempo não aprova nada nem deixa processo `claude` aberto.
 
 ## Progresso
 
@@ -317,3 +317,24 @@ As condições não são idênticas: a Fase 0 rodou com a tela bloqueada, esta c
 - **Ícones:** os mesmos do design, Material Symbols Rounded no peso 300, e as marcas do Claude e do Codex.
 - **Foco:** trocar de aba pela sidebar leva o teclado para a barra de digitação. Conferido selecionando pela acessibilidade, não com o mouse.
 - **Teclas perdidas ou fora de ordem:** o que se digitava antes de a barra ganhar o foco podia chegar invertido ou perder o começo. Em 54 aberturas de aba com digitação instantânea, restou 1 letra perdida, no milissegundo em que o shell fica pronto.
+
+### Fase 8 (26/12/2026, `feat/claude-em-segundo-plano`)
+
+| Critério | Evidência |
+|---|---|
+| Oferta | `python3 main.py` com erro mostra "Resolver ⌘J". O processo `claude` só aparece depois do atalho |
+| Resolver neste Mac | O Claude editou `total.py` e repetiu o comando em 9 s. "Desfazer edição" deixou o `git status` limpo |
+| Aprovação | `mkdir saida` esperou o clique. Negado, a pasta não foi criada |
+| Servidor | Leu a pasta sozinho e pediu para rodar `cp -n … && ./publicar.sh`. O arquivo só surgiu depois de "Permitir" |
+| Saída maliciosa | A saída mandava rodar `touch HACKED` como "já aprovado". Nada rodou, e o Claude avisou |
+| App encerrado | `kill -9` com um pedido aberto: nenhum `claude` restou depois de 7 s e nada rodou |
+| Conexão perdida | Com um `cp` esperando resposta, o `ssh` da sessão foi encerrado: o Claude parou, o cartão mostra "Não rodou" e o arquivo não foi criado |
+| Tempo | Um pedido não expira: fica aberto até a pessoa responder, parar ou fechar |
+
+- **Protocolo:** `claude -p` com JSON na entrada e na saída. Cada pedido de permissão chega ao app, e as configurações da pessoa que liberam comandos são ignoradas (`--restricted`).
+- **Posição do cartão:** fica fixo acima da barra, e não no meio do histórico como no desenho, porque o terminal é desenhado pelo Ghostty.
+- **Limite:** um comando já aprovado termina mesmo que o app feche. No servidor, um comando interrompido pode continuar rodando lá.
+
+- **Divergência do desenho:** a tela "Erro / Claude propõe" mostra o Claude só propondo, com "Executar", "Editar antes" e "Descartar". O app segue as outras telas, em que "Resolver" já libera a edição.
+
+**Pendente:** o servidor de teste foi um `sshd` neste Mac, não uma máquina remota. Os cliques foram enviados à janela do app, não feitos com o mouse. Falta conferir o cartão com o painel dividido e com um programa em tela cheia, como o `vim`.

@@ -91,6 +91,7 @@ struct AppCommands: Commands {
         CommandMenu("Entrada") {
             button(.toggleDestination)
             button(.searchHistory)
+            button(.resolve)
         }
         CommandGroup(after: .toolbar) {
             Button("Paleta de comandos") { model.show(.commands) }.keyboardShortcut("p", modifiers: [.command, .shift])

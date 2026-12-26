@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ações do app. O menu e a paleta de comandos leem daqui, então nome e atalho nunca divergem.
 enum Action: CaseIterable, Identifiable {
-    case clear, find, toggleDestination, searchHistory
+    case clear, find, toggleDestination, searchHistory, resolve
     case newTab, newSession, openProject, showWaiting
     case splitRight, splitDown, closePane
     case openFile, showChanges, save
@@ -11,7 +11,7 @@ enum Action: CaseIterable, Identifiable {
 
     var group: String {
         switch self {
-        case .clear, .find, .toggleDestination, .searchHistory: "Terminal"
+        case .clear, .find, .toggleDestination, .searchHistory, .resolve: "Terminal"
         case .newTab, .newSession, .openProject, .showWaiting: "Sessões"
         case .splitRight, .splitDown, .closePane: "Painéis"
         case .openFile, .showChanges, .save: "Arquivos"
@@ -24,6 +24,7 @@ enum Action: CaseIterable, Identifiable {
         case .find: "Buscar"
         case .toggleDestination: "Trocar entre Comando e Claude"
         case .searchHistory: "Buscar no histórico"
+        case .resolve: "Resolver erro com o Claude"
         case .newTab: "Nova aba"
         case .newSession: "Nova sessão…"
         case .openProject: "Abrir projeto…"
@@ -43,6 +44,7 @@ enum Action: CaseIterable, Identifiable {
         case .find: "search"
         case .toggleDestination: "swap_horiz"
         case .searchHistory: "history"
+        case .resolve: "claude"
         case .newTab: "add"
         case .newSession: "claude"
         case .openProject: "create_new_folder"
@@ -62,6 +64,7 @@ enum Action: CaseIterable, Identifiable {
         case .find: .init("f")
         case .toggleDestination: .init("i")
         case .searchHistory: .init("r", modifiers: .control)
+        case .resolve: .init("j")
         case .newTab: .init("t")
         case .newSession: .init("n")
         case .openProject: .init("o")
@@ -79,6 +82,7 @@ enum Action: CaseIterable, Identifiable {
         switch self {
         case .newTab, .newSession, .openProject: true
         case .showWaiting: !model.waiting.isEmpty
+        case .resolve: model.selected.map { $0.focused.failure != nil && $0.focused.rescue?.isRunning != true } ?? false
         case .searchHistory, .toggleDestination: model.selected?.focused.showsEntry == true
         case .save: model.files.document?.isDirty == true
         case .closePane: model.selected != nil || model.files.focusedDocument != nil
@@ -92,6 +96,7 @@ enum Action: CaseIterable, Identifiable {
         case .find: if let document = model.files.focusedDocument, document.isEditing { document.editor.find() } else { model.selected?.focused.search = .init() }
         case .toggleDestination: model.selected?.focused.entry.toggleDestination()
         case .searchHistory: model.selected?.focused.entry.startSearch()
+        case .resolve: model.selected?.focused.resolve()
         case .newTab: model.newTab()
         case .newSession: model.show(.newSession)
         case .openProject: model.openProject()

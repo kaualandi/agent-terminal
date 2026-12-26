@@ -17,7 +17,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     func update(_ pane: Pane, isWatching: Bool) {
         let message: (String, String)? = switch pane.activity {
-        case .needsYou(let summary): ("\(pane.kind) precisa de você", summary)
+        case .needsYou(let summary): ("\(pane.speaker) precisa de você", summary)
         case .finished: ("\(pane.kind) terminou", pane.title)
         case .failed(let error): ("\(pane.kind) parou com erro", error)
         case .idle, .working: nil

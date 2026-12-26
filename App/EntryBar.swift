@@ -72,6 +72,9 @@ struct EntryBar: View {
     private var hint: String? {
         if entry.isSearching { return "Return usa · Esc fecha" }
         if entry.text.isEmpty { return nil }
+        if entry.destination == .agent, let pane = entry.pane, let remote = pane.remote {
+            return pane.rescue?.isRunning == true ? "O Claude ainda está trabalhando" : "Return · o Claude roda neste Mac e age em \(remote.host)"
+        }
         if entry.destination == .agent { return "Return abre o Claude · ⌘I troca para Comando" }
         return [entry.completions.isEmpty ? nil : "Tab escolhe", entry.suggestion.isEmpty ? nil : "→ aceita o texto cinza"].compactMap(\.self).joined(separator: " · ")
     }
@@ -87,7 +90,7 @@ private struct EntryField: View {
     @State private var isSettling = true
 
     var body: some View {
-        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : entry.canAskAgent ? "Digite um comando ou peça algo ao Claude" : "Digite um comando para o servidor", text: $entry.text, axis: .vertical)
+        TextField(entry.isSearching ? "Buscar no histórico" : width < 260 ? "" : width < 520 ? "Digite aqui" : "Digite um comando ou peça algo ao Claude", text: $entry.text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(.code(13))
             .lineLimit(1...8)

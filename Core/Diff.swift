@@ -6,6 +6,8 @@ public struct FileDiff: Identifiable, Equatable, Sendable {
         public let kind: Kind
         public let old, new: Int?
         public let text: String
+        init(kind: Kind, old: Int?, new: Int?, text: String) { (self.kind, self.old, self.new, self.text) = (kind, old, new, text) }
+        public init(header: String) { self.init(kind: .header, old: nil, new: nil, text: header) }
     }
 
     public let path: String

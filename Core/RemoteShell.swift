@@ -19,25 +19,37 @@ public enum RemoteShell: String, Sendable {
     public func submission(of command: String) -> String { "\u{1b}[9002~" + ShellEvent.encode(command) + ";" + (self == .bash ? "\r" : "") }
     public static func listing(of directory: String) -> String { "\u{1b}[9003~" + ShellEvent.encode(directory) + ";" }
 
-    /// Nome do servidor em uma linha do `ssh`. `nil` quando ela roda um comando em vez de abrir um shell.
-    public static func host(arguments: [String]) -> String? {
-        let withValue = Set("BbcDEeFIiJLlmOoPpQRSWw")
-        var rest = arguments.dropFirst(), host: String?
+    /// Uma conexão aberta pela pessoa, com o que é preciso para chegar de novo ao mesmo servidor.
+    public struct Connection: Equatable, Sendable {
+        public let host, destination: String
+        /// Só opções de endereço, chave e configuração. Túneis e agente repassado ficam de fora.
+        public let options: [String]
+    }
+
+    /// Lê uma linha do `ssh`. `nil` quando ela roda um comando em vez de abrir um shell.
+    public static func connection(arguments: [String]) -> Connection? {
+        let withValue = Set("BbcDEeFIiJLlmOoPpQRSWw"), kept = Set("BbcFIiJlmop")
+        var rest = arguments.dropFirst(), destination: String?, options: [String] = []
         while let argument = rest.popFirst() {
             if argument == "--" { continue }
             guard argument.hasPrefix("-"), argument.count > 1 else {
-                if host != nil { return nil }
-                host = argument
+                if destination != nil { return nil }
+                destination = argument
                 continue
             }
             for (index, flag) in argument.dropFirst().enumerated() {
                 if "NTGVWO".contains(flag) { return nil }
-                if withValue.contains(flag) { if index == argument.count - 2 { _ = rest.popFirst() }; break }
+                if "46".contains(flag) { options.append("-\(flag)") }
+                if withValue.contains(flag) {
+                    let value = index == argument.count - 2 ? rest.popFirst() : String(argument.dropFirst(index + 2))
+                    if let value, kept.contains(flag) { options += ["-\(flag)", value] }
+                    break
+                }
             }
         }
-        return host.map { host in
-            let host = host.hasPrefix("ssh://") ? String(host.dropFirst(6).prefix { $0 != ":" && $0 != "/" }) : host
-            return Destination.printable(host.split(separator: "@").last.map(String.init) ?? host)
+        return destination.map { destination in
+            let host = destination.hasPrefix("ssh://") ? String(destination.dropFirst(6).prefix { $0 != ":" && $0 != "/" }) : destination
+            return Connection(host: Destination.printable(host.split(separator: "@").last.map(String.init) ?? host), destination: destination, options: options)
         }
     }
 }

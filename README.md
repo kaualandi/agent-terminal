@@ -30,16 +30,19 @@ A memória dos próprios agentes não muda com o terminal: 8 processos `claude` 
 
 ## Claude em segundo plano
 
-O Claude só roda headless (`claude -p`) em dois casos, e sempre depois de um clique da pessoa.
+O Claude só roda headless (`claude -p`) em dois casos, e sempre por uma ação da pessoa: um clique, ⌘J ou o Return na barra com o destino Claude.
 
 **Resolver um erro neste Mac**
 
 - Quando um comando falha, o app oferece "Resolver". Nada é enviado ao Claude antes do clique.
 - O Claude recebe o comando, o código de saída e o fim da saída, que podem conter senhas ou chaves.
-- Ele só lê, explica e propõe um comando. O comando aparece por inteiro e só roda quando a pessoa clica em "Executar".
+- O clique libera duas coisas: editar arquivos dentro do projeto, menos os que começam com ponto (`.git`, `.env`), e repetir o comando que falhou. Todo outro comando que muda algo aparece por inteiro e espera "Permitir".
+- "Desfazer edição" devolve os arquivos, mas não o que o comando repetido fez.
 
 **Mexer no servidor**
 
+- O Claude roda neste Mac e não recebe nenhuma ferramenta dele. Só pede comandos ao app, que os roda por uma segunda conexão SSH. Ela precisa de chave, porque não há onde digitar senha.
+- Leituras simples (`df`, `ls`, `systemctl status`) rodam direto, e o conteúdo lido vai para o Claude.
 - Cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida se um comando muda algo, pede.
 - Falha, tempo esgotado ou conexão encerrada nunca contam como aprovação.
 
@@ -67,6 +70,7 @@ Resumos, títulos e qualquer outro recurso do app continuam sem execução headl
 | ⌘S | Salva o arquivo aberto |
 | ⌘F / ⌃R | Busca na sessão / no histórico |
 | ⌘I | Troca o destino da entrada entre Comando e Claude |
+| ⌘J | Resolve com o Claude o último comando que falhou |
 | Espaço | Espiada no arquivo selecionado na árvore |
 
 - Cada aba é um item em "Sessões" na sidebar. Não existe uma segunda barra de abas no topo.

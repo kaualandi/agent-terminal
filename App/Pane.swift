@@ -32,9 +32,17 @@ final class Pane: Identifiable {
     /// Servidor em que este painel está por SSH.
     private(set) var remote: Remote? {
         // O que foi escrito para o servidor não pode ficar a um Return de rodar neste Mac.
-        didSet { if oldValue != nil, remote == nil { entry.clear() } }
+        didSet {
+            guard oldValue != nil, remote == nil else { return }
+            entry.clear()
+            failure = nil
+            if rescue?.host != nil { rescue?.stop() }
+        }
     }
     let entry = Entry()
+    /// Último comando, se terminou em erro e a pessoa ainda não dispensou a oferta.
+    private(set) var failure: Rescue.Failure?
+    private(set) var rescue: RescueSession?
     private var names: Set<String> = []
     /// Comandos que o shell em uso sabe executar.
     var knownNames: Set<String> { remote?.names ?? names }
@@ -141,6 +149,7 @@ final class Pane: Identifiable {
                 if self.directory != directory || repository != Repository(containing: directory) { self.directory = directory }
             case .started(let command, _):
                 self.command = command
+                failure = nil
                 isReady = false
                 started = .now
                 // Comando rápido não tira a entrada do lugar: o que for digitado enquanto isso já é o próximo.
@@ -148,7 +157,11 @@ final class Pane: Identifiable {
                     if let self, !self.isReady { self.showsLocalEntry = false }
                 }
             case .finished(let code):
-                if let command { HistoryStore.shared.add(.init(command: command, date: started, directory: directory, project: project, exitCode: code)) }
+                if let command {
+                    HistoryStore.shared.add(.init(command: command, date: started, directory: directory, project: project, exitCode: code))
+                    // Sair de um servidor devolve o código do último comando de lá.
+                    if remote == nil { finished(command, exitCode: code) }
+                }
                 command = nil
                 remote = nil
             case .ready(let text):
@@ -190,7 +203,48 @@ final class Pane: Identifiable {
         guard agent != new else { return }
         agent = new
         activity = .idle
+        rescueChanged()
     }
+
+    // MARK: Claude em segundo plano
+
+    /// Enquanto o Claude resolve uma falha, as seguintes não viram oferta.
+    func finished(_ command: String, exitCode: Int) { if rescue?.isRunning != true { failure = .init(command: command, exitCode: exitCode) } }
+
+    func dismissFailure() { failure = nil }
+
+    /// Resolve a falha oferecida. Só roda por um clique ou pelo atalho.
+    func resolve() {
+        guard let failure, rescue?.isRunning != true else { return }
+        open(rescue: failure, output: Rescue.output(of: failure.command, in: terminal.text(scrollback: true)), question: nil)
+    }
+
+    /// Pergunta feita na barra de um servidor. Devolve `false` se o Claude ainda está ocupado com outra.
+    func ask(_ question: String) -> Bool {
+        guard remote != nil, rescue?.isRunning != true else { return false }
+        open(rescue: nil, output: "", question: question)
+        return true
+    }
+
+    private func open(rescue failure: Rescue.Failure?, output: String, question: String?) {
+        self.failure = nil
+        rescue = RescueSession(failure: failure, output: output, question: question, directory: directory, root: repository?.root, remote: remote) { [weak self] in self?.rescueChanged() }
+        rescueChanged()
+    }
+
+    func closeRescue() {
+        rescue?.stop()
+        rescue = nil
+    }
+
+    /// Conta como agente para a cafeína, a ilha e "aguardando". Um agente aberto no terminal tem a vez.
+    private func rescueChanged() {
+        guard agent == nil else { return }
+        activity = rescue?.isRunning != true ? .idle : rescue!.asks.first.map { .needsYou("\($0.title): \($0.detail)") } ?? .working
+    }
+
+    /// Quem pede algo neste painel.
+    var speaker: String { agent == nil && rescue?.isRunning == true ? "Claude" : kind }
 
     /// O hook pode chegar antes do evento do plugin, ou o plugin pode não estar instalado.
     func asked(_ request: PermissionRequest) {
@@ -212,7 +266,7 @@ final class Pane: Identifiable {
     }
 
     private func titleChanged(from old: AgentTitle) {
-        if terminalTitle.isBusy, case .needsYou = activity { activity = .working }
+        if agent != nil, terminalTitle.isBusy, case .needsYou = activity { activity = .working }
         if old.isBusy, !terminalTitle.isBusy { settle(after: 3) }
     }
 
@@ -220,7 +274,7 @@ final class Pane: Identifiable {
     private func settle(after seconds: Double) {
         let events = eventCount
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
-            guard let self, self.eventCount == events, !self.hasPendingTasks, !self.terminalTitle.isBusy, !self.terminalTitle.isAsking else { return }
+            guard let self, self.agent != nil, self.eventCount == events, !self.hasPendingTasks, !self.terminalTitle.isBusy, !self.terminalTitle.isAsking else { return }
             switch self.activity {
             case .working, .needsYou: self.activity = .idle
             default: break
@@ -244,9 +298,9 @@ final class Pane: Identifiable {
         return device
     }
 
-    func update(memory: UInt64, agent: Agent?, server: String?) {
+    func update(memory: UInt64, agent: Agent?, server: RemoteShell.Connection?) {
         if self.memory != memory { self.memory = memory }
-        if remote?.host != server, command != nil { remote = server.map { Remote(host: $0, pane: self) } }
+        if remote?.connection != server, command != nil { remote = server.map { Remote($0, pane: self) } }
         // Agente no servidor não é um processo deste Mac: só os eventos dele contam.
         if command != nil, remote == nil { setAgent(agent) }
         // Um segundo sem novidade na tela, para não digitar no meio da abertura da sessão.

@@ -6,7 +6,8 @@ import SwiftUI
 final class Remote {
     enum Stage: Equatable { case offered, declined, connecting, active, failed(String) }
 
-    let host: String
+    let connection: RemoteShell.Connection
+    var host: String { connection.host }
     fileprivate(set) var stage = Stage.offered
     private(set) var directory = "~"
     private(set) var command: String?
@@ -22,7 +23,7 @@ final class Remote {
     @ObservationIgnored let token = UUID().uuidString
     @ObservationIgnored private unowned let pane: Pane
 
-    init(host: String, pane: Pane) { (self.host, self.pane) = (host, pane) }
+    init(_ connection: RemoteShell.Connection, pane: Pane) { (self.connection, self.pane) = (connection, pane) }
 
     // MARK: Ativação
 
@@ -71,13 +72,17 @@ final class Remote {
             self.directory = directory
         case .started(let command, _):
             self.command = command
+            pane.dismissFailure()
             isReady = false
             started = .now
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
                 if let self, !self.isReady { self.showsEntry = false }
             }
         case .finished(let code):
-            if let command { history.add(.init(command: command, date: started, directory: directory, project: host, exitCode: code)) }
+            if let command {
+                history.add(.init(command: command, date: started, directory: directory, project: host, exitCode: code))
+                pane.finished(command, exitCode: code)
+            }
             command = nil
         case .ready(let text):
             stage = .active

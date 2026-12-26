@@ -32,14 +32,14 @@ public struct ProcessTable: Sendable {
 
     /// Servidor da conexão SSH aberta neste terminal.
     /// O `ssh` só passa a repassar cada tecla depois de entrar, então pedido de senha não conta como conexão.
-    public func server(on terminal: dev_t, tty: String) -> String? {
+    public func server(on terminal: dev_t, tty: String) -> RemoteShell.Connection? {
         guard let ssh = entries.first(where: { $0.terminal == terminal && $0.isForeground && Self.path(of: $0.pid).hasSuffix("/ssh") }) else { return nil }
         let descriptor = open(tty, O_RDONLY | O_NOCTTY | O_NONBLOCK)
         guard descriptor >= 0 else { return nil }
         defer { close(descriptor) }
         var mode = termios()
         guard tcgetattr(descriptor, &mode) == 0, mode.c_lflag & tcflag_t(ICANON) == 0 else { return nil }
-        return RemoteShell.host(arguments: Self.arguments(of: ssh.pid))
+        return RemoteShell.connection(arguments: Self.arguments(of: ssh.pid))
     }
 
     static func arguments(of pid: pid_t) -> [String] {
