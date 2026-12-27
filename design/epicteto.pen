@@ -53666,6 +53666,4772 @@
     },
     {
       "type": "page",
+      "id": "hxvSt",
+      "name": "Instalação",
+      "children": [
+        {
+          "type": "frame",
+          "id": "CZcUF",
+          "x": 0,
+          "y": 0,
+          "name": "Instalação / Janela",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1512,
+          "height": 982,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "id": "LPy6f",
+              "type": "ref",
+              "ref": "q4Jqw",
+              "name": "Palco",
+              "x": 0,
+              "y": 0,
+              "descendants": {
+                "blDzC": {
+                  "content": "Finder"
+                },
+                "lqIHy": {
+                  "content": "Ir"
+                },
+                "P70o3l": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "id": "TAKCo",
+              "type": "ref",
+              "ref": "eLtYP",
+              "name": "Notch",
+              "variant": {
+                "estado": "repouso"
+              },
+              "x": 650,
+              "y": 0
+            },
+            {
+              "type": "frame",
+              "id": "pEB4H",
+              "x": 406,
+              "y": 170,
+              "name": "Janela do instalador",
+              "width": 700,
+              "height": 732,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000059",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 44
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#FFFFFF",
+              "cornerRadius": "$raio-janela",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "id": "X6SZY",
+                  "type": "ref",
+                  "ref": "y2taXz",
+                  "name": "Fundo",
+                  "x": 0,
+                  "y": 32
+                },
+                {
+                  "type": "frame",
+                  "id": "aV8dF",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Barra de título",
+                  "width": 700,
+                  "height": 38,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "id": "K8ByLN",
+                      "type": "ref",
+                      "ref": "a8oOC",
+                      "name": "Controles da janela",
+                      "x": 16,
+                      "y": 12
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yTl0C",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Título",
+                      "width": 700,
+                      "height": 38,
+                      "gap": 6,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fkDMZ",
+                          "name": "Nome do volume",
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-corpo",
+                          "fontWeight": "600",
+                          "content": "Epicteto"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wN1ni",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Epicteto.app",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XxQoi",
+                      "x": 56,
+                      "y": 220,
+                      "name": "Ícone do app",
+                      "width": 104,
+                      "height": 104,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000002E",
+                          "offset": {
+                            "x": 0,
+                            "y": 4
+                          },
+                          "blur": 8
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000001F",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          },
+                          "blur": 2
+                        }
+                      ],
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 23.4,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "SaNtq",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "Dyl8p",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "DPa66",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zCBqP",
+                      "x": 44,
+                      "y": 336,
+                      "name": "Rótulo Epicteto",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CX71l",
+                          "name": "Marca do rótulo",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SnxN6",
+                              "name": "Nome Epicteto",
+                              "fill": "#000000",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Epicteto"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mvG7c",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Aplicativos",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "w3i92R",
+                      "x": 316,
+                      "y": 208,
+                      "name": "Pasta Aplicativos",
+                      "width": 128,
+                      "height": 128,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/pasta-aplicativos.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "G5iY9",
+                      "x": 316,
+                      "y": 336,
+                      "name": "Rótulo Aplicativos",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Nm3kQ",
+                          "name": "Marca do rótulo",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QZSNb",
+                              "name": "Nome Aplicativos",
+                              "fill": "#000000",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Aplicativos"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "zDk3I",
+          "x": 1592,
+          "y": 0,
+          "name": "Instalação / Arrastando",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1512,
+          "height": 982,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "id": "qsvvt",
+              "type": "ref",
+              "ref": "q4Jqw",
+              "name": "Palco",
+              "x": 0,
+              "y": 0,
+              "descendants": {
+                "blDzC": {
+                  "content": "Finder"
+                },
+                "lqIHy": {
+                  "content": "Ir"
+                },
+                "P70o3l": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "id": "q1UCjq",
+              "type": "ref",
+              "ref": "eLtYP",
+              "name": "Notch",
+              "x": 650,
+              "y": 0,
+              "variant": {
+                "estado": "repouso"
+              }
+            },
+            {
+              "type": "frame",
+              "id": "k0pBy",
+              "x": 406,
+              "y": 170,
+              "name": "Janela do instalador",
+              "width": 700,
+              "height": 732,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000059",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 44
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#FFFFFF",
+              "cornerRadius": "$raio-janela",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "id": "TtBRs",
+                  "type": "ref",
+                  "ref": "y2taXz",
+                  "name": "Fundo",
+                  "x": 0,
+                  "y": 32
+                },
+                {
+                  "type": "frame",
+                  "id": "mswWx",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Barra de título",
+                  "width": 700,
+                  "height": 38,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "id": "cwilO",
+                      "type": "ref",
+                      "ref": "a8oOC",
+                      "name": "Controles da janela",
+                      "x": 16,
+                      "y": 12
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gWkNs",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Título",
+                      "width": 700,
+                      "height": 38,
+                      "gap": 6,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xsXNN",
+                          "name": "Nome do volume",
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-corpo",
+                          "fontWeight": "600",
+                          "content": "Epicteto"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o4F7T",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Epicteto.app",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QjKoH",
+                      "x": 56,
+                      "y": 220,
+                      "name": "Ícone do app",
+                      "width": 104,
+                      "height": 104,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000002E",
+                          "offset": {
+                            "x": 0,
+                            "y": 4
+                          },
+                          "blur": 8
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000001F",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          },
+                          "blur": 2
+                        }
+                      ],
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 23.4,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "y3nns",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "BBN3W",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "ycQ9S",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h8DqUH",
+                      "x": 44,
+                      "y": 336,
+                      "name": "Rótulo Epicteto",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "j9rlDJ",
+                          "name": "Marca do rótulo",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f4ESRI",
+                              "name": "Nome Epicteto",
+                              "fill": "#000000",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Epicteto"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iJpUi",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Aplicativos",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "w3dYD",
+                      "x": 314,
+                      "y": 212,
+                      "name": "Realce do alvo",
+                      "width": 132,
+                      "height": 122,
+                      "fill": "#00000024",
+                      "cornerRadius": 14
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "yuHDt",
+                      "x": 316,
+                      "y": 208,
+                      "name": "Pasta Aplicativos",
+                      "width": 128,
+                      "height": 128,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/pasta-aplicativos.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "z9N9y",
+                      "x": 316,
+                      "y": 336,
+                      "name": "Rótulo Aplicativos",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "z5XpAn",
+                          "name": "Marca do rótulo",
+                          "fill": "$acento-preenchimento",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nL7kw",
+                              "name": "Nome Aplicativos",
+                              "fill": "#FFFFFF",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Aplicativos"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B0CXv",
+                  "x": 0,
+                  "y": 32,
+                  "name": "App sendo arrastado",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "h1OEmg",
+                      "x": 254,
+                      "y": 206,
+                      "name": "Cópia do ícone",
+                      "opacity": 0.9,
+                      "width": 104,
+                      "height": 104,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000002E",
+                          "offset": {
+                            "x": 0,
+                            "y": 4
+                          },
+                          "blur": 8
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000001F",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          },
+                          "blur": 2
+                        }
+                      ],
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 23.4,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "FZM0O",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "u6EUJ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "z8eRJ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "A5FUu",
+                      "x": 348,
+                      "y": 282,
+                      "name": "Ponteiro",
+                      "width": 17,
+                      "height": 24,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 1.5,
+                      "strokeLinejoin": "round",
+                      "fill": "#000000",
+                      "geometry": "M1 1l0 18 4.4-4 3 7.2 3.2-1.4-3-7 6 0z",
+                      "viewBox": [
+                        0,
+                        0,
+                        17,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cYNhv",
+                      "x": 364,
+                      "y": 300,
+                      "name": "Selo de cópia",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "#248A3D",
+                      "cornerRadius": 9,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Yd1ga",
+                          "name": "Sinal de mais",
+                          "width": 14,
+                          "height": 14,
+                          "library": "Material Symbols Rounded",
+                          "icon": "add",
+                          "weight": 700,
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DUd6d",
+          "x": 3184,
+          "y": 0,
+          "name": "Instalação / Primeira abertura",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1512,
+          "height": 982,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "id": "DiHTR",
+              "type": "ref",
+              "ref": "q4Jqw",
+              "name": "Palco",
+              "x": 0,
+              "y": 0,
+              "descendants": {
+                "blDzC": {
+                  "content": "Epicteto"
+                },
+                "lqIHy": {
+                  "content": "Sessão"
+                },
+                "AqHef": {
+                  "height": 24,
+                  "justifyContent": "end",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "bDTr3",
+                      "type": "ref",
+                      "ref": "vEJ5H",
+                      "name": "Item do Epicteto na barra",
+                      "variant": {
+                        "estado": "olhos-abertos",
+                        "aberto": "nao"
+                      }
+                    }
+                  ]
+                },
+                "P70o3l": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "VJQgV",
+              "x": 406,
+              "y": 170,
+              "name": "Janela do instalador",
+              "width": 700,
+              "height": 732,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000059",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 44
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#FFFFFF",
+              "cornerRadius": "$raio-janela",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "id": "L0lZj",
+                  "type": "ref",
+                  "ref": "y2taXz",
+                  "name": "Fundo",
+                  "x": 0,
+                  "y": 32
+                },
+                {
+                  "type": "frame",
+                  "id": "sZn9d",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Barra de título",
+                  "width": 700,
+                  "height": 38,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "id": "w8A0kd",
+                      "type": "ref",
+                      "ref": "a8oOC",
+                      "name": "Controles da janela",
+                      "x": 16,
+                      "y": 12,
+                      "variant": {
+                        "estado": "inativa"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r3K7x0",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Título",
+                      "width": 700,
+                      "height": 38,
+                      "gap": 6,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VV1hF",
+                          "name": "Nome do volume",
+                          "fill": "$texto-terciario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-corpo",
+                          "fontWeight": "600",
+                          "content": "Epicteto"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KtF1z",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Epicteto.app",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UOYu9",
+                      "x": 56,
+                      "y": 220,
+                      "name": "Ícone do app",
+                      "width": 104,
+                      "height": 104,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000002E",
+                          "offset": {
+                            "x": 0,
+                            "y": 4
+                          },
+                          "blur": 8
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#0000001F",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          },
+                          "blur": 2
+                        }
+                      ],
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 23.4,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "LzcLC",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "eviws",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "zeF8S",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 104,
+                          "height": 104,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UGGWk",
+                      "x": 44,
+                      "y": 336,
+                      "name": "Rótulo Epicteto",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cGxOM",
+                          "name": "Marca do rótulo",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "a6Tm8",
+                              "name": "Nome Epicteto",
+                              "fill": "#000000",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Epicteto"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M31wx",
+                  "x": 0,
+                  "y": 32,
+                  "name": "Aplicativos",
+                  "width": 700,
+                  "height": 700,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "s9EIG",
+                      "x": 316,
+                      "y": 208,
+                      "name": "Pasta Aplicativos",
+                      "width": 128,
+                      "height": 128,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/pasta-aplicativos.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CXlpe",
+                      "x": 316,
+                      "y": 336,
+                      "name": "Rótulo Aplicativos",
+                      "width": 128,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Etkzu",
+                          "name": "Marca do rótulo",
+                          "cornerRadius": 5,
+                          "padding": [
+                            1,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "stoqG",
+                              "name": "Nome Aplicativos",
+                              "fill": "#000000",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Aplicativos"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DHQZi",
+              "x": 500,
+              "y": 0,
+              "name": "Ilha, instalado",
+              "theme": {
+                "mode": "dark"
+              },
+              "width": 512,
+              "height": 152,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "SmF6O",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Forma da ilha",
+                  "width": 512,
+                  "height": 152,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#00000059",
+                    "offset": {
+                      "x": 0,
+                      "y": 12
+                    },
+                    "blur": 32
+                  },
+                  "fill": "$ilha-fundo",
+                  "geometry": "M0 0h512c-8.8 0-16 7.2-16 16v100c0 23.04-12.96 36-36 36h-408c-23.04 0-36-12.96-36-36v-100c0-8.8-7.2-16-16-16z",
+                  "viewBox": [
+                    0,
+                    0,
+                    512,
+                    152
+                  ]
+                },
+                {
+                  "type": "ellipse",
+                  "id": "ih2Ri",
+                  "x": 252,
+                  "y": 11,
+                  "name": "Câmera",
+                  "width": 8,
+                  "height": 8,
+                  "stroke": "#1C1F29",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "#10131C"
+                },
+                {
+                  "type": "frame",
+                  "id": "CB99z",
+                  "x": 36,
+                  "y": 40,
+                  "name": "Rosto de olhos abertos",
+                  "width": 84,
+                  "height": 84,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "lCXSP",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Olho esquerdo",
+                      "width": 84,
+                      "height": 84,
+                      "fill": "#F5F5F7",
+                      "geometry": "M232 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "Cd5y0",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Olho direito",
+                      "width": 84,
+                      "height": 84,
+                      "fill": "#F5F5F7",
+                      "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "kX6Fv",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Boca",
+                      "width": 84,
+                      "height": 84,
+                      "fill": "#F5F5F7",
+                      "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N3KF95",
+                  "x": 140,
+                  "y": 44,
+                  "name": "Mensagem",
+                  "width": 336,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vvhDS",
+                      "name": "Título da mensagem",
+                      "fill": "$texto-primario",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": "$texto-titulo-janela",
+                      "fontWeight": "600",
+                      "content": "Instalado"
+                    },
+                    {
+                      "type": "text",
+                      "id": "O5uuM",
+                      "name": "Detalhe da mensagem",
+                      "fill": "$texto-secundario",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": "$texto-corpo",
+                      "fontWeight": "normal",
+                      "content": "Nada depende de você agora."
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "saXRl",
+                  "x": 140,
+                  "y": 98,
+                  "name": "Ações",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "id": "UyKYu",
+                      "type": "ref",
+                      "ref": "sun1G",
+                      "name": "Botão Ejetar",
+                      "variant": {
+                        "papel": "principal"
+                      },
+                      "descendants": {
+                        "yWMnv": {
+                          "content": "Ejetar instalador"
+                        }
+                      }
+                    },
+                    {
+                      "id": "CXEEw",
+                      "type": "ref",
+                      "ref": "sun1G",
+                      "name": "Botão Agora não",
+                      "variant": {
+                        "papel": "secundario"
+                      },
+                      "descendants": {
+                        "kMOAl": {
+                          "content": "Agora não"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "R1kn7",
+          "x": 4776,
+          "y": 0,
+          "name": "Instalação / Medidas",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1512,
+          "height": 982,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cdlHE",
+              "x": 96,
+              "y": 150,
+              "name": "Fundo com alvos",
+              "width": 700,
+              "height": 700,
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "outer",
+              "layout": "none",
+              "children": [
+                {
+                  "id": "i1TW2s",
+                  "type": "ref",
+                  "ref": "y2taXz",
+                  "name": "Fundo",
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "type": "rectangle",
+                  "id": "NjYMr",
+                  "x": 44,
+                  "y": 208,
+                  "name": "Alvo Epicteto",
+                  "width": 128,
+                  "height": 128,
+                  "stroke": "$acento",
+                  "strokeWidth": 1.5,
+                  "strokeAlignment": "inner",
+                  "fill": "#FFFFFF8C",
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "path",
+                  "id": "wC97D",
+                  "x": 100,
+                  "y": 264,
+                  "name": "Centro Epicteto",
+                  "width": 16,
+                  "height": 16,
+                  "stroke": "$acento",
+                  "strokeWidth": 1.5,
+                  "geometry": "M8 0v16m-8-8h16",
+                  "viewBox": [
+                    0,
+                    0,
+                    16,
+                    16
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "HSmfz",
+                  "x": 316,
+                  "y": 208,
+                  "name": "Alvo Aplicativos",
+                  "width": 128,
+                  "height": 128,
+                  "stroke": "$acento",
+                  "strokeWidth": 1.5,
+                  "strokeAlignment": "inner",
+                  "fill": "#FFFFFF8C",
+                  "cornerRadius": 4
+                },
+                {
+                  "type": "path",
+                  "id": "Hg1W6",
+                  "x": 372,
+                  "y": 264,
+                  "name": "Centro Aplicativos",
+                  "width": 16,
+                  "height": 16,
+                  "stroke": "$acento",
+                  "strokeWidth": 1.5,
+                  "geometry": "M8 0v16m-8-8h16",
+                  "viewBox": [
+                    0,
+                    0,
+                    16,
+                    16
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "path",
+              "id": "c7DUN8",
+              "x": 204,
+              "y": 128,
+              "name": "Guia x Epicteto",
+              "width": 1,
+              "height": 230,
+              "stroke": "$acento",
+              "strokeWidth": 1,
+              "strokeDash": [
+                4,
+                4
+              ],
+              "geometry": "M0.5 0v230",
+              "viewBox": [
+                0,
+                0,
+                1,
+                230
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fXPPM",
+              "x": 164,
+              "y": 106,
+              "name": "Cota x Epicteto",
+              "width": 80,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Fd70j",
+                  "name": "Valor x Epicteto",
+                  "fill": "$acento-preenchimento",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "content": "x 108"
+                }
+              ]
+            },
+            {
+              "type": "path",
+              "id": "f3SnEB",
+              "x": 476,
+              "y": 128,
+              "name": "Guia x Aplicativos",
+              "width": 1,
+              "height": 230,
+              "stroke": "$acento",
+              "strokeWidth": 1,
+              "strokeDash": [
+                4,
+                4
+              ],
+              "geometry": "M0.5 0v230",
+              "viewBox": [
+                0,
+                0,
+                1,
+                230
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "M8hZV",
+              "x": 436,
+              "y": 106,
+              "name": "Cota x Aplicativos",
+              "width": 80,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qY9vz",
+                  "name": "Valor x Aplicativos",
+                  "fill": "$acento-preenchimento",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "content": "x 380"
+                }
+              ]
+            },
+            {
+              "type": "path",
+              "id": "WF8wv",
+              "x": 74,
+              "y": 422,
+              "name": "Guia y",
+              "width": 66,
+              "height": 1,
+              "stroke": "$acento",
+              "strokeWidth": 1,
+              "strokeDash": [
+                4,
+                4
+              ],
+              "geometry": "M0 0.5h66",
+              "viewBox": [
+                0,
+                0,
+                66,
+                1
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "dg4Z5",
+              "x": 16,
+              "y": 410,
+              "name": "Cota y",
+              "width": 54,
+              "height": 24,
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "KO9o1",
+                  "name": "Valor y",
+                  "fill": "$acento-preenchimento",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "content": "y 272"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qm0wS",
+              "x": 888,
+              "y": 150,
+              "name": "Especificação",
+              "width": 528,
+              "layout": "vertical",
+              "gap": 36,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "PwHrq",
+                  "name": "Título da especificação",
+                  "fill": "$texto-primario",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 40,
+                  "fontWeight": "600",
+                  "letterSpacing": -1,
+                  "lineHeight": 1.15,
+                  "content": "O Finder põe os ícones.\nO resto é imagem."
+                },
+                {
+                  "type": "frame",
+                  "id": "CT5iG",
+                  "name": "Medidas do instalador",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Tywea",
+                      "name": "Linha Janela",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "clXb4",
+                          "name": "Item Janela",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Janela",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Mw91W",
+                          "name": "Valor Janela",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yxLNg",
+                              "name": "Número Janela",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "700 × 732"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uyNEL",
+                              "name": "Nota Janela",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "700 de conteúdo e 32 da barra de título",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Om80t",
+                      "name": "Linha Fundo",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b9iav",
+                          "name": "Item Fundo",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Fundo",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bM70L",
+                          "name": "Valor Fundo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "T97w4",
+                              "name": "Número Fundo",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "700 × 700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tI9W2",
+                              "name": "Nota Fundo",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Mais a versão 2x, 1400 × 1400, no mesmo TIFF",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zis4k",
+                      "name": "Linha Ícones",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BcZdA",
+                          "name": "Item Ícones",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Ícones",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eGWpe",
+                          "name": "Valor Ícones",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LP9uk",
+                              "name": "Número Ícones",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "128"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RpxAW",
+                              "name": "Nota Ícones",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Nome embaixo, em 13",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T3Gy2",
+                      "name": "Linha Epicteto.app",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ictoc",
+                          "name": "Item Epicteto.app",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Epicteto.app",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w59gE8",
+                          "name": "Valor Epicteto.app",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Jx8xf",
+                              "name": "Número Epicteto.app",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "108, 272"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FX8rM",
+                              "name": "Nota Epicteto.app",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Centro do ícone, a partir do canto do fundo",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aZ2JS",
+                      "name": "Linha Aplicativos",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kgETd",
+                          "name": "Item Aplicativos",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Aplicativos",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m1L3d0",
+                          "name": "Valor Aplicativos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LOPl9",
+                              "name": "Número Aplicativos",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "380, 272"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OtAEX",
+                              "name": "Nota Aplicativos",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Atalho para /Applications",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "P5uSv4",
+                      "name": "Linha Barras do Finder",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UMEyd",
+                          "name": "Item Barras do Finder",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Barras do Finder",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qXrX0",
+                          "name": "Valor Barras do Finder",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UH25w",
+                              "name": "Número Barras do Finder",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "Ocultas"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uOAqY",
+                              "name": "Nota Barras do Finder",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Ferramentas, lateral, caminho e status",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C64kf",
+                      "name": "Linha Aparência",
+                      "width": "fill_container",
+                      "stroke": "$separador",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 16,
+                      "padding": [
+                        22,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iqKg2",
+                          "name": "Item Aparência",
+                          "width": 150,
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 16,
+                          "fontWeight": "500",
+                          "content": "Aparência",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WETwx",
+                          "name": "Valor Aparência",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jBqm3",
+                              "name": "Número Aparência",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 16,
+                              "fontWeight": "600",
+                              "content": "Clara"
+                            },
+                            {
+                              "type": "text",
+                              "id": "bYiCY",
+                              "name": "Nota Aparência",
+                              "width": "fill_container",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "O Finder escreve os nomes em preto sobre o fundo",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "y2taXz",
+          "x": 6368,
+          "y": 0,
+          "name": "Instalação / Fundo",
+          "width": 700,
+          "height": 700,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "#FFFFFF",
+                "position": 0
+              },
+              {
+                "color": "#DCDDE2",
+                "position": 1
+              }
+            ]
+          },
+          "reusable": true,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "path",
+              "id": "wo9Bd",
+              "x": 0,
+              "y": 0,
+              "name": "Pálpebras",
+              "width": 700,
+              "height": 700,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#FF9F0A59",
+                  "offset": {
+                    "x": 0,
+                    "y": 18
+                  },
+                  "blur": 40
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#7A450033",
+                  "offset": {
+                    "x": 0,
+                    "y": 3
+                  },
+                  "blur": 6
+                }
+              ],
+              "fill": {
+                "type": "shader",
+                "enabled": true,
+                "url": "epicteto-assets/tecla.glsl",
+                "uniforms": {
+                  "u_color": "#FF9F0A",
+                  "u_bevel": 0.014,
+                  "u_light": 0.2,
+                  "u_fall": 0.08
+                }
+              },
+              "geometry": "M138.08668 66.1122l244 168a46 46 0 0 1-52.17336 75.7756l-244-168a46 46 0 0 1 52.17336-75.7756z m244 243.7756l-244 168a46 46 0 0 1-52.17336-75.7756l244-168a46 46 0 0 1 52.17336 75.7756z",
+              "viewBox": [
+                0,
+                0,
+                700,
+                700
+              ]
+            },
+            {
+              "type": "script",
+              "id": "UvWb2",
+              "x": 176,
+              "y": 242,
+              "name": "Funil",
+              "width": 78,
+              "height": 60,
+              "scriptUri": "epicteto-assets/funil.js",
+              "inputs": {
+                "passos": 3,
+                "traco": 4,
+                "cor": "#C96F01"
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "g7I97",
+              "x": 548,
+              "y": 78,
+              "name": "Olho aberto",
+              "width": 92,
+              "height": 388,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#23232733",
+                  "offset": {
+                    "x": 0,
+                    "y": 14
+                  },
+                  "blur": 28
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#23232740",
+                  "offset": {
+                    "x": 0,
+                    "y": 2
+                  },
+                  "blur": 4
+                }
+              ],
+              "fill": {
+                "type": "shader",
+                "enabled": true,
+                "url": "epicteto-assets/tecla.glsl",
+                "uniforms": {
+                  "u_color": "#232327",
+                  "u_bevel": 0.014,
+                  "u_light": 0.2,
+                  "u_fall": 0.08
+                }
+              },
+              "cornerRadius": 31
+            },
+            {
+              "type": "rectangle",
+              "id": "u3WL5L",
+              "x": 263,
+              "y": 580,
+              "name": "Boca",
+              "width": 180,
+              "height": 68,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#23232733",
+                  "offset": {
+                    "x": 0,
+                    "y": 14
+                  },
+                  "blur": 28
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#23232740",
+                  "offset": {
+                    "x": 0,
+                    "y": 2
+                  },
+                  "blur": 4
+                }
+              ],
+              "fill": {
+                "type": "shader",
+                "enabled": true,
+                "url": "epicteto-assets/tecla.glsl",
+                "uniforms": {
+                  "u_color": "#232327",
+                  "u_bevel": 0.014,
+                  "u_light": 0.2,
+                  "u_fall": 0.08
+                }
+              },
+              "cornerRadius": 34
+            },
+            {
+              "type": "text",
+              "id": "OExqa",
+              "x": 66,
+              "y": 589,
+              "name": "O que depende",
+              "fill": "#1D1D1F",
+              "fontFamily": "$fonte-interface",
+              "fontSize": 20,
+              "fontWeight": "600",
+              "letterSpacing": -0.3,
+              "lineHeight": 1.25,
+              "content": "Arrastar\ndepende de você."
+            },
+            {
+              "type": "text",
+              "id": "b1sNun",
+              "x": 480,
+              "y": 589,
+              "name": "O que não depende",
+              "width": 160,
+              "fill": "#1D1D1F",
+              "fontFamily": "$fonte-interface",
+              "fontSize": 20,
+              "fontWeight": "600",
+              "letterSpacing": -0.3,
+              "lineHeight": 1.25,
+              "textAlign": "right",
+              "content": "Copiar,\nnão.",
+              "textGrowth": "fixed-width"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "BHbw2",
+          "x": 0,
+          "y": 1062,
+          "name": "Instalação / Guia",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1512,
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Y1svxM",
+              "name": "Abertura",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 56,
+              "padding": [
+                96,
+                80,
+                88,
+                80
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zIwMf",
+                  "name": "Frase",
+                  "fill": "#1D1D1F",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 102,
+                  "fontWeight": "600",
+                  "letterSpacing": -4,
+                  "lineHeight": 1.06,
+                  "content": "Arrastar depende de você.\nCopiar, não."
+                },
+                {
+                  "type": "frame",
+                  "id": "iVbwn",
+                  "name": "Origem da frase",
+                  "width": "fill_container",
+                  "gap": 72,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "O99Ql",
+                      "name": "Manual",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CEtdM",
+                          "name": "Citação",
+                          "width": "fill_container",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 30,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.6,
+                          "lineHeight": 1.3,
+                          "content": "“Algumas coisas dependem de nós,\noutras não.”",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WSQI0",
+                          "name": "Fonte da citação",
+                          "fill": "#1D1D1FBF",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "content": "Epicteto, abertura do Manual"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qRBog",
+                      "name": "Regra do app",
+                      "width": "fill_container",
+                      "fill": "#1D1D1FD9",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 20,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.5,
+                      "content": "O app leva o nome do filósofo e segue a regra dele. O rosto pisca quando precisa de você e fica de olhos abertos quando não precisa. A instalação se divide do mesmo jeito: o laranja é a sua parte, o escuro é a do macOS.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IJJhg",
+              "name": "Etapas",
+              "width": "fill_container",
+              "height": 3204,
+              "fill": "#232327",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "path",
+                  "id": "Ti9Hu",
+                  "x": -60,
+                  "y": -60,
+                  "name": "Lado que depende de você",
+                  "width": 1072,
+                  "height": 3324,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#00000073",
+                    "offset": {
+                      "x": 0,
+                      "y": 14
+                    },
+                    "blur": 40
+                  },
+                  "fill": {
+                    "type": "shader",
+                    "enabled": true,
+                    "url": "epicteto-assets/tecla.glsl",
+                    "uniforms": {
+                      "u_color": "#FF9F0A",
+                      "u_bevel": 0.012,
+                      "u_light": 0.2,
+                      "u_fall": 0.06
+                    }
+                  },
+                  "geometry": "M-60-60l560 0 0 60 467.66406 325.17267q44.33594 30.82733 0 61.65466l-423.32812 294.34534q-44.33594 30.82733 0 61.65466l423.32812 294.34534q44.33594 30.82733 0 61.65466l-423.32812 294.34534q-44.33594 30.82733 0 61.65466l423.32812 294.34534q44.33594 30.82733 0 61.65466l-423.32812 294.34534q-44.33594 30.82733 0 61.65466l423.32812 294.34534q44.33594 30.82733 0 61.65466l-423.32812 294.34534q-44.33594 30.82733 0 61.65466l467.66406 325.17267 0 60-1072 0z",
+                  "viewBox": [
+                    -60,
+                    -60,
+                    1072,
+                    3324
+                  ]
+                },
+                {
+                  "type": "script",
+                  "id": "nl36e",
+                  "x": 640,
+                  "y": 356,
+                  "name": "Percurso",
+                  "width": 232,
+                  "height": 2404,
+                  "clip": true,
+                  "scriptUri": "epicteto-assets/percurso.js",
+                  "inputs": {
+                    "periodo": 712
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "ceThe",
+                  "x": 80,
+                  "y": 56,
+                  "name": "Título do lado laranja",
+                  "fill": "#1D1D1F",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 34,
+                  "fontWeight": "600",
+                  "letterSpacing": -0.8,
+                  "content": "Depende de você"
+                },
+                {
+                  "type": "text",
+                  "id": "IE8Ve",
+                  "x": 1052,
+                  "y": 56,
+                  "name": "Título do lado escuro",
+                  "fill": "#F5F5F7",
+                  "fontFamily": "$fonte-interface",
+                  "fontSize": 34,
+                  "fontWeight": "600",
+                  "letterSpacing": -0.8,
+                  "content": "Não depende"
+                },
+                {
+                  "type": "frame",
+                  "id": "biFJJ",
+                  "x": 80,
+                  "y": 266,
+                  "name": "Etapa Baixar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "A8I0G0",
+                      "name": "Verbo Baixar",
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Baixar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JMRsU",
+                      "name": "Explicação Baixar",
+                      "width": "fill_container",
+                      "fill": "#1D1D1FE6",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Baixe o Epicteto.dmg e abra com dois cliques.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V5vcDK",
+                  "x": 520,
+                  "y": 236,
+                  "name": "Cena Baixar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "r7j6Y",
+                      "x": 20,
+                      "y": 20,
+                      "name": "Arquivo Epicteto.dmg",
+                      "width": 200,
+                      "height": 200,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/arquivo-dmg.png",
+                        "mode": "contain"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ehpXx",
+                  "x": 1052,
+                  "y": 622,
+                  "name": "Etapa Montar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "H3m8HF",
+                      "name": "Verbo Montar",
+                      "fill": "#F5F5F7",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Montar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "LGCkj",
+                      "name": "Explicação Montar",
+                      "width": "fill_container",
+                      "fill": "#F5F5F7D9",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "O macOS monta o disco Epicteto e abre a janela de instalação.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T9aVg",
+                  "x": 752,
+                  "y": 592,
+                  "name": "Cena Montar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "m5dy8X",
+                      "x": 20,
+                      "y": 20,
+                      "name": "Disco Epicteto",
+                      "width": 200,
+                      "height": 200,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/disco-montado.png",
+                        "mode": "contain"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DL3sZ",
+                  "x": 80,
+                  "y": 978,
+                  "name": "Etapa Arrastar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "S8RKoS",
+                      "name": "Verbo Arrastar",
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Arrastar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mtbur",
+                      "name": "Explicação Arrastar",
+                      "width": "fill_container",
+                      "fill": "#1D1D1FE6",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Leve o ícone até a pasta Aplicativos, pelo meio da piscada.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mAMi8",
+                  "x": 520,
+                  "y": 948,
+                  "name": "Cena Arrastar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gQ7yt",
+                      "x": 10,
+                      "y": 60,
+                      "name": "Ícone do Epicteto",
+                      "opacity": 0.3,
+                      "width": 120,
+                      "height": 120,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 27,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "S7SRbw",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "SJoZ4",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "kfGAW",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "odb4F",
+                      "x": 50,
+                      "y": 60,
+                      "name": "Ícone do Epicteto",
+                      "opacity": 0.55,
+                      "width": 120,
+                      "height": 120,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 27,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "YKrLS",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "K7D4eC",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "QP8Ps",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SDoBj",
+                      "x": 96,
+                      "y": 60,
+                      "name": "Ícone do Epicteto",
+                      "width": 120,
+                      "height": 120,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 27,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "S2mqPD",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "n5jurr",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "A3pSio",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 120,
+                          "height": 120,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "Cc367",
+                      "x": 176,
+                      "y": 146,
+                      "name": "Ponteiro",
+                      "width": 34,
+                      "height": 48,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 3,
+                      "strokeLinejoin": "round",
+                      "fill": "#000000",
+                      "geometry": "M1 1l0 18 4.4-4 3 7.2 3.2-1.4-3-7 6 0z",
+                      "viewBox": [
+                        0,
+                        0,
+                        17,
+                        24
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hWpxA",
+                  "x": 1052,
+                  "y": 1334,
+                  "name": "Etapa Copiar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "s4cfZq",
+                      "name": "Verbo Copiar",
+                      "fill": "#F5F5F7",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Copiar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FPeAi",
+                      "name": "Explicação Copiar",
+                      "width": "fill_container",
+                      "fill": "#F5F5F7D9",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "O Finder põe o app em Aplicativos. O original continua no disco.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Dd2sD",
+                  "x": 752,
+                  "y": 1304,
+                  "name": "Cena Copiar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "e1zP5P",
+                      "x": 15,
+                      "y": 0,
+                      "name": "Pasta Aplicativos",
+                      "width": 210,
+                      "height": 210,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "epicteto-assets/pasta-aplicativos.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "m0pOYv",
+                      "x": 40,
+                      "y": 198,
+                      "name": "Progresso da cópia",
+                      "width": 160,
+                      "height": 10,
+                      "fill": "#FFFFFF40",
+                      "cornerRadius": 5,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "u6RIV",
+                          "name": "Parte copiada",
+                          "width": 104,
+                          "height": 10,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 5
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HeVpb",
+                  "x": 80,
+                  "y": 1690,
+                  "name": "Etapa Abrir",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GNMEn",
+                      "name": "Verbo Abrir",
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Abrir"
+                    },
+                    {
+                      "type": "text",
+                      "id": "m9lTR",
+                      "name": "Explicação Abrir",
+                      "width": "fill_container",
+                      "fill": "#1D1D1FE6",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Dois cliques no Epicteto, agora dentro de Aplicativos.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GmaOT",
+                  "x": 520,
+                  "y": 1660,
+                  "name": "Cena Abrir",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "UHnH6",
+                      "x": 12,
+                      "y": 12,
+                      "name": "Onda do clique",
+                      "width": 216,
+                      "height": 216,
+                      "stroke": "#1D1D1F59",
+                      "strokeWidth": 4,
+                      "strokeAlignment": "inner",
+                      "cornerRadius": 54
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "AvzRW",
+                      "x": 28,
+                      "y": 28,
+                      "name": "Onda do clique",
+                      "width": 184,
+                      "height": 184,
+                      "stroke": "#1D1D1FA6",
+                      "strokeWidth": 4,
+                      "strokeAlignment": "inner",
+                      "cornerRadius": 46
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HkXUK",
+                      "x": 46,
+                      "y": 46,
+                      "name": "Ícone do Epicteto",
+                      "width": 148,
+                      "height": 148,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 33.300000000000004,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "Vgfis",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 148,
+                          "height": 148,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "k0bhW",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 148,
+                          "height": 148,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "Yf57y",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 148,
+                          "height": 148,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "jtbrW",
+                      "x": 130,
+                      "y": 130,
+                      "name": "Ponteiro",
+                      "width": 34,
+                      "height": 48,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 3,
+                      "strokeLinejoin": "round",
+                      "fill": "#000000",
+                      "geometry": "M1 1l0 18 4.4-4 3 7.2 3.2-1.4-3-7 6 0z",
+                      "viewBox": [
+                        0,
+                        0,
+                        17,
+                        24
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EhLFR",
+                  "x": 1052,
+                  "y": 2046,
+                  "name": "Etapa Conferir",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JuTJ4",
+                      "name": "Verbo Conferir",
+                      "fill": "#F5F5F7",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Conferir"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Tlpwd",
+                      "name": "Explicação Conferir",
+                      "width": "fill_container",
+                      "fill": "#F5F5F7D9",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "O macOS verifica a assinatura e a notarização antes da primeira abertura.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tSX5M",
+                  "x": 752,
+                  "y": 2016,
+                  "name": "Cena Conferir",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Yq9f4",
+                      "x": 40,
+                      "y": 40,
+                      "name": "Ícone do Epicteto",
+                      "width": 160,
+                      "height": 160,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#0000001A",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#DCDDE2",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 36,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "BXONN",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho esquerdo",
+                          "width": 160,
+                          "height": 160,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "fDVgZ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Olho direito",
+                          "width": 160,
+                          "height": 160,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "path",
+                          "id": "NQ2AE",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Boca",
+                          "width": 160,
+                          "height": 160,
+                          "fill": {
+                            "type": "shader",
+                            "enabled": true,
+                            "url": "epicteto-assets/tecla.glsl",
+                            "uniforms": {
+                              "u_color": "#232327",
+                              "u_bevel": 0.012,
+                              "u_light": 0.18,
+                              "u_fall": 0.08
+                            }
+                          },
+                          "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            1000,
+                            1000
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eMNpl",
+                      "x": 158,
+                      "y": 150,
+                      "name": "Selo de conferido",
+                      "width": 64,
+                      "height": 64,
+                      "stroke": "#232327",
+                      "strokeWidth": 6,
+                      "strokeAlignment": "outer",
+                      "fill": "#30D158",
+                      "cornerRadius": 32,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ZImvm",
+                          "name": "Conferido",
+                          "width": 42,
+                          "height": 42,
+                          "library": "Material Symbols Rounded",
+                          "icon": "check",
+                          "weight": 700,
+                          "fill": "#000000"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ork3b",
+                  "x": 80,
+                  "y": 2402,
+                  "name": "Etapa Confirmar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RHdqI",
+                      "name": "Verbo Confirmar",
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Confirmar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HbL3O",
+                      "name": "Explicação Confirmar",
+                      "width": "fill_container",
+                      "fill": "#1D1D1FE6",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Se o macOS avisar que o app veio da internet, clique em Abrir.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Jiumh",
+                  "x": 520,
+                  "y": 2372,
+                  "name": "Cena Confirmar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HT8VF",
+                      "x": -10,
+                      "y": -4,
+                      "name": "Aviso do macOS",
+                      "width": 260,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 12
+                        },
+                        "blur": 28
+                      },
+                      "fill": "#F5F5F7",
+                      "cornerRadius": 22,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "padding": 18,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WJjYI",
+                          "name": "Lugar do ícone",
+                          "width": 52,
+                          "height": 52,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YjHI7",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Ícone do Epicteto",
+                              "width": 52,
+                              "height": 52,
+                              "stroke": "#0000001A",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "fill": {
+                                "type": "gradient",
+                                "gradientType": "linear",
+                                "enabled": true,
+                                "rotation": 180,
+                                "size": {
+                                  "height": 1
+                                },
+                                "colors": [
+                                  {
+                                    "color": "#FFFFFF",
+                                    "position": 0
+                                  },
+                                  {
+                                    "color": "#DCDDE2",
+                                    "position": 1
+                                  }
+                                ]
+                              },
+                              "cornerRadius": 11.700000000000001,
+                              "layout": "none",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "C3Jvqq",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Olho esquerdo",
+                                  "width": 52,
+                                  "height": 52,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "epicteto-assets/tecla.glsl",
+                                    "uniforms": {
+                                      "u_color": "#232327",
+                                      "u_bevel": 0.012,
+                                      "u_light": 0.18,
+                                      "u_fall": 0.08
+                                    }
+                                  },
+                                  "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                                  "viewBox": [
+                                    0,
+                                    0,
+                                    1000,
+                                    1000
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "FtoT4",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Olho direito",
+                                  "width": 52,
+                                  "height": 52,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "epicteto-assets/tecla.glsl",
+                                    "uniforms": {
+                                      "u_color": "#232327",
+                                      "u_bevel": 0.012,
+                                      "u_light": 0.18,
+                                      "u_fall": 0.08
+                                    }
+                                  },
+                                  "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                                  "viewBox": [
+                                    0,
+                                    0,
+                                    1000,
+                                    1000
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "sHJz4",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Boca",
+                                  "width": 52,
+                                  "height": 52,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "epicteto-assets/tecla.glsl",
+                                    "uniforms": {
+                                      "u_color": "#232327",
+                                      "u_bevel": 0.012,
+                                      "u_light": 0.18,
+                                      "u_fall": 0.08
+                                    }
+                                  },
+                                  "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                                  "viewBox": [
+                                    0,
+                                    0,
+                                    1000,
+                                    1000
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZIedW",
+                          "name": "Pergunta",
+                          "width": "fill_container",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.35,
+                          "content": "“Epicteto” é um app baixado da internet. Tem certeza de que deseja abri-lo?",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vnA8y",
+                          "name": "Respostas",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "d9stcK",
+                              "type": "ref",
+                              "ref": "sun1G",
+                              "name": "Botão Cancelar",
+                              "variant": {
+                                "papel": "secundario"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "kMOAl": {
+                                  "content": "Cancelar"
+                                }
+                              }
+                            },
+                            {
+                              "id": "TPiId",
+                              "type": "ref",
+                              "ref": "sun1G",
+                              "name": "Botão Abrir",
+                              "variant": {
+                                "papel": "principal"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "yWMnv": {
+                                  "content": "Abrir"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WzVM6",
+                  "x": 1052,
+                  "y": 2758,
+                  "name": "Etapa Vigiar",
+                  "width": 380,
+                  "height": 180,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZqsT6",
+                      "name": "Verbo Vigiar",
+                      "fill": "#F5F5F7",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Vigiar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UCXRx",
+                      "name": "Explicação Vigiar",
+                      "width": "fill_container",
+                      "fill": "#F5F5F7D9",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "O rosto vai para a barra de menus, de olhos abertos, enquanto os agentes trabalham.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RwT3Q",
+                  "x": 752,
+                  "y": 2728,
+                  "name": "Cena Vigiar",
+                  "width": 240,
+                  "height": 240,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "cTkYd",
+                      "x": -5,
+                      "y": -5,
+                      "name": "Olho esquerdo",
+                      "width": 250,
+                      "height": 250,
+                      "fill": "#F5F5F7",
+                      "geometry": "M232 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "E0xE8B",
+                      "x": -5,
+                      "y": -5,
+                      "name": "Olho direito",
+                      "width": 250,
+                      "height": 250,
+                      "fill": "#F5F5F7",
+                      "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "U29KR",
+                      "x": -5,
+                      "y": -5,
+                      "name": "Boca",
+                      "width": 250,
+                      "height": 250,
+                      "fill": "#F5F5F7",
+                      "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jnC5F",
+                  "x": 80,
+                  "y": 3010,
+                  "name": "Volta para você",
+                  "width": 560,
+                  "height": 140,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "g3p2cT",
+                      "x": -24,
+                      "y": -10,
+                      "name": "Olho que pisca",
+                      "width": 150,
+                      "height": 150,
+                      "fill": "#1D1D1F",
+                      "geometry": "M268.5 226.9a50 50 0 0 0-57 82.2l190 132a50 50 0 0 0 57-82.2z m190 214.2a50 50 0 0 0-57-82.2l-190 132a50 50 0 0 0 57 82.2z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "e4IaC",
+                      "x": -24,
+                      "y": -10,
+                      "name": "Olho direito",
+                      "width": 150,
+                      "height": 150,
+                      "fill": "#1D1D1F",
+                      "geometry": "M732 235a36 36 0 0 0-36 36l0 258a36 36 0 0 0 36 36l36 0a36 36 0 0 0 36-36l0-258a36 36 0 0 0-36-36z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "Z3Kz5r",
+                      "x": -24,
+                      "y": -10,
+                      "name": "Boca",
+                      "width": 150,
+                      "height": 150,
+                      "fill": "#1D1D1F",
+                      "geometry": "M408 688a48 48 0 0 0-48 48l0 0a48 48 0 0 0 48 48l184 0a48 48 0 0 0 48-48l0 0a48 48 0 0 0-48-48z",
+                      "viewBox": [
+                        0,
+                        0,
+                        1000,
+                        1000
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "acRTW",
+                      "x": 142,
+                      "y": 36,
+                      "name": "Texto da volta",
+                      "width": 420,
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 24,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Ejete o disco e siga a vida.\nQuando o rosto piscar, é com você.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uBMn9",
+              "name": "Montar o DMG",
+              "width": "fill_container",
+              "fill": "#F5F5F7",
+              "layout": "vertical",
+              "gap": 56,
+              "padding": [
+                96,
+                0,
+                104,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "YVWyH",
+                  "name": "Cabeçalho da geração",
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    80
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qQsh3",
+                      "name": "Título da montagem",
+                      "fill": "#1D1D1F",
+                      "fontFamily": "$fonte-interface",
+                      "fontSize": 66,
+                      "fontWeight": "600",
+                      "letterSpacing": -2.4,
+                      "lineHeight": 1.1,
+                      "content": "Para gerar o DMG"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SK5c8",
+                  "name": "Um comando",
+                  "width": "fill_container",
+                  "height": 600,
+                  "fill": "#232327",
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "HlwRc",
+                      "x": -60,
+                      "y": -60,
+                      "name": "Lado que depende de você",
+                      "width": 892,
+                      "height": 720,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000073",
+                        "offset": {
+                          "x": 0,
+                          "y": 14
+                        },
+                        "blur": 40
+                      },
+                      "fill": {
+                        "type": "shader",
+                        "enabled": true,
+                        "url": "epicteto-assets/tecla.glsl",
+                        "uniforms": {
+                          "u_color": "#FF9F0A",
+                          "u_bevel": 0.012,
+                          "u_light": 0.2,
+                          "u_fall": 0.06
+                        }
+                      },
+                      "geometry": "M-60-60l374 0 86 60 387.6552 269.1876q44.3448 30.8124 0 61.6248l-387.6552 269.1876-86 60-374 0z",
+                      "viewBox": [
+                        -60,
+                        -60,
+                        892,
+                        720
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ljOa4",
+                      "x": 80,
+                      "y": 0,
+                      "name": "Etapa Rodar",
+                      "width": 500,
+                      "height": 600,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OS89d",
+                          "name": "Verbo Rodar",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 66,
+                          "fontWeight": "600",
+                          "letterSpacing": -2.4,
+                          "lineHeight": 1.1,
+                          "content": "Rodar"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yZCSL",
+                          "name": "Comando",
+                          "fill": "#232327",
+                          "cornerRadius": 18,
+                          "padding": [
+                            20,
+                            28
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Z8x8h",
+                              "name": "Código do comando",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": 40,
+                              "fontWeight": "500",
+                              "content": "script/dmg"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qQOZf",
+                          "name": "Explicação Rodar",
+                          "fill": "#1D1D1FE6",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 22,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Na main, depois do merge.\nO resto o script faz sozinho."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vUZJe",
+                      "x": 932,
+                      "y": 0,
+                      "name": "O que o script faz",
+                      "width": 500,
+                      "height": 600,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mPArB",
+                          "name": "Passo Testar",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zXQPF",
+                              "name": "Verbo Testar",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 28,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6,
+                              "content": "Testar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "eDM6r",
+                              "name": "Explicação Testar",
+                              "width": "fill_container",
+                              "fill": "#F5F5F7D9",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 19,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Compila o app e roda os testes com script/check.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Fmvek",
+                          "name": "Passo Assinar",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aAmeb",
+                              "name": "Verbo Assinar",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 28,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6,
+                              "content": "Assinar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EjpF2",
+                              "name": "Explicação Assinar",
+                              "width": "fill_container",
+                              "fill": "#F5F5F7D9",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 19,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Usa o Developer ID da Noclaf, pela conta do Xcode.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jIoXu",
+                          "name": "Passo Notarizar",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IGDtP",
+                              "name": "Verbo Notarizar",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 28,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6,
+                              "content": "Notarizar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "vKwDJ",
+                              "name": "Explicação Notarizar",
+                              "width": "fill_container",
+                              "fill": "#F5F5F7D9",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 19,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Envia à Apple e espera a resposta por até 15 minutos.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i1VeRn",
+                          "name": "Passo Montar a janela",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nz3Cn",
+                              "name": "Verbo Montar a janela",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 28,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6,
+                              "content": "Montar a janela"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v7NSd",
+                              "name": "Explicação Montar a janela",
+                              "width": "fill_container",
+                              "fill": "#F5F5F7D9",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 19,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Põe os ícones no lugar, com as medidas desta página.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tP3cM",
+                          "name": "Passo Entregar",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oVsG4",
+                              "name": "Verbo Entregar",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 28,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6,
+                              "content": "Entregar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SNktr",
+                              "name": "Explicação Entregar",
+                              "width": "fill_container",
+                              "fill": "#F5F5F7D9",
+                              "fontFamily": "$fonte-interface",
+                              "fontSize": 19,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Grava build/Epicteto-<versão>.dmg.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "A3tP7",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Percurso automático",
+                      "width": 1512,
+                      "height": 600,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M838 300c42 0 0-197.5 54-197.5v364",
+                      "viewBox": [
+                        0,
+                        0,
+                        1512,
+                        600
+                      ]
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "s1ueA9",
+                      "x": 883,
+                      "y": 93.5,
+                      "name": "Parada 1",
+                      "width": 18,
+                      "height": 18,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeAlignment": "inner",
+                      "fill": "#232327"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "V0CND1",
+                      "x": 883,
+                      "y": 184.5,
+                      "name": "Parada 2",
+                      "width": 18,
+                      "height": 18,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeAlignment": "inner",
+                      "fill": "#232327"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "IRHjE",
+                      "x": 883,
+                      "y": 275.5,
+                      "name": "Parada 3",
+                      "width": 18,
+                      "height": 18,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeAlignment": "inner",
+                      "fill": "#232327"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "suxWy",
+                      "x": 883,
+                      "y": 366.5,
+                      "name": "Parada 4",
+                      "width": 18,
+                      "height": 18,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeAlignment": "inner",
+                      "fill": "#232327"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "x9aOY",
+                      "x": 883,
+                      "y": 457.5,
+                      "name": "Parada 5",
+                      "width": 18,
+                      "height": 18,
+                      "stroke": "#F5F5F7",
+                      "strokeWidth": 5,
+                      "strokeAlignment": "inner",
+                      "fill": "#232327"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QSl7v",
+                  "name": "Antes e depois do comando",
+                  "width": "fill_container",
+                  "gap": 52,
+                  "padding": [
+                    0,
+                    80
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hwIdg",
+                      "name": "Antes de rodar",
+                      "width": "fill_container",
+                      "stroke": "#1D1D1F",
+                      "strokeWidth": {
+                        "top": 2
+                      },
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        24,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q6jjGk",
+                          "name": "Título Antes de rodar",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 28,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.6,
+                          "content": "Antes de rodar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "IFhCa",
+                          "name": "Texto Antes de rodar",
+                          "width": "fill_container",
+                          "fill": "#1D1D1FD9",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.45,
+                          "content": "Entre com a conta da Noclaf no Xcode, permita o controle do Finder e ejete qualquer disco Epicteto.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tXAau",
+                      "name": "Se o fundo mudar",
+                      "width": "fill_container",
+                      "stroke": "#1D1D1F",
+                      "strokeWidth": {
+                        "top": 2
+                      },
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        24,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tGAQj",
+                          "name": "Título Se o fundo mudar",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 28,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.6,
+                          "content": "Se o fundo mudar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Y2iVA",
+                          "name": "Texto Se o fundo mudar",
+                          "width": "fill_container",
+                          "fill": "#1D1D1FD9",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.45,
+                          "content": "Exporte Instalação / Fundo em 1x e 2x e junte as duas em design/dmg-fundo.tiff, ambas com 700 pt. Não use tiffutil -cathidpicheck: ele deixa a de 2x com 1400 pt.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sexkD",
+                      "name": "Para publicar",
+                      "width": "fill_container",
+                      "stroke": "#1D1D1F",
+                      "strokeWidth": {
+                        "top": 2
+                      },
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        24,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vIPZb",
+                          "name": "Título Para publicar",
+                          "fill": "#1D1D1F",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 28,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.6,
+                          "content": "Para publicar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Fg2W4",
+                          "name": "Texto Para publicar",
+                          "width": "fill_container",
+                          "fill": "#1D1D1FD9",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.45,
+                          "content": "O link do README abre sempre a última versão publicada.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jsOn5",
+                          "name": "Comando de publicação",
+                          "width": "fill_container",
+                          "fill": "#232327",
+                          "cornerRadius": 14,
+                          "padding": [
+                            18,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nEHGP",
+                              "name": "Código de publicação",
+                              "fill": "#F5F5F7",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "gh release create v<versão> \\\n  build/Epicteto-<versão>.dmg"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
       "id": "GeWGs",
       "name": "Marca",
       "children": [
