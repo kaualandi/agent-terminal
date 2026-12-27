@@ -11,7 +11,7 @@ final class Island {
         let connection: PermissionServer.Connection?
         var id: UUID { connection?.id ?? pane.id }
     }
-    enum Content: Equatable { case resting, working, list, waiting, finished(UUID) }
+    enum Content: Equatable { case resting, working, list, waiting, installed, finished(UUID) }
 
     var isEnabled = UserDefaults.standard.object(forKey: "island") as? Bool ?? true {
         didSet {
@@ -29,6 +29,9 @@ final class Island {
     private var dismissed: Set<UUID> = []
     private var finished: UUID?
     private(set) var notch: CGSize?
+    /// Disco do instalador ainda montado depois de copiar o app para Aplicativos.
+    private(set) var installer: URL?
+    private(set) var installerError: String?
     @ObservationIgnored private unowned let model: AppModel
     @ObservationIgnored private let server = PermissionServer()
     @ObservationIgnored private var panel: NSPanel?
@@ -41,6 +44,7 @@ final class Island {
         server.onRequest = { [weak self] in self?.receive($0) }
         server.onClose = { [weak self] closed in self?.connections.removeAll { $0.id == closed.id } }
         if isEnabled { server.start() }
+        installer = Self.mountedInstaller()
         let panel = IslandPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .statusBar + 1
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
@@ -92,6 +96,7 @@ final class Island {
         if let pinned, pinned == .list || !items.isEmpty { return pinned }
         if isExpanded { return .list }
         if items.contains(where: { !dismissed.contains($0.id) && !model.isWatching($0.pane) }) { return .waiting }
+        if installer != nil { return .installed }
         if let finished { return .finished(finished) }
         return model.working.isEmpty && model.waiting.isEmpty ? .resting : .working
     }
@@ -174,6 +179,28 @@ final class Island {
         dismissed = Set(items.map(\.id))
         finished = nil
         collapse()
+    }
+
+    func ejectInstaller() {
+        guard let installer else { return }
+        Task {
+            do {
+                try await Task.detached { try NSWorkspace.shared.unmountAndEjectDevice(at: installer) }.value
+                self.installer = nil
+            } catch { installerError = error.localizedDescription }
+        }
+    }
+
+    func dismissInstaller() { installer = nil }
+
+    /// Só quando o app já roda de Aplicativos e o mesmo app está num disco somente leitura, como o do DMG.
+    private static func mountedInstaller() -> URL? {
+        let app = Bundle.main.bundleURL
+        guard app.path.hasPrefix("/Applications/") else { return nil }
+        return FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeIsReadOnlyKey], options: .skipHiddenVolumes)?.first { volume in
+            (try? volume.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true
+                && Bundle(url: volume.appending(path: app.lastPathComponent))?.bundleIdentifier == Bundle.main.bundleIdentifier
+        }
     }
 
     func open(_ pane: Pane) {

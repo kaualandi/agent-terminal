@@ -9,7 +9,8 @@ struct IslandView: View {
     var body: some View {
         let content = island.content, hasNotch = island.notch != nil
         VStack(spacing: 0) {
-            if let notch = island.notch, content != .resting { bar(content).frame(height: notch.height) }
+            if let notch = island.notch, content == .installed { Color.clear.frame(height: notch.height) }
+            else if let notch = island.notch, content != .resting { bar(content).frame(height: notch.height) }
             else if content == .working || content == .list { bar(content).frame(height: 32) }
             expanded(content).padding(.top, hasNotch || content == .working || content == .list ? 0 : 12)
         }
@@ -36,6 +37,7 @@ struct IslandView: View {
         case .working: notch + 2 * 48
         case .list: max(420, notch + 2 * 48)
         case .waiting, .finished: max(480, notch + 2 * 48)
+        case .installed: max(512, notch + 2 * 48)
         }
     }
 
@@ -68,7 +70,30 @@ struct IslandView: View {
             let items = island.items, index = min(island.position, items.count - 1)
             if items.indices.contains(index) { WaitingView(island: island, item: items[index], index: index, count: items.count).id(items[index].id) }
         case .finished(let id): if let pane = island.pane(id) { FinishedView(island: island, pane: pane).id(id) }
+        case .installed: installed
         }
+    }
+
+    private var installed: some View {
+        HStack(alignment: .top, spacing: 20) {
+            Image("face").resizable().frame(width: 84, height: 84).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Instalado").font(.system(size: 15, weight: .semibold))
+                    Text(island.installerError ?? "Nada depende de você agora.").foregroundStyle(.secondary)
+                }
+                .padding(.top, 4)
+                HStack(spacing: 8) {
+                    Button("Ejetar instalador", action: island.ejectInstaller).buttonStyle(.borderedProminent)
+                    Button("Agora não", action: island.dismissInstaller)
+                }
+                .controlSize(.large)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 36)
+        .padding(.top, 8)
+        .padding(.bottom, 22)
     }
 
     private var list: some View {
