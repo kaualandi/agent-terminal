@@ -1,0 +1,81 @@
+#!/bin/bash
+# Gera build/Epicteto-<versão>.dmg com a janela de "Instalação / Janela" (design/epicteto.pen, aba Ilha).
+# As medidas vêm de "Instalação / Medidas". O fundo, design/dmg-fundo.tiff (700 e 1400 px),
+# é o frame "Instalação / Fundo" exportado. O Finder posiciona os ícones por AppleScript,
+# então rode numa sessão com tela e permita o controle do Finder.
+# Assina com Developer ID da Noclaf e notariza pela conta logada no Xcode (Settings > Accounts),
+# que precisa ter acesso aos certificados Developer ID gerenciados na nuvem.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+TEAM=G52S3NF77R
+VOL=/Volumes/Epicteto
+[ -e "$VOL" ] && { echo "ejete $VOL antes"; exit 1; }
+script/check
+
+TMP=$(mktemp -d)
+trap 'hdiutil detach -quiet "$VOL" 2>/dev/null || true; rm -rf "$TMP"' EXIT
+xcodebuild -project Epicteto.xcodeproj -scheme Epicteto -derivedDataPath build -destination 'generic/platform=macOS' \
+  -quiet archive -archivePath "$TMP/Epicteto.xcarchive" DEVELOPMENT_TEAM=$TEAM
+cat > "$TMP/export.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>method</key><string>developer-id</string>
+  <key>teamID</key><string>$TEAM</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>destination</key><string>upload</string>
+</dict></plist>
+EOF
+xcodebuild -exportArchive -archivePath "$TMP/Epicteto.xcarchive" -exportOptionsPlist "$TMP/export.plist" \
+  -exportPath "$TMP/upload" -allowProvisioningUpdates > "$TMP/upload.log" 2>&1 || { tail -20 "$TMP/upload.log"; exit 1; }
+echo "enviado para notarização"
+for i in $(seq 60); do
+  xcodebuild -exportNotarizedApp -archivePath "$TMP/Epicteto.xcarchive" -exportPath "$TMP/app" > "$TMP/notar.log" 2>&1 && break
+  [ "$i" = 60 ] && { tail -20 "$TMP/notar.log"; echo "a notarização não terminou em 15 minutos"; exit 1; }
+  sleep 15
+done
+APP=$TMP/app/Epicteto.app
+spctl -a -t exec "$APP"
+VER=$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)
+OUT=build/Epicteto-$VER.dmg
+
+mkdir -p "$TMP/src/.background"
+cp -R "$APP" "$TMP/src/"
+SetFile -a E "$TMP/src/Epicteto.app"
+ln -s /Applications "$TMP/src/Aplicativos"
+cp design/dmg-fundo.tiff "$TMP/src/.background/fundo.tiff"
+
+hdiutil create -quiet -volname Epicteto -srcfolder "$TMP/src" -fs HFS+ -format UDRW -size 100m "$TMP/rw.dmg"
+hdiutil attach -quiet -readwrite -noverify -noautoopen -mountpoint "$VOL" "$TMP/rw.dmg"
+
+# bounds = 700 de conteúdo + 32 da barra de título; posição = centro do ícone.
+osascript <<'EOF'
+tell application "Finder"
+  tell disk "Epicteto"
+    open
+    tell container window
+      set current view to icon view
+      set toolbar visible to false
+      set statusbar visible to false
+      set pathbar visible to false
+      set bounds to {200, 120, 900, 852}
+    end tell
+    set opts to icon view options of container window
+    set arrangement of opts to not arranged
+    set icon size of opts to 128
+    set text size of opts to 13
+    set background picture of opts to file ".background:fundo.tiff"
+    set position of item "Epicteto.app" of container window to {108, 272}
+    set position of item "Aplicativos" of container window to {380, 272}
+    update without registering applications
+    delay 2
+    close
+  end tell
+end tell
+EOF
+
+sync
+[ -f "$VOL/.DS_Store" ] || { echo "o Finder não gravou o .DS_Store"; exit 1; }
+hdiutil detach -quiet "$VOL"
+hdiutil convert -quiet "$TMP/rw.dmg" -format ULFO -ov -o "$OUT"
+echo "dmg: $PWD/$OUT"
