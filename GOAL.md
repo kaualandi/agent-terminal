@@ -7,7 +7,7 @@ Um goal por fase, uma branch por fase. O texto abaixo funciona no Claude Code e 
 ```text
 /goal Conclua TODAS as fases do arquivo GOAL.md do projeto Epicteto, um terminal nativo de macOS em SwiftUI para rodar agentes de código.
 
-Antes de começar, leia por inteiro: GOAL.md (regras e critérios), README.md (decisões técnicas) e, em design/, os prompts das telas desta fase. Se existir design/epicteto.pen, ele é a referência visual. Se não existir, siga o texto dos prompts.
+Antes de começar, leia por inteiro: GOAL.md (regras e critérios), docs/DECISOES.md (decisões técnicas) e, em design/, os prompts das telas desta fase. Se existir design/epicteto.pen, ele é a referência visual. Se não existir, siga o texto dos prompts.
 
 A fase está concluída quando TODOS os critérios de aceite dela em GOAL.md foram atendidos e a conversa mostra a evidência de cada um:
 1. A saída do build e dos testes, os dois com código de saída 0, executados depois da última alteração.
@@ -21,7 +21,7 @@ Restrições:
 - Não marque como atendido um critério que não foi exercitado no app real. Compilar não é evidência de que funciona.
 - Não enfraqueça, pule ou apague testes e critérios para concluir.
 
-Pare e me devolva o controle, explicando o motivo com evidência, se: um critério se mostrar impossível com a stack definida; for preciso mudar uma decisão do README; for necessária uma permissão ou credencial que só eu posso dar; ou depois de 40 turnos.
+Pare e me devolva o controle, explicando o motivo com evidência, se: um critério se mostrar impossível com a stack definida; for preciso mudar uma decisão do docs/DECISOES.md; for necessária uma permissão ou credencial que só eu posso dar; ou depois de 40 turnos.
 ```
 
 ## Regras
