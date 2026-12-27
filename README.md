@@ -1,133 +1,188 @@
+<p align="center">
+  <img src="docs/imagens/sessoes.svg" width="100%" alt="Quatro sessões, uma por rosto. Três estão de olhos abertos, trabalhando. A quarta pisca em laranja: precisa de você para rodar npm run db:migrate.">
+</p>
+
 # Epicteto
 
-Terminal nativo de macOS para rodar vários agentes de código (Claude Code, Codex) em paralelo, com pouco consumo de memória. Mostra o tempo todo qual agente precisa de você.
+Terminal nativo de macOS para rodar vários agentes de código ao mesmo tempo. Enquanto o Claude Code e o Codex trabalham, o rosto fica de olhos abertos. Quando um deles precisa de você, o rosto pisca.
 
-**Status:** em construção. O plano de construção está em [`GOAL.md`](GOAL.md). Os prompts das telas estão em [`design/PROMPTS-v1.md`](design/PROMPTS-v1.md) e [`design/PROMPTS-v2.md`](design/PROMPTS-v2.md).
+O nome vem do filósofo que separava o que depende de nós do que não depende. Este README segue a mesma regra:
 
-## Compilar
+| | |
+|:-:|---|
+| <img src="docs/imagens/depende.svg" height="36" alt="Rosto piscando"> | **Depende de você.** Aqui há algo para fazer ou decidir. |
+| <img src="docs/imagens/nao-depende.svg" height="36" alt="Rosto de olhos abertos"> | **Não depende de você.** O app cuida disso, é só ler. |
 
-Precisa de Xcode 27, XcodeGen, Zig 0.17+, jq e o Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`). Depois, `script/check` baixa e compila o Ghostty (cerca de 20 minutos na primeira vez), compila o app e roda os testes.
+> [!NOTE]
+> Versão 0.1.0, em desenvolvimento e só em português. Veja [o que ainda não foi testado](#confiar).
 
-## Por que não usar só o Warp
+<a id="instalar"></a>
 
-Em 22/12/2026, o Warp 0.2026.12.09, aberto há 7 dias com 8 shells, ocupava 790 MB, com pico de 3,4 GB. Cerca de 567 MB estavam no heap. O que ocupa esse heap não foi investigado.
+## <img src="docs/imagens/depende.svg" height="28" align="center" alt="Depende de você:"> Instalar
 
-A memória dos próprios agentes não muda com o terminal: 8 processos `claude` somavam cerca de 1,2 GB residentes.
+**[Baixar a última versão](https://github.com/kaualandi/epicteto/releases/latest)**
 
-## Stack (a validar na Fase 0 do [`GOAL.md`](GOAL.md))
+Precisa de um Mac com Apple Silicon e macOS 26 ou mais novo.
 
-- **Interface:** SwiftUI, macOS 26 ou superior, com Liquid Glass nativo. AppKit só para a superfície do terminal, o editor de texto, o painel da ilha e o ícone da barra de menus.
-- **Terminal:** `libghostty`, para emulação e renderização na GPU. A API ainda muda, então fica fixada em um commit e isolada em um módulo.
-- **Sem fork do Warp:** são cerca de 71 MB de código Rust, e quase tudo é AGPL v3. Só `warpui` e `warpui_core` são MIT.
+<img src="docs/imagens/instalar.jpg" width="460" alt="Janela do instalador: o ícone do Epicteto à esquerda, a pasta Aplicativos na ponta de uma seta laranja e a frase Arrastar depende de você. Copiar, não.">
 
-## Comando ou linguagem natural
+1. Na página da versão, em Assets, baixe o arquivo `.dmg` e abra.
+2. Arraste o Epicteto para a pasta Aplicativos.
+3. Abra o Epicteto por lá. Se o macOS avisar que ele veio da internet, clique em Abrir.
+4. Ejete o disco no Finder.
 
-- Se a primeira palavra existe no shell (comando, alias, função, builtin ou caminho), roda como comando. Caso contrário, abre `claude "<texto>"`, passando o texto como um argumento único e escapado.
-- O Claude abre sempre interativo, no próprio terminal da sessão, como se a pessoa tivesse digitado o comando. As únicas exceções estão em "Claude em segundo plano".
-- Exceção para erros de digitação: uma palavra só, ou texto com sintaxe de shell (`|`, `>`, `--opção`), continua indo para o shell.
-- Casos ambíguos, como "make o botão azul", são resolvidos pelo indicador e pelo atalho de troca.
-- Não copiar o detector do Warp: as listas de palavras do heurístico são em inglês, e o código é AGPL.
+O app não se atualiza sozinho. Para atualizar, feche o Epicteto, baixe a nova versão e arraste de novo. Suas sessões, histórico e preferências continuam.
 
-## Claude em segundo plano
+### Ligar os agentes
 
-O Claude só roda headless (`claude -p`) em dois casos, e sempre por uma ação da pessoa: um clique, ⌘J ou o Return na barra com o destino Claude.
+O Claude Code avisa o app pelo plugin [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp). Ele precisa do `jq` (`brew install jq`). Dentro do Claude Code:
 
-**Resolver um erro neste Mac**
+```text
+/plugin marketplace add warpdotdev/claude-code-warp
+/plugin install warp@claude-code-warp
+```
 
-- Quando um comando falha, o app oferece "Resolver". Nada é enviado ao Claude antes do clique.
-- O Claude recebe o comando, o código de saída e o fim da saída, que podem conter senhas ou chaves.
-- Ele só lê e propõe. A mudança aparece por inteiro, como diff ou comando, e só acontece com "Executar". Dá para ajustar o texto antes ("Editar antes") ou recusar ("Descartar").
-- "Executar" vale para aquela mudança e para repetir, uma vez, o comando que falhou, que também aparece no cartão. Outra mudança é outra proposta.
-- "Desfazer edição" devolve os arquivos, mas não o que o comando repetido fez.
+No Codex, os pedidos só chegam à ilha depois que você confia no hook do Epicteto, na tela "Hooks need review".
 
-**Mexer no servidor**
+## <img src="docs/imagens/nao-depende.svg" height="28" align="center" alt="Não depende de você:"> O que ele faz sozinho
 
-- O Claude roda neste Mac e não recebe nenhuma ferramenta dele. Só pede comandos ao app, que os roda por uma segunda conexão SSH. Ela precisa de chave, porque não há onde digitar senha.
-- Leituras simples (`df`, `ls`, `systemctl status`) rodam direto, e o conteúdo lido vai para o Claude.
-- Cada comando que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista. Na dúvida se um comando muda algo, pede.
-- Falha, tempo esgotado ou conexão encerrada nunca contam como aprovação.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/janela-escura.webp">
+  <img src="docs/imagens/janela-clara.webp" alt="Janela principal: sessões agrupadas por projeto à esquerda, cada uma com estado e memória, e o Claude Code trabalhando à direita.">
+</picture>
 
-Resumos, títulos e qualquer outro recurso do app continuam sem execução headless. O Codex também: nada de `codex exec`.
+- **Mostra o estado de cada agente**: trabalhando, precisa de você, concluído, falhou ou ocioso. A memória aparece ao lado, somando os processos filhos.
+- **Mantém o Mac acordado** só enquanto um agente trabalha, no modo cafeína Inteligente. Fechar a tampa ainda faz o Mac dormir.
+- **Volta como estava** depois de fechar, travar ou reiniciar: janela, projetos, abas, divisões, pastas e arquivos abertos. Os agentes voltam como shell na mesma pasta.
+- **Leva os recursos para o servidor.** Por SSH, blocos de comando, autocomplete e histórico funcionam em zsh e bash 4 ou mais novo, sem instalar nada lá.
 
-## Plugin do Claude
+<sub>As imagens são do design, em <code>design/epicteto.pen</code>.</sub>
 
-- Usar o [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp) (MIT) sem fork.
-- O terminal define `WARP_CLI_AGENT_PROTOCOL_VERSION=1` e `WARP_CLIENT_VERSION=epicteto-<versão>` e lê as sequências OSC 777 com título `warp://cli-agent`.
-- Eventos: início de sessão, prompt enviado, ferramenta concluída, permissão pedida, aguardando resposta, fim e falha.
-- O canal deste plugin só vai do Claude para o terminal. A notificação do macOS abre a sessão. Para aprovar pela ilha, é preciso um hook nosso (ver "Ilha no notch").
+## <img src="docs/imagens/depende.svg" height="28" align="center" alt="Depende de você:"> Quando ele chama
 
-## Atalhos
+<img src="docs/imagens/ilha.jpg" alt="A ilha aberta no notch, sobre o Safari, com o pedido do Claude para rodar npm run db:migrate e os botões Permitir, Negar e Abrir sessão.">
+
+A ilha abre no notch, por cima de qualquer app. Em telas sem notch, vira uma cápsula no topo.
+
+| O que acontece | O que o app faz | O que fica com você |
+|---|---|---|
+| O agente pede permissão | Mostra o comando inteiro na ilha | Permitir ou negar, só com um clique |
+| O agente termina | Mostra um resumo | Responder dali mesmo ou abrir a sessão |
+| Um comando falha | Oferece "Resolver" | Clicar. Antes disso, nada vai para o Claude |
+| O Claude propõe um conserto | Mostra o diff ou o comando inteiro | Executar, editar antes ou descartar |
+| Um arquivo que você edita muda no disco | Avisa e não sobrescreve nada | Comparar e escolher a versão |
+
+**Silêncio nunca vira um sim.** Se o app travar, fechar ou perder a conexão, nada é aprovado.
+
+## <img src="docs/imagens/depende.svg" height="28" align="center" alt="Depende de você:"> Escrever
+
+A mesma barra recebe comandos e pedidos. O destino aparece antes do Return, e <kbd>⌘I</kbd> troca.
+
+| Você escreve | Vai para | Por quê |
+|---|---|---|
+| `git checkout main` | Shell | `git` existe no shell |
+| `corrige o erro 500 no webhook` | Claude | `corrige` não é um comando |
+| `gti` | Shell | Uma palavra só costuma ser erro de digitação |
+| `gti commit --amend` | Shell | Tem sintaxe de shell |
+| `make o botão azul` | Shell | `make` existe. Aqui, use <kbd>⌘I</kbd> |
+
+O texto chega ao Claude exatamente como foi digitado, com aspas, `$` e quebras de linha.
+
+### Atalhos
 
 | Atalho | Ação |
 |---|---|
-| ⌘K | Limpa o terminal |
-| ⌘T | Nova aba: shell na mesma pasta, sem perguntar nada |
-| ⌘D / ⌘⇧D | Divide à direita / abaixo |
-| ⌘W | Fecha o painel em foco. Se houver processo rodando, confirma antes |
-| ⌘N | Nova sessão, com escolha de agente, projeto e worktree |
-| ⌘1 a ⌘9 | Vai para a sessão |
-| ⌘⇧A | Vai para a sessão que está aguardando |
-| ⌘P / ⌘⇧P | Abre arquivo / paleta de comandos |
-| ⌘S | Salva o arquivo aberto |
-| ⌘F / ⌃R | Busca na sessão / no histórico |
-| ⌘I | Troca o destino da entrada entre Comando e Claude |
-| ⌘J | Resolve com o Claude o último comando que falhou |
-| Espaço | Espiada no arquivo selecionado na árvore |
+| <kbd>⇧⌘A</kbd> | Ir para quem está aguardando |
+| <kbd>⌘J</kbd> | Resolver o último erro com o Claude |
+| <kbd>⌘I</kbd> | Trocar entre Comando e Claude |
+| <kbd>⌘1</kbd> a <kbd>⌘9</kbd> | Ir para a sessão |
+| <kbd>⇧⌘P</kbd> | Paleta de comandos |
 
-- Cada aba é um item em "Sessões" na sidebar. Não existe uma segunda barra de abas no topo.
-- Com o Claude aberto, ⌘K limpa só o histórico de rolagem e redesenha a tela. Nunca envia `/clear`, que apagaria o contexto da conversa.
+<details>
+<summary>Todos os outros</summary>
 
-## Restauração ao reabrir
+| Atalho | Ação |
+|---|---|
+| <kbd>⌘T</kbd> | Nova aba, na mesma pasta |
+| <kbd>⌘N</kbd> | Nova sessão, com agente, projeto e worktree |
+| <kbd>⌘O</kbd> | Abrir projeto |
+| <kbd>⌘D</kbd> / <kbd>⇧⌘D</kbd> | Dividir à direita / abaixo |
+| <kbd>⌘W</kbd> | Fechar o painel. Confirma se houver processo rodando |
+| <kbd>⌘K</kbd> | Limpar o terminal. Com o Claude aberto, a conversa continua |
+| <kbd>⌘F</kbd> / <kbd>⌃R</kbd> | Buscar na sessão / no histórico |
+| <kbd>⌘P</kbd> | Abrir arquivo |
+| <kbd>⌘S</kbd> | Salvar o arquivo |
+| <kbd>Espaço</kbd> | Espiar o arquivo selecionado na árvore |
 
-- Voltam sozinhos, sem perguntar: janela, projetos, abas, ordem, divisões, pasta de cada painel, arquivos abertos e o foco.
-- O estado é salvo a cada mudança, então também sobrevive a travamento e reinício do Mac.
-- Agentes não são reabertos. O painel volta como shell na mesma pasta. Sessão SSH volta como shell local, sem reconectar.
-- Só some o que a pessoa fechou de propósito, com ⌘W.
-- O texto antigo do terminal não volta na V1. O histórico de comandos continua disponível.
+</details>
 
-## Visualizador de arquivos
+<a id="compilar"></a>
 
-- A V1 edita qualquer arquivo de texto puro: Markdown, txt, código, JSON, YAML, `.env`, logs. A detecção é pelo conteúdo, não pela extensão.
-- É um editor simples, com o componente de texto nativo do macOS: digitar, desfazer, buscar e salvar. Sem LSP, autocomplete de código ou formatação. Para isso, "Abrir no editor".
-- Salvar é explícito, com ⌘S, e preserva codificação e quebras de linha. Fechar com mudanças pede confirmação.
-- Se o arquivo mudar no disco: sem edição pendente, recarrega sozinho; com edição pendente, pergunta. Nunca sobrescreve em silêncio, nem o texto da pessoa nem o do Claude.
-- Imagem, PDF e o resto pelo Quick Look do macOS.
-- Arquivo muito grande abre em partes e somente leitura, e fechar a aba libera a memória.
-- Markdown é conteúdo não confiável: não executa HTML nem scripts, e não baixa imagens remotas sozinho.
+## <img src="docs/imagens/depende.svg" height="28" align="center" alt="Depende de você:"> Compilar
 
-## Modo cafeína
+Só para quem quer mexer no código. Para usar, basta [instalar](#instalar).
 
-- Três opções: desligado, inteligente e ligado.
-- Usa a API de energia do macOS (`IOPMAssertion`, tipo `PreventUserIdleSystemSleep`). Impede a hibernação por inatividade, mas a tela pode apagar.
-- **Limite:** não impede o Mac de dormir ao fechar a tampa.
-- **Inteligente:** fica ativo enquanto ao menos um agente estiver trabalhando. Um shell comum rodando não conta.
-- O estado vem dos eventos do plugin: "prompt enviado" e "ferramenta concluída" ativam; "fim", "falha" e o encerramento do processo liberam. Se o "fim" informar tarefas em segundo plano pendentes, continua ativo.
-- Agente esperando resposta não conta como trabalhando. A liberação tem 5 minutos de folga, para dar tempo de responder.
-- Interrupção com Esc: o Claude Code tem um evento `Interrupt`, que o plugin do Warp 2.4.0 não usa. Tratar no nosso hook.
-- Proteção contra evento perdido: 10 minutos sem nenhuma saída no terminal também liberam.
-- O plugin cobre só o Claude Code. Para o Codex, usar os [hooks do próprio Codex](https://learn.chatgpt.com/docs/hooks), que a pessoa precisa revisar e aprovar uma vez em `/hooks`.
-- Se o app fechar ou travar, o macOS libera o bloqueio sozinho.
+Precisa de um Mac com Apple Silicon, macOS 26 ou mais novo e Xcode 27.
 
-## Ilha no notch
+```sh
+brew install xcodegen zig jq                      # o Zig precisa ser 0.17 ou mais novo
+xcodebuild -downloadComponent MetalToolchain
 
-- Referência de interação: [Openbar](https://github.com/wrr-studio/Openbar). É GPL v3, então serve de inspiração, não de código.
-- Janela `NSPanel` sem ativação, acima da barra de menus. Nunca rouba o foco do teclado de outro app.
-- A posição do notch vem de `NSScreen` (`safeAreaInsets` e áreas auxiliares do topo). Sem notch, vira uma cápsula no topo.
-- **Aprovar pela ilha:** um hook `PermissionRequest` nosso, para Claude Code e Codex, conversa com o app por socket local e devolve permitir ou negar.
-- Permitir e Negar só por clique. Sem atalho global e sem "Sempre permitir" na ilha, para evitar aprovação acidental.
-- Se o app não responder, o hook sai sem decidir, e o agente pergunta no terminal. Nunca aprova por falha ou tempo esgotado.
-- **Responder:** o texto é escrito no terminal da própria sessão.
-- Não abre sozinha se a sessão já estiver visível e em foco. Com a ilha ativa, a notificação do macOS equivalente não é enviada.
-- **A validar:** se o Claude Code mostra o pedido no terminal enquanto o hook espera, e o que acontece quando ele sai sem decidir. O tempo limite padrão de hooks de comando é de 600 segundos.
+git clone https://github.com/kaualandi/epicteto.git
+cd epicteto
+script/check
+open build/Build/Products/Release/Epicteto.app
+```
 
-## Tipografia
+`script/check` baixa e compila o Ghostty, gera o projeto, compila o app e roda os testes. A primeira vez leva cerca de 20 minutos, quase todos no Ghostty.
 
-- **Interface:** SF Pro, a fonte do sistema.
-- **Terminal, código e diff:** Fira Code, embutida no app (licença OFL), com ligaduras ativas por padrão e opção de desligar nos ajustes.
-- A ligadura é só visual: copiar, buscar e selecionar usam os caracteres originais, e cada um continua ocupando a sua célula.
+## <img src="docs/imagens/nao-depende.svg" height="28" align="center" alt="Não depende de você:"> O que o Claude pode fazer
 
-## Outros
+<img src="docs/imagens/proposta.webp" alt="Depois de um erro na migração, o Claude mostra o comando e o diff que propõe, com os botões Executar, Editar antes e Descartar.">
 
-- Voz: framework Speech do macOS.
-- Notificações: UserNotifications.
-- Servidor: injetar um script de integração no shell remoto, a mesma ideia do Warpify.
+Os agentes rodam interativos, no terminal da sessão. O Claude só roda em segundo plano em dois casos, sempre depois de uma ação sua:
+
+- **Resolver um erro neste Mac.** Ele recebe o comando, o código de saída e o fim da saída, que podem conter senhas. Lê e propõe, e a mudança só acontece com "Executar".
+- **Mexer em um servidor.** Leituras simples rodam direto. Tudo que muda algo pede aprovação, com o comando inteiro e o nome do servidor à vista.
+
+O app não altera `~/.claude`, `~/.codex` nem `~/.zshrc`.
+
+## <img src="docs/imagens/nao-depende.svg" height="28" align="center" alt="Não depende de você:"> Quanto pesa
+
+| Situação | Memória do app |
+|---|--:|
+| 1 shell ocioso | 98 MB |
+| 8 shells ociosos | 133 a 140 MB |
+| 8 shells com 100 mil linhas em cada | 151 MB |
+
+<sub>Medido com <code>footprint</code> em 23/12/2026, janela de 1400 × 800. Os agentes são processos à parte e somam a memória deles.</sub>
+
+<a id="confiar"></a>
+
+## <img src="docs/imagens/depende.svg" height="28" align="center" alt="Depende de você:"> Antes de confiar
+
+O que ainda não foi testado ou não funciona:
+
+- **Codex pela ilha:** Permitir e Negar ainda não foram testados de ponta a ponta. Quando o Codex falha, ele aparece como ocioso.
+- **Servidores:** testado com um `sshd` local, ainda não em uma máquina Linux.
+- **Outros shells:** a barra inteligente depende do zsh. Nos demais, a sessão é um terminal comum.
+- **Tema do prompt:** a barra substitui o prompt, então temas como o powerlevel10k não aparecem.
+- **Notificações do macOS, ditado e VoiceOver:** existem, mas falta testar o fluxo completo.
+
+A lista completa, com as evidências, está em [`GOAL.md`](GOAL.md#progresso).
+
+## Mexer no código
+
+| Pasta | O que tem |
+|---|---|
+| [`App/`](App) | Interface em SwiftUI, ilha, sessões e servidor de permissões |
+| [`Core/`](Core) | Regras sem interface: destino do texto, estado dos agentes, cafeína, diff |
+| [`CoreTests/`](CoreTests) | Testes dessas regras, com Swift Testing |
+| [`Terminal/`](Terminal) | O único módulo que fala com o `libghostty` |
+| [`design/`](design) | Telas no Pencil, ícone e prompts |
+
+- [`docs/DECISOES.md`](docs/DECISOES.md): por que cada coisa é como é.
+- [`GOAL.md`](GOAL.md): fases, regras do projeto e o que falta.
+- [`THIRD_PARTY.md`](THIRD_PARTY.md): Ghostty, Fira Code, Material Symbols e suas licenças.
+
+O Epicteto ainda não tem uma licença definida.
