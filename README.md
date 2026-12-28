@@ -35,9 +35,9 @@ O app não se atualiza sozinho. Para atualizar, feche o Epicteto, baixe a nova v
 
 ### Ligar os agentes
 
-O Claude Code já avisa o app sozinho: os hooks vêm com o Epicteto e só valem nas sessões abertas nele, sem tocar em `~/.claude`. Se você instalou o plugin `claude-code-warp` para versões antigas, pode removê-lo com `/plugin uninstall warp@claude-code-warp`.
+O Claude Code e o Codex avisam o app sozinhos: os hooks vêm com o Epicteto e só valem nas sessões abertas nele, sem tocar em `~/.claude` nem em `~/.codex`. Valem no zsh, o shell padrão do macOS. Os plugins do Warp (`claude-code-warp` e `codex-warp`) não são mais usados. Se você os instalou para versões antigas, pode removê-los.
 
-No Codex, os pedidos só chegam à ilha depois que você confia no hook do Epicteto, na tela "Hooks need review".
+No Codex, o estado e os pedidos só chegam ao app depois que você confia nos hooks do Epicteto. Ao abrir, o Codex avisa que há hooks para revisar: abra `/hooks` e confie neles uma vez.
 
 ## <img src="docs/imagens/nao-depende.svg" height="28" align="center" alt="Não depende de você:"> O que ele faz sozinho
 

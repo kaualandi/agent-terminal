@@ -43,16 +43,19 @@ O Claude só roda headless (`claude -p`) em dois casos, e sempre por uma ação 
 
 Resumos, títulos e qualquer outro recurso do app continuam sem execução headless. O Codex também: nada de `codex exec`.
 
-## Hooks do Claude
+## Hooks dos agentes
 
-- São do app, em `App/Resources/shell/claude-settings.json`, e entram por `--settings` só nas sessões do Epicteto. Não há plugin para instalar.
-- Falam o protocolo do [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp): OSC 777 com título `warp://cli-agent` e o mesmo JSON. Assim o mesmo leitor serve ao Codex, que ainda usa o `codex-warp` se a pessoa o instalou.
-- Um filtro do jq, `claude-events.jq`, monta o evento. O `/usr/bin/jq` vem no macOS desde o 15, então não precisa do Homebrew.
-- A sequência sai pelo campo `terminalSequence`, que o próprio Claude Code escreve no terminal. Os hooks não têm `/dev/tty` ("Device not configured" no 2.1.358). Isso exige o Claude Code 2.1.335 ou mais novo, a primeira versão com o evento `Interrupt`.
-- Eventos: prompt enviado, ferramenta concluída, permissão pedida, aguardando resposta, fim, falha e interrupção. O fim usa o `last_assistant_message` do próprio hook, sem ler o transcript.
-- O início sai da função `claude` do shell, com o `$PWD` de `cd pasta && claude`. Um hook `SessionStart` rápido não serve: o Claude Code descarta o `terminalSequence` que chega antes de a tela dele abrir.
-- O terminal define `WARP_CLI_AGENT_PROTOCOL_VERSION=1` para o Codex. No Claude, a variável vai vazia, e o `claude-code-warp`, se instalado, fica quieto em vez de repetir cada evento.
-- O canal só vai do Claude para o terminal. A notificação do macOS abre a sessão. Para aprovar pela ilha, é preciso o hook de permissão (ver "Ilha no notch").
+- São do app e valem só nas sessões do Epicteto, sem plugin para instalar. No Claude, entram por `--settings`, de `App/Resources/shell/claude-settings.json`. No Codex, por `-c hooks.<Evento>=…`, na função `codex` do shell.
+- Falam o protocolo do [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp): OSC 777 com título `warp://cli-agent` e o mesmo JSON, que o app já lia.
+- Um filtro do jq, `agent-events.jq`, monta o evento dos dois agentes. O `/usr/bin/jq` vem no macOS desde o 15, então não precisa do Homebrew.
+- Os hooks não têm `/dev/tty` ("Device not configured" no Claude Code 2.1.358). No Claude, a sequência sai pelo campo `terminalSequence`, que ele escreve sem embaralhar a tela. Isso exige o Claude Code 2.1.335 ou mais novo, a primeira versão com o evento `Interrupt`.
+- O Codex não tem esse campo, e no `UserPromptSubmit` o que o hook escreve no stdout vira contexto do modelo. O hook escreve no terminal do painel, pelo caminho que a função `codex` passa em `EPICTETO_TTY`, e deixa o stdout vazio.
+- Eventos do Claude: prompt enviado, ferramenta concluída, permissão pedida, aguardando resposta, fim, falha e interrupção. Os do Codex são os mesmos, sem "aguardando resposta" e sem "falha", que ele não tem. O fim usa o `last_assistant_message` do próprio hook, sem ler o transcript.
+- O início sai das funções `claude` e `codex` do shell, com o `$PWD` de `cd pasta && claude`. Um hook `SessionStart` rápido não serve no Claude: ele descarta o `terminalSequence` que chega antes de a tela dele abrir. No Codex, o início assim não depende da aprovação dos hooks.
+- O Codex só roda os hooks depois que a pessoa os aprova em `/hooks`, uma vez. A aprovação vale para o texto de cada hook: mudar o comando pede a aprovação de novo.
+- O terminal não define mais as variáveis do Warp (`WARP_CLI_AGENT_PROTOCOL_VERSION`), e os plugins dele, se instalados, ficam quietos em vez de repetir cada evento.
+- **Limite:** só ganha eventos o agente aberto pelas funções do zsh do painel. Em outro shell, com `command claude`, por um script ou dentro do tmux, o app se guia pelo processo e pelo título.
+- O canal só vai do agente para o terminal. A notificação do macOS abre a sessão. Para aprovar pela ilha, é preciso o hook de permissão (ver "Ilha no notch").
 
 ## Atalhos
 
@@ -103,7 +106,7 @@ Resumos, títulos e qualquer outro recurso do app continuam sem execução headl
 - Agente esperando resposta não conta como trabalhando. A liberação tem 5 minutos de folga, para dar tempo de responder.
 - Interrupção com Esc: vem do evento `Interrupt` do Claude Code, pelos hooks do app.
 - Proteção contra evento perdido: 10 minutos sem nenhuma saída no terminal também liberam.
-- Os hooks do app cobrem só o Claude Code. Para o Codex, usar os [hooks do próprio Codex](https://learn.chatgpt.com/docs/hooks), que a pessoa precisa revisar e aprovar uma vez em `/hooks`.
+- Os hooks do app cobrem o Claude Code e o Codex. Os [hooks do Codex](https://learn.chatgpt.com/docs/hooks) só rodam depois que a pessoa os aprova uma vez em `/hooks`.
 - Se o app fechar ou travar, o macOS libera o bloqueio sozinho.
 
 ## Ilha no notch

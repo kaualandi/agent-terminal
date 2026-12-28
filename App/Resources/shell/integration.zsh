@@ -105,20 +105,29 @@ _at_submit() {
   zle .accept-line
 }
 
-# Soma os hooks do app aos da pessoa só nesta sessão, sem tocar em ~/.claude.
-# O início sai daqui, com a pasta de `cd pasta && claude`: o Claude Code descarta o que um hook de início rápido manda.
-# Sem a variável, o plugin claude-code-warp, se instalado, fica quieto e não repete os eventos dos nossos hooks.
-_at_claude() {
-  [[ -n ${argv[(r)--settings*]} ]] && { command claude "$@"; return }
+# O início do agente sai daqui, com a pasta de `cd pasta && claude`.
+# O Claude Code descarta o que um hook de início rápido manda, e assim o do Codex não depende de aprovação.
+_at_started() {
   local cwd=${${${PWD//[[:cntrl:]]}//\\/\\\\}//\"/\\\"}
-  print -rn -- $'\e]777;notify;warp://cli-agent;{"agent":"claude","event":"session_start","cwd":"'"$cwd"$'"}\a' > $TTY
-  WARP_CLI_AGENT_PROTOCOL_VERSION= command claude --settings "$EPICTETO_SHELL/claude-settings.json" "$@"
+  print -rn -- $'\e]777;notify;warp://cli-agent;{"agent":"'"$1"$'","event":"session_start","cwd":"'"$cwd"$'"}\a' > $TTY
 }
 
-# O Codex só roda este hook depois que a pessoa o aprova em /hooks. Até lá, ele pergunta no terminal.
+# Soma os hooks do app aos da pessoa só nesta sessão, sem tocar em ~/.claude.
+_at_claude() {
+  [[ -n ${argv[(r)--settings*]} ]] && { command claude "$@"; return }
+  _at_started claude
+  command claude --settings "$EPICTETO_SHELL/claude-settings.json" "$@"
+}
+
+# O Codex só roda estes hooks depois que a pessoa os aprova em /hooks. Até lá, pergunta no terminal e o app se guia pelo título.
+# Mudar o texto de um hook pede a aprovação de novo. Os hooks não têm terminal: escrevem no do painel, por EPICTETO_TTY.
 _at_codex() {
-  [[ -S $EPICTETO_SOCKET ]] || { command codex "$@"; return }
-  command codex -c 'hooks.PermissionRequest=[{hooks=[{type="command",command="\"$EPICTETO_SHELL/permission-hook.zsh\"",timeout=600}]}]' "$@"
+  local events='{hooks=[{type="command",command="/usr/bin/jq -j --arg agent codex -f \"$EPICTETO_SHELL/agent-events.jq\" > \"$EPICTETO_TTY\""}]}'
+  local permission='{hooks=[{type="command",command="\"$EPICTETO_SHELL/permission-hook.zsh\"",timeout=600}]},'
+  [[ -S $EPICTETO_SOCKET ]] || permission=
+  _at_started codex
+  EPICTETO_TTY=$TTY command codex -c "hooks.UserPromptSubmit=[$events]" -c "hooks.PostToolUse=[$events]" -c "hooks.Stop=[$events]" \
+    -c "hooks.Interrupt=[$events]" -c "hooks.PermissionRequest=[$permission$events]" "$@"
 }
 
 # Entra por último, depois que o .zshrc montou os ganchos dele.

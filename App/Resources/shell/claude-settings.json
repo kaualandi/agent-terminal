@@ -1,27 +1,27 @@
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "PostToolUse": [
-      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "Notification": [
-      { "matcher": "idle_prompt|agent_needs_input", "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "matcher": "idle_prompt|agent_needs_input", "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "StopFailure": [
-      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "Interrupt": [
-      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "PermissionRequest": [
       {
         "hooks": [
-          { "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" },
+          { "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" },
           { "type": "command", "command": "\"$EPICTETO_SHELL/permission-hook.zsh\"", "timeout": 600 }
         ]
       }
