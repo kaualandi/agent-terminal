@@ -67,7 +67,8 @@ private struct PaneView: View {
         let divided = session.panes.count > 1
         VStack(spacing: 0) {
             if divided { header }
-            TerminalHost(terminal: pane.terminal, isAtPrompt: pane.showsEntry, focused: focused && pane.search == nil && !pane.showsEntry)
+            TerminalHost(terminal: pane.terminal, isAtPrompt: pane.showsEntry, focused: focused && pane.search == nil && !pane.showsEntry && pane.frozen == nil)
+                .opacity(pane.frozen == nil ? 1 : 0.45)
                 .overlay {
                     if pane.isDropTarget {
                         RoundedRectangle(cornerRadius: 12).fill(.tint.opacity(0.12)).stroke(.tint, lineWidth: 2).padding(8)

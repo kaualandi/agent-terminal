@@ -59,7 +59,7 @@ private struct PaneFooter: View {
 
     private var kind: Kind? {
         if pane.showsEntry { return .entry }
-        if pane.agent != nil { return .agent }
+        if pane.agent != nil || pane.frozen != nil { return .agent }
         if let remote = pane.remote, remote.stage != .active, remote.stage != .declined { return .remote }
         return pane.isRunning ? .running : nil
     }

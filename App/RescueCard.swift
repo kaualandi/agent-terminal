@@ -1,12 +1,13 @@
 import Core
 import SwiftUI
 
-/// Fica entre o terminal e a barra: a oferta depois de um erro, ou o Claude que está resolvendo.
+/// Fica entre o terminal e a barra: o Claude congelado, a oferta depois de um erro, ou o Claude que está resolvendo.
 struct RescueArea: View {
     let pane: Pane
 
     var body: some View {
-        if let failure = pane.failure { card(.secondary) { OfferView(pane: pane, failure: failure) } }
+        if let frozen = pane.frozen { card(.secondary, image: "ac_unit", dashed: true) { FrozenView(pane: pane, frozen: frozen) } }
+        else if let failure = pane.failure { card(.secondary, dashed: true) { OfferView(pane: pane, failure: failure) } }
         else if let rescue = pane.rescue { card(color(rescue)) { RescueCard(pane: pane, rescue: rescue) } }
     }
 
@@ -19,16 +20,44 @@ struct RescueArea: View {
         }
     }
 
-    private func card(_ color: Color, @ViewBuilder content: () -> some View) -> some View {
+    private func card(_ color: Color, image: String = "claude", dashed: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image("claude").frame(width: 28, height: 28).overlay { Circle().stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: pane.failure == nil ? [] : [3, 3])) }.accessibilityHidden(true)
+            Image(image).frame(width: 28, height: 28).overlay { Circle().stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dashed ? [3, 3] : [])) }.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8, content: content).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .overlay(alignment: .top) { Divider() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Claude em segundo plano")
+        .accessibilityLabel(pane.frozen == nil ? "Claude em segundo plano" : "Claude congelado")
+    }
+}
+
+private struct FrozenView: View {
+    let pane: Pane
+    let frozen: Pane.Frozen
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { text.fixedSize(); Spacer(minLength: 0); button }
+            VStack(alignment: .leading, spacing: 8) { text; button }
+        }
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("Congelado às \(frozen.date.formatted(date: .omitted, time: .shortened)) para liberar memória").fontWeight(.semibold)
+            Text("A conversa volta inteira. Servidores MCP e tarefas em segundo plano começam de novo.").font(.subheadline).foregroundStyle(.muted)
+        }
+    }
+
+    /// Return só retoma o painel em foco, nunca um vizinho da divisão.
+    private var button: some View {
+        Button { pane.resume() } label: { Text("Retomar  ↩") }
+            .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).fixedSize()
+            .keyboardShortcut(model.focusedPane == pane.id ? .defaultAction : nil)
+            .accessibilityLabel("Retomar o Claude")
     }
 }
 

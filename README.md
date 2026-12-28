@@ -48,6 +48,7 @@ No Codex, o estado e os pedidos só chegam ao app depois que você confia nos ho
 
 - **Mostra o estado de cada agente**: trabalhando, precisa de você, concluído, falhou ou ocioso. A memória aparece ao lado, somando os processos filhos.
 - **Mantém o Mac acordado** só enquanto um agente trabalha, no modo cafeína Inteligente. Fechar a tampa ainda faz o Mac dormir.
+- **Congela o Claude parado** para liberar memória. Depois de 30 minutos ocioso, fora de vista e sem tarefas em segundo plano, o app encerra o Claude e mostra Retomar, que abre a mesma conversa. O tempo muda nos Ajustes.
 - **Volta como estava** depois de fechar, travar ou reiniciar: janela, projetos, abas, divisões, pastas e arquivos abertos. Os agentes voltam como shell na mesma pasta.
 - **Leva os recursos para o servidor.** Por SSH, blocos de comando, autocomplete e histórico funcionam em zsh e bash 4 ou mais novo, sem instalar nada lá.
 
