@@ -79,8 +79,6 @@ final class Pane: Identifiable {
             "EPICTETO_SHELL": shell,
             "EPICTETO_TOKEN": token,
             "EPICTETO_SOCKET": PermissionServer.path,
-            "WARP_CLI_AGENT_PROTOCOL_VERSION": "1",
-            "WARP_CLIENT_VERSION": "epicteto-\(Bundle.main.infoDictionary!["CFBundleShortVersionString"]!)",
         ]
         environment["EPICTETO_ZDOTDIR"] = ProcessInfo.processInfo.environment["ZDOTDIR"]
         terminal = TerminalView(directory: directory, environment: environment)
@@ -246,7 +244,7 @@ final class Pane: Identifiable {
     /// Quem pede algo neste painel.
     var speaker: String { agent == nil && rescue?.isRunning == true ? "Claude" : kind }
 
-    /// O hook pode chegar antes do evento do plugin, ou o plugin pode não estar instalado.
+    /// O pedido pode chegar antes do evento do outro hook, que roda ao mesmo tempo.
     func asked(_ request: PermissionRequest) {
         if case .needsYou = activity { return }
         activity = .needsYou("Quer " + (request.isCommand ? "rodar \(request.detail)" : "usar \(request.tool)"))

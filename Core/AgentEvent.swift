@@ -1,6 +1,7 @@
 import Foundation
 
-/// Evento do plugin `claude-code-warp`, recebido por OSC 777 com o título `warp://cli-agent`.
+/// Evento no formato do plugin `claude-code-warp`, recebido por OSC 777 com o título `warp://cli-agent`.
+/// Vem dos hooks do app, em `agent-events.jq`, e o início, da função do shell que abre o agente.
 /// Qualquer programa pode imitar: serve para mostrar estado, nunca para autorizar algo.
 public struct AgentEvent: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
