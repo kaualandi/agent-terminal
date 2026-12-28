@@ -7,7 +7,7 @@
       { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "Notification": [
-      { "matcher": "idle_prompt|agent_needs_input", "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
+      { "matcher": "agent_needs_input", "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c --arg agent claude -f \"$EPICTETO_SHELL/agent-events.jq\"" }] }

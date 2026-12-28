@@ -42,7 +42,7 @@ import Testing
         ("claude", #"{"hook_event_name":"UserPromptSubmit","cwd":"/p","prompt":"oi"}"#, .promptSubmitted("")),
         ("claude", #"{"hook_event_name":"PostToolUse","cwd":"/p","tool_name":"Read","tool_response":{"content":"x"}}"#, .toolCompleted),
         ("claude", #"{"hook_event_name":"PermissionRequest","cwd":"/p","tool_name":"Bash","tool_input":{"command":"ls; pwd"}}"#, .permissionRequested(summary: "Quer rodar ls; pwd", tool: "Bash")),
-        ("claude", #"{"hook_event_name":"Notification","cwd":"/p","notification_type":"idle_prompt","message":"Esperando"}"#, .waiting("Esperando")),
+        ("claude", #"{"hook_event_name":"Notification","cwd":"/p","notification_type":"agent_needs_input","message":"Esperando"}"#, .waiting("Esperando")),
         ("claude", #"{"hook_event_name":"Stop","cwd":"/p","last_assistant_message":"Pronto.\nFim","background_tasks":[{}],"session_crons":[]}"#, .stopped(response: "Pronto.\nFim", pendingTasks: 1)),
         ("claude", #"{"hook_event_name":"StopFailure","cwd":"/p","error":"rate_limit"}"#, .failed("rate_limit")),
         ("claude", #"{"hook_event_name":"Interrupt","cwd":"/p","source":"user","reason":"stop"}"#, .interrupted),

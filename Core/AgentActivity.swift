@@ -27,7 +27,7 @@ public enum AgentActivity: Equatable, Sendable {
         case .sessionStarted, .interrupted: self = .idle
         case .promptSubmitted, .toolCompleted: self = .working
         case .permissionRequested(let summary, _): self = .needsYou(summary)
-        // Lembrete de inatividade depois do fim: não rebaixa "concluído" para "precisa de você".
+        // Um aviso que chega depois do fim não rebaixa "concluído" para "precisa de você".
         case .waiting(let summary): if self != .finished { self = .needsYou(summary) }
         case .stopped(_, let pending): self = pending > 0 ? .working : .finished
         case .failed(let message): self = .failed(message)
