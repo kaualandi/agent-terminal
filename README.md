@@ -35,12 +35,7 @@ O app não se atualiza sozinho. Para atualizar, feche o Epicteto, baixe a nova v
 
 ### Ligar os agentes
 
-O Claude Code avisa o app pelo plugin [`claude-code-warp`](https://github.com/warpdotdev/claude-code-warp). Ele precisa do `jq` (`brew install jq`). Dentro do Claude Code:
-
-```text
-/plugin marketplace add warpdotdev/claude-code-warp
-/plugin install warp@claude-code-warp
-```
+O Claude Code já avisa o app sozinho: os hooks vêm com o Epicteto e só valem nas sessões abertas nele, sem tocar em `~/.claude`. Se você instalou o plugin `claude-code-warp` para versões antigas, pode removê-lo com `/plugin uninstall warp@claude-code-warp`.
 
 No Codex, os pedidos só chegam à ilha depois que você confia no hook do Epicteto, na tela "Hooks need review".
 

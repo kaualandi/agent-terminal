@@ -106,9 +106,13 @@ _at_submit() {
 }
 
 # Soma os hooks do app aos da pessoa só nesta sessão, sem tocar em ~/.claude.
+# O início sai daqui, com a pasta de `cd pasta && claude`: o Claude Code descarta o que um hook de início rápido manda.
+# Sem a variável, o plugin claude-code-warp, se instalado, fica quieto e não repete os eventos dos nossos hooks.
 _at_claude() {
-  if [[ -n ${argv[(r)--settings*]} ]]; then command claude "$@"
-  else command claude --settings "$EPICTETO_SHELL/claude-settings.json" "$@"; fi
+  [[ -n ${argv[(r)--settings*]} ]] && { command claude "$@"; return }
+  local cwd=${${${PWD//[[:cntrl:]]}//\\/\\\\}//\"/\\\"}
+  print -rn -- $'\e]777;notify;warp://cli-agent;{"agent":"claude","event":"session_start","cwd":"'"$cwd"$'"}\a' > $TTY
+  WARP_CLI_AGENT_PROTOCOL_VERSION= command claude --settings "$EPICTETO_SHELL/claude-settings.json" "$@"
 }
 
 # O Codex só roda este hook depois que a pessoa o aprova em /hooks. Até lá, ele pergunta no terminal.

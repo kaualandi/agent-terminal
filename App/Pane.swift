@@ -246,7 +246,7 @@ final class Pane: Identifiable {
     /// Quem pede algo neste painel.
     var speaker: String { agent == nil && rescue?.isRunning == true ? "Claude" : kind }
 
-    /// O hook pode chegar antes do evento do plugin, ou o plugin pode não estar instalado.
+    /// O pedido pode chegar antes do evento, ou o Codex pode estar sem o plugin `codex-warp`.
     func asked(_ request: PermissionRequest) {
         if case .needsYou = activity { return }
         activity = .needsYou("Quer " + (request.isCommand ? "rodar \(request.detail)" : "usar \(request.tool)"))

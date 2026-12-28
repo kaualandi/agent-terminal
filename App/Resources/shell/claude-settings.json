@@ -1,23 +1,28 @@
 {
   "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+    ],
+    "Notification": [
+      { "matcher": "idle_prompt|agent_needs_input", "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
+    ],
     "Interrupt": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "printf '\\033]777;notify;warp://cli-agent;{\"v\":1,\"agent\":\"claude\",\"event\":\"interrupted\"}\\007' > /dev/tty"
-          }
-        ]
-      }
+      { "hooks": [{ "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" }] }
     ],
     "PermissionRequest": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "\"$EPICTETO_SHELL/permission-hook.zsh\"",
-            "timeout": 600
-          }
+          { "type": "command", "command": "/usr/bin/jq -c -f \"$EPICTETO_SHELL/claude-events.jq\"" },
+          { "type": "command", "command": "\"$EPICTETO_SHELL/permission-hook.zsh\"", "timeout": 600 }
         ]
       }
     ]
