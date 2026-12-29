@@ -120,6 +120,16 @@ Resumos, títulos e qualquer outro recurso do app continuam sem execução headl
 - Antes de retomar, a tela é limpa: o Claude reescreve a conversa inteira.
 - **Limite:** o estado congelado não sobrevive a fechar o app. A conversa continua gravada pelo Claude e pode ser retomada à mão.
 
+## Luz do Caps Lock
+
+- **Opcional:** desligada até a pessoa ligar nos Ajustes. A opção só aparece num Mac com teclado embutido.
+- A ideia vem do [Caps Pulse](https://github.com/ilyamiskov/caps-pulse). O código é nosso: a licença dele permite ler, mas não reaproveitar. Ele lê a tela dos apps do Claude e do ChatGPT e grava hooks globais. Aqui o estado já vem dos painéis.
+- **Como acende:** a propriedade `HIDCapsLockLED` do teclado embutido aceita `On`, `Off` e `Auto`, e muda só a luz, nunca o Caps Lock. O cliente público, `IOHIDEventSystemClientCreateSimpleClient`, é recusado ao mudar a propriedade. O que funciona é um cliente passivo (`IOHIDEventSystemClientCreateWithType`, tipo 2), que o IOKit exporta sem declarar. Ele não pede permissão e não lê teclas.
+- **Sinais:** trabalhando, 0,8 s acesa e 0,8 s apagada. Precisando de você, duas piscadas de 0,15 s e uma pausa de 1,2 s. Precisar de você tem prioridade. Quando ninguém trabalha nem espera, a luz volta ao macOS, e o fim do pisca-pisca já diz que o agente terminou.
+- Com o Caps Lock ligado, a luz volta a mostrá-lo.
+- A luz só acende ou apaga. O Caps Pulse simula brilho intermediário com piscadas muito curtas. Ficou de fora porque acorda o processador dezenas de vezes por segundo durante todo o trabalho do agente.
+- **Limites:** é uma interface não documentada, que uma atualização do macOS pode quebrar. Ao sair, o app devolve a luz ao macOS. Se ele cair, a luz pode ficar parada até o app abrir de novo.
+
 ## Ilha no notch
 
 - Referência de interação: [Openbar](https://github.com/wrr-studio/Openbar). É GPL v3, então serve de inspiração, não de código.

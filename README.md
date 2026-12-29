@@ -58,7 +58,7 @@ No Codex, o estado e os pedidos só chegam ao app depois que você confia nos ho
 
 <img src="docs/imagens/ilha.jpg" alt="A ilha aberta no notch, sobre o Safari, com o pedido do Claude para rodar npm run db:migrate e os botões Permitir, Negar e Abrir sessão.">
 
-A ilha abre no notch, por cima de qualquer app. Em telas sem notch, vira uma cápsula no topo.
+A ilha abre no notch, por cima de qualquer app. Em telas sem notch, vira uma cápsula no topo. Se você ligar nos Ajustes, a luz do Caps Lock também avisa: pisca devagar enquanto um agente trabalha e duas vezes seguidas quando um precisa de você.
 
 | O que acontece | O que o app faz | O que fica com você |
 |---|---|---|
