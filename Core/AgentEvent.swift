@@ -35,7 +35,7 @@ public struct AgentEvent: Equatable, Sendable {
         case "prompt_submit": kind = .promptSubmitted(payload.query ?? "")
         case "tool_complete": kind = .toolCompleted
         case "permission_request": kind = .permissionRequested(summary: Self.request(payload.summary ?? "", tool: payload.tool_name ?? ""), tool: payload.tool_name ?? "")
-        case "idle_prompt", "agent_needs_input": kind = .waiting(payload.summary ?? "")
+        case "agent_needs_input": kind = .waiting(payload.summary ?? "")
         case "stop":
             kind = .stopped(response: payload.response ?? "", pendingTasks: (payload.background_task_count ?? 0) + (payload.session_cron_count ?? 0))
         case "stop_failure": kind = .failed(payload.response ?? payload.error_type ?? "")
