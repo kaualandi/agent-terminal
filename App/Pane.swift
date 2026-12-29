@@ -27,7 +27,8 @@ final class Pane: Identifiable {
     private(set) var lastResponse = ""
     private(set) var memory: UInt64 = 0
     /// A entrada aparece quando o shell espera um comando e some quando um programa assume o terminal.
-    var showsEntry: Bool { remote.map(\.showsEntry) ?? showsLocalEntry }
+    /// Congelado, o painel espera "Retomar" no lugar dela.
+    var showsEntry: Bool { frozen == nil && (remote.map(\.showsEntry) ?? showsLocalEntry) }
     private var showsLocalEntry = false
     /// Servidor em que este painel está por SSH.
     private(set) var remote: Remote? {
@@ -57,6 +58,10 @@ final class Pane: Identifiable {
 
     struct Search: Equatable { var query = ""; var total: Int?; var selected: Int? }
 
+    /// O Claude foi encerrado para liberar memória. A conversa ficou gravada por ele e volta com `--resume`.
+    private(set) var frozen: Frozen?
+    struct Frozen { let session: UUID, date: Date, memory: UInt64, title: String }
+
     @ObservationIgnored private let token = UUID().uuidString
     @ObservationIgnored private var isReady = false
     /// Comando para rodar assim que o shell abrir.
@@ -64,6 +69,8 @@ final class Pane: Identifiable {
     @ObservationIgnored private var started = Date.now
     @ObservationIgnored private var eventCount = 0
     @ObservationIgnored private var hasPendingTasks = false
+    /// Só um UUID vai para a linha de comando: qualquer programa pode imitar um evento do agente.
+    @ObservationIgnored private var sessionID: UUID?
     @ObservationIgnored private var device: dev_t?
     @ObservationIgnored var onFocus: () -> Void = {}
     @ObservationIgnored var onExit: () -> Void = {}
@@ -108,6 +115,8 @@ final class Pane: Identifiable {
     var isRunning: Bool { command != nil || agent != nil }
 
     var title: String {
+        // Depois que o Claude sai, o título do terminal volta a ser do shell.
+        if let frozen { return frozen.title }
         if agent != nil {
             let name = terminalTitle.name
             // Muitos temas do zsh põem o comando no título antes de o agente abrir.
@@ -148,6 +157,8 @@ final class Pane: Identifiable {
             case .started(let command, _):
                 self.command = command
                 failure = nil
+                frozen = nil
+                sessionID = nil
                 isReady = false
                 started = .now
                 // Comando rápido não tira a entrada do lugar: o que for digitado enquanto isso já é o próximo.
@@ -179,6 +190,7 @@ final class Pane: Identifiable {
             // `cd pasta && claude` não passa pelo prompt: só o agente sabe onde está.
             if case .sessionStarted = event.kind, !event.directory.isEmpty, event.directory != directory { directory = event.directory }
             eventCount += 1
+            if let id = UUID(uuidString: event.sessionID) { sessionID = id }
             // Com tarefas em segundo plano o título fica parado, mas o trabalho continua.
             if case .stopped(let response, let pending) = event.kind {
                 hasPendingTasks = pending > 0
@@ -278,6 +290,32 @@ final class Pane: Identifiable {
             default: break
             }
         }
+    }
+
+    // MARK: Congelar
+
+    /// Claude parado, sem tarefas pendentes, com uma conversa que o `--resume` sabe abrir.
+    var canFreeze: Bool {
+        agent == .claude && sessionID != nil && remote == nil && !hasPendingTasks && (activity == .idle || activity == .finished)
+    }
+
+    /// Encerra o Claude para liberar a memória dele e dos servidores MCP. O shell continua aberto.
+    func freeze() {
+        guard canFreeze, let sessionID, let device = terminalDevice,
+              let pid = ProcessTable.current().processes(on: device).first(where: { Agent(executable: ProcessTable.path(of: $0)) == .claude }) else { return }
+        frozen = Frozen(session: sessionID, date: .now, memory: memory, title: title)
+        // Sem o teclado no terminal, Return chega ao botão de retomar em vez de ir para o shell escondido.
+        if terminal.window?.firstResponder === terminal { terminal.window?.makeFirstResponder(nil) }
+        // Com SIGINT ele sai em cerca de um segundo, com código 0, mesmo com texto no campo. Esse texto se perde.
+        kill(pid, SIGINT)
+    }
+
+    /// Abre a conversa de novo pela função do shell, que liga os hooks do app.
+    func resume() {
+        guard let frozen, isReady else { return }
+        // O Claude reescreve a conversa ao retomar. Sem limpar, ela apareceria duas vezes.
+        terminal.perform("clear_screen")
+        _ = run("claude --resume \(frozen.session.uuidString.lowercased())")
     }
 
     /// Última vez que um programa escreveu no terminal. Vale também para abas escondidas.

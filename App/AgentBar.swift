@@ -15,13 +15,16 @@ struct AgentBar: View {
             if let dictation = pane.dictation { voice(dictation) }
             if !pane.attachments.isEmpty { attachments }
             HStack(spacing: 12) {
-                Menu("Anexar", image: .attachFile) {
-                    Button("Escolher arquivo…", image: .draft) { pane.chooseAttachment() }
-                    Button("Capturar tela", image: .screenshotMonitor) { pane.captureScreen() }
-                    Button("Colar da área de transferência", image: .contentPaste) { pane.attachPasteboard() }
+                // Congelado, não há campo do agente para receber anexo nem voz.
+                if pane.frozen == nil {
+                    Menu("Anexar", image: .attachFile) {
+                        Button("Escolher arquivo…", image: .draft) { pane.chooseAttachment() }
+                        Button("Capturar tela", image: .screenshotMonitor) { pane.captureScreen() }
+                        Button("Colar da área de transferência", image: .contentPaste) { pane.attachPasteboard() }
+                    }
+                    .menuIndicator(.hidden).fixedSize().help("Anexar")
+                    Button("Ditar", image: .mic) { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
                 }
-                .menuIndicator(.hidden).fixedSize().help("Anexar")
-                Button("Ditar", image: .mic) { pane.startDictation() }.disabled(pane.dictation != nil).help("Ditar")
                 if let remote = pane.remote { ServerSeal(remote: remote) }
                 Label(pane.kind, image: pane.symbol).labelStyle(.titleAndIcon).foregroundStyle(.muted).lineLimit(1).fixedSize()
                     .matchedGeometryEffect(id: "kind", in: glass, properties: .position, anchor: .leading)

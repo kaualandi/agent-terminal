@@ -50759,6 +50759,3004 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "h0DWXn",
+          "x": 0,
+          "y": 8000,
+          "name": "Congelado / Sessão",
+          "theme": {
+            "mode": "dark"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "AYGvH",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, noite",
+              "enabled": "$papel-noite",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-3.png",
+                "mode": "cover",
+                "transform": [
+                  1.1904761904761905,
+                  0,
+                  0,
+                  1.1904761904761905,
+                  -0.1904761904761905,
+                  -0.11904761904761905
+                ]
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "U4DRd7",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, dia",
+              "enabled": "$papel-dia",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-4.png",
+                "mode": "cover"
+              }
+            },
+            {
+              "type": "frame",
+              "id": "VjVRH",
+              "x": 40,
+              "y": 40,
+              "name": "Janela",
+              "width": 1360,
+              "height": 820,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000059",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 44
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$fundo-janela-material",
+              "cornerRadius": "$raio-janela",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Lbuaf",
+                  "x": 276,
+                  "y": 0,
+                  "name": "Terminal",
+                  "width": 1084,
+                  "height": 820,
+                  "fill": "$fundo-terminal",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v9Pav",
+                      "x": 0,
+                      "y": 64,
+                      "name": "Conversa",
+                      "opacity": 0.45,
+                      "width": 1084,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "Yvv5w",
+                          "type": "ref",
+                          "ref": "SH34L",
+                          "name": "Pedido anterior",
+                          "width": "fill_container",
+                          "descendants": {
+                            "yjwpX": {
+                              "content": "Rode o axe no checkout e me diga o que falha."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bOXM8",
+                          "name": "Espaço anterior",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kbBTB",
+                          "name": "Execução do axe",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JDiqX",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Bash"
+                            },
+                            {
+                              "type": "text",
+                              "id": "asun0",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(npx axe http://localhost:5173/checkout)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "F1IkN",
+                          "name": "Resultado do axe",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u0go3",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 3 violações: label, focus-visible, use-of-color"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b5neU",
+                          "name": "Espaço antes do pedido",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "id": "ErevT",
+                          "type": "ref",
+                          "ref": "SH34L",
+                          "name": "Pedido do usuário",
+                          "width": "fill_container",
+                          "descendants": {
+                            "yjwpX": {
+                              "content": "Revise a acessibilidade do formulário de checkout e corrija o que encontrar."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "B25mi",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m1868K",
+                          "name": "Leitura do formulário",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dOBxv",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Read"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FWljm",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/Formulario.tsx)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "At6Up",
+                          "name": "Resultado da leitura",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "astGm",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 212 linhas lidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sleha",
+                          "name": "Leitura do CSS",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "K9Tuw",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Read"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NKfCd",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/formulario.css)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JMG28",
+                          "name": "Resultado da leitura 2",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q1P9k",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 64 linhas lidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "B93EKR",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vOotb",
+                          "name": "Diagnóstico do Claude",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YvsK9",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Três problemas: campos sem rótulo, foco invisível no botão Pagar e erro mostrado só pela cor."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e5u1V",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wM6C1",
+                          "name": "Edição do formulário",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "e67vKz",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Update"
+                            },
+                            {
+                              "type": "text",
+                              "id": "h3K7U",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/Formulario.tsx)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z9cRxh",
+                          "name": "Resumo da edição",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Y8KJm1",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 14 linhas adicionadas, 5 removidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ekmeE",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WnPKh",
+                          "name": "Execução dos testes",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B7JnU8",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Bash"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HIFv5",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(npm test -- checkout)"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "D80rj",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste anuncia o erro",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "anuncia o erro do cartão para o leitor de tela"
+                            },
+                            "Ibhdq": {
+                              "content": "21 ms"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gOAQG",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste move o foco",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "move o foco para o primeiro campo com erro"
+                            },
+                            "Ibhdq": {
+                              "content": "9 ms"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gfsvo",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste rótulos",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "todos os campos têm rótulo"
+                            },
+                            "Ibhdq": {
+                              "content": "6 ms"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "akcH9",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ahche",
+                          "name": "Resposta final",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "J3w6u",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Pronto."
+                            },
+                            {
+                              "type": "text",
+                              "id": "zVyQz",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": " Os três problemas foram corrigidos e os 18 testes do checkout passam."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "LGypk",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Fio da sessão ativa",
+                  "width": 600,
+                  "height": 800,
+                  "stroke": "$estado-ocioso",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round",
+                  "strokeLinejoin": "round",
+                  "strokeDash": [
+                    4,
+                    5
+                  ],
+                  "geometry": "M300 125l0 655q0 12 12 12l250 0m-286-410l12 0q12 0 12 12",
+                  "viewBox": [
+                    0,
+                    0,
+                    600,
+                    800
+                  ]
+                },
+                {
+                  "id": "zItC0",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Leitura do formulário",
+                  "x": 295,
+                  "y": 230.25,
+                  "variant": {
+                    "estado": "concluido"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "id": "sc5ON",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Leitura do CSS",
+                  "x": 295,
+                  "y": 269.25,
+                  "variant": {
+                    "estado": "concluido"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "id": "SZl6N",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Diagnóstico",
+                  "x": 295,
+                  "y": 327.25,
+                  "variant": {
+                    "estado": "mensagem"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "id": "IP6RN",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Edição do formulário",
+                  "x": 295,
+                  "y": 366.25,
+                  "variant": {
+                    "estado": "concluido"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "id": "t5AK3l",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Execução dos testes",
+                  "x": 295,
+                  "y": 425.25,
+                  "variant": {
+                    "estado": "concluido"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "id": "M6L1zc",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Resposta final",
+                  "x": 295,
+                  "y": 522.25,
+                  "variant": {
+                    "estado": "mensagem"
+                  },
+                  "opacity": 0.45
+                },
+                {
+                  "type": "frame",
+                  "id": "IoGK3",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Sidebar",
+                  "width": 276,
+                  "height": 820,
+                  "effect": {
+                    "type": "background_blur",
+                    "radius": "$material-sidebar-blur"
+                  },
+                  "stroke": "$separador",
+                  "strokeWidth": {
+                    "right": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$material-sidebar",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": [
+                    16,
+                    "$recuo-lista",
+                    "$recuo-lista",
+                    "$recuo-lista"
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "r0yUd",
+                      "name": "Topo da sidebar",
+                      "width": "fill_container",
+                      "height": 32,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "hPpNv",
+                          "type": "ref",
+                          "ref": "a8oOC",
+                          "name": "Controles da janela",
+                          "variant": {
+                            "estado": "ativa"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "G0gzK",
+                      "name": "Área do controle segmentado",
+                      "width": "fill_container",
+                      "padding": [
+                        6,
+                        0,
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "uq6iZ",
+                          "type": "ref",
+                          "ref": "aoFbR",
+                          "name": "Controle segmentado",
+                          "width": "fill_container",
+                          "variant": {
+                            "ativo": "sessoes"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "UmH6A",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto loja-api",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "loja-api"
+                        }
+                      }
+                    },
+                    {
+                      "id": "eQeMT",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Corrigir webhook de pagamento",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "Efzzs": {
+                          "content": "Corrigir webhook de pagamento"
+                        },
+                        "sK2P7": {
+                          "fill": "$texto-primario",
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "fill": "$texto-primario",
+                          "content": "212 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "fdHcs",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Testes do carrinho",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "codex"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Testes do carrinho"
+                        },
+                        "sK2P7": {
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "content": "148 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ETBde",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Servidor local",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "shell"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Servidor local"
+                        },
+                        "sK2P7": {
+                          "content": "Ocioso"
+                        },
+                        "fBB53": {
+                          "content": "38 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "pR0GA",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto painel-web",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "painel-web"
+                        }
+                      }
+                    },
+                    {
+                      "id": "c5L06F",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Migrar tabela de pedidos",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "claude"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Migrar tabela de pedidos"
+                        },
+                        "sK2P7": {
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "content": "196 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "N2PvX",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Revisar acessibilidade",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "selecionado"
+                      },
+                      "descendants": {
+                        "tXy1N": {
+                          "variant": {
+                            "tipo": "claude"
+                          }
+                        },
+                        "sAUft": {
+                          "content": "Revisar acessibilidade"
+                        },
+                        "bPDBM": {
+                          "content": "Congelado há 38 min",
+                          "fill": "$texto-primario"
+                        },
+                        "ki8Bw": {
+                          "content": "0 MB",
+                          "fill": "$texto-primario"
+                        }
+                      }
+                    },
+                    {
+                      "id": "RPKLX",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto infra",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "infra"
+                        }
+                      }
+                    },
+                    {
+                      "id": "C1ahYm",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Logs de produção",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "shell"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Logs de produção"
+                        },
+                        "sK2P7": {
+                          "content": "Ocioso"
+                        },
+                        "fBB53": {
+                          "content": "12 MB"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bVcdX",
+                      "name": "Espaço flexível",
+                      "width": "fill_container",
+                      "height": "fill_container"
+                    },
+                    {
+                      "id": "qEuy5",
+                      "type": "ref",
+                      "ref": "Y8saL",
+                      "name": "Rodapé da sidebar",
+                      "width": "fill_container",
+                      "variant": {
+                        "resumo": "visivel"
+                      },
+                      "descendants": {
+                        "p3nzHu": {
+                          "content": "6 sessões, 606 MB, 1 congelada"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pwqUF",
+                  "type": "ref",
+                  "ref": "yjpsE",
+                  "name": "Título da sessão",
+                  "x": 320,
+                  "y": 11,
+                  "descendants": {
+                    "bRGIz": {
+                      "content": "Revisar acessibilidade"
+                    },
+                    "QXuPX": {
+                      "content": "painel-web"
+                    },
+                    "jeF0H": {
+                      "icon": "fork_right"
+                    },
+                    "t8LSPR": {
+                      "content": "fix/acessibilidade-checkout"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "bDZk9",
+                  "x": 1236,
+                  "y": 12,
+                  "name": "Toolbar",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "NioSj",
+                      "type": "ref",
+                      "ref": "K5l9o",
+                      "name": "Grupo dividir e alterações",
+                      "variant": {
+                        "botoes": "2"
+                      },
+                      "descendants": {
+                        "iiPrn/K6lMVk": {
+                          "icon": "splitscreen_right"
+                        },
+                        "jnXfW/K6lMVk": {
+                          "icon": "difference"
+                        }
+                      }
+                    },
+                    {
+                      "id": "GwE7T",
+                      "type": "ref",
+                      "ref": "K5l9o",
+                      "name": "Grupo busca",
+                      "variant": {
+                        "botoes": "1"
+                      },
+                      "descendants": {
+                        "juTXq/K6lMVk": {
+                          "icon": "search"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "ikZwi",
+                  "type": "ref",
+                  "ref": "LLZja",
+                  "name": "Barra do agente",
+                  "width": 560,
+                  "x": 538,
+                  "y": 774,
+                  "variant": {
+                    "estado": "congelado"
+                  },
+                  "descendants": {
+                    "dabss": {
+                      "content": "Congelado, 171 MB liberados"
+                    },
+                    "v41iA": {
+                      "content": "1"
+                    }
+                  }
+                },
+                {
+                  "id": "bx6CX",
+                  "type": "ref",
+                  "ref": "rb5a1",
+                  "name": "Oferta de retomar",
+                  "x": 286,
+                  "y": 566,
+                  "width": 1050,
+                  "descendants": {
+                    "Z403v": {
+                      "type": "icon",
+                      "id": "N0ZRv4",
+                      "name": "Ícone congelado",
+                      "width": 16,
+                      "height": 16,
+                      "library": "Material Symbols Rounded",
+                      "icon": "ac_unit",
+                      "weight": 300,
+                      "fill": "$texto-secundario"
+                    },
+                    "fCQgH": {
+                      "content": "Congelado às 15:02 para liberar 171 MB"
+                    },
+                    "PXEtK": {
+                      "content": "Ficou 30 min ocioso, sem tarefas pendentes. A conversa volta inteira. Servidores MCP e tarefas em segundo plano começam de novo."
+                    },
+                    "nUQlp": {
+                      "enabled": false
+                    },
+                    "zezSF/yWMnv": {
+                      "content": "Retomar"
+                    },
+                    "zezSF/xg8V1": {
+                      "enabled": true,
+                      "content": "↩"
+                    }
+                  }
+                },
+                {
+                  "id": "iRW7J",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Execução do axe",
+                  "x": 295,
+                  "y": 120.25,
+                  "opacity": 0.45,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dvPC9",
+          "x": 1520,
+          "y": 8000,
+          "name": "Congelado / Retomado",
+          "theme": {
+            "mode": "dark"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$fundo-janela",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "pGATc",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, noite",
+              "enabled": "$papel-noite",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-3.png",
+                "mode": "cover",
+                "transform": [
+                  1.1904761904761905,
+                  0,
+                  0,
+                  1.1904761904761905,
+                  -0.1904761904761905,
+                  -0.11904761904761905
+                ]
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "X04Ah",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, dia",
+              "enabled": "$papel-dia",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-4.png",
+                "mode": "cover"
+              }
+            },
+            {
+              "type": "frame",
+              "id": "b90GxI",
+              "x": 40,
+              "y": 40,
+              "name": "Janela",
+              "width": 1360,
+              "height": 820,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000059",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 44
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$fundo-janela-material",
+              "cornerRadius": "$raio-janela",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Df0hX",
+                  "x": 276,
+                  "y": 0,
+                  "name": "Terminal",
+                  "width": 1084,
+                  "height": 820,
+                  "fill": "$fundo-terminal",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FwcD8",
+                      "x": 0,
+                      "y": 64,
+                      "name": "Conversa",
+                      "width": 1084,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "ndTv1",
+                          "type": "ref",
+                          "ref": "SH34L",
+                          "name": "Pedido anterior",
+                          "width": "fill_container",
+                          "descendants": {
+                            "yjwpX": {
+                              "content": "Rode o axe no checkout e me diga o que falha."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wiTdD",
+                          "name": "Espaço anterior",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TlBHb",
+                          "name": "Execução do axe",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "A2dDy",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Bash"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bjx3B",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(npx axe http://localhost:5173/checkout)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RP7VD",
+                          "name": "Resultado do axe",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "WqRri",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 3 violações: label, focus-visible, use-of-color"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hOwNt",
+                          "name": "Espaço antes do pedido",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "id": "bL1Ml",
+                          "type": "ref",
+                          "ref": "SH34L",
+                          "name": "Pedido do usuário",
+                          "width": "fill_container",
+                          "descendants": {
+                            "yjwpX": {
+                              "content": "Revise a acessibilidade do formulário de checkout e corrija o que encontrar."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i7HrJq",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "M9wEg0",
+                          "name": "Leitura do formulário",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "N99xK",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Read"
+                            },
+                            {
+                              "type": "text",
+                              "id": "J3xEmn",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/Formulario.tsx)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sip1c",
+                          "name": "Resultado da leitura",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f4uMmU",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 212 linhas lidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "r50O4S",
+                          "name": "Leitura do CSS",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CvZFw",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Read"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cRFHH",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/formulario.css)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u7B5GG",
+                          "name": "Resultado da leitura 2",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "RGiW8",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 64 linhas lidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c7SP1",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xY9v1",
+                          "name": "Diagnóstico do Claude",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "X2Ukl",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Três problemas: campos sem rótulo, foco invisível no botão Pagar e erro mostrado só pela cor."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "EUSvE",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "juMre",
+                          "name": "Edição do formulário",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "T8J8d8",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Update"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RO8iY",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(src/checkout/Formulario.tsx)"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hHfXu",
+                          "name": "Resumo da edição",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "PP4ff",
+                              "name": "Texto",
+                              "fill": "$texto-secundario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "  └ 14 linhas adicionadas, 5 removidas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "daAJF",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JvkAC",
+                          "name": "Execução dos testes",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "T4AFfU",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "600",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Bash"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KFW1C",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "(npm test -- checkout)"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "JRUDp",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste anuncia o erro",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "anuncia o erro do cartão para o leitor de tela"
+                            },
+                            "Ibhdq": {
+                              "content": "21 ms"
+                            }
+                          }
+                        },
+                        {
+                          "id": "g9ZIxP",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste move o foco",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "move o foco para o primeiro campo com erro"
+                            },
+                            "Ibhdq": {
+                              "content": "9 ms"
+                            }
+                          }
+                        },
+                        {
+                          "id": "sk1OP",
+                          "type": "ref",
+                          "ref": "vQUfw",
+                          "name": "Teste rótulos",
+                          "width": "fill_container",
+                          "variant": {
+                            "estado": "passou"
+                          },
+                          "descendants": {
+                            "r10qAV": {
+                              "content": "todos os campos têm rótulo"
+                            },
+                            "Ibhdq": {
+                              "content": "6 ms"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DFRaA",
+                          "name": "Espaço",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d5fYq",
+                          "name": "Resposta final",
+                          "width": "fill_container",
+                          "height": 19.5,
+                          "padding": [
+                            0,
+                            24,
+                            0,
+                            44
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xvZe2",
+                              "name": "Trecho 1",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": "Pronto."
+                            },
+                            {
+                              "type": "text",
+                              "id": "A0dPj",
+                              "name": "Trecho 2",
+                              "fill": "$texto-primario",
+                              "fontFamily": "$fonte-codigo",
+                              "fontSize": "$texto-terminal",
+                              "fontWeight": "normal",
+                              "lineHeight": "$altura-linha-terminal",
+                              "content": " Os três problemas foram corrigidos e os 18 testes do checkout passam."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "U2zxV",
+                      "type": "ref",
+                      "ref": "xeL5d",
+                      "name": "Campo de texto do Claude Code",
+                      "width": 1016,
+                      "x": 44,
+                      "y": 682,
+                      "variant": {
+                        "foco": "sim"
+                      },
+                      "descendants": {
+                        "WCmjE": {
+                          "content": " Peça uma mudança ou cole um erro"
+                        },
+                        "aB0RH": {
+                          "content": "edições automáticas, shift+tab alterna"
+                        },
+                        "MTG8W": {
+                          "content": "62% do contexto livre"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "c6DF7",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Fio da sessão ativa",
+                  "width": 600,
+                  "height": 800,
+                  "stroke": "$estado-ocioso",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round",
+                  "strokeLinejoin": "round",
+                  "geometry": "M300 125l0 655q0 12 12 12l250 0m-286-410l12 0q12 0 12 12",
+                  "viewBox": [
+                    0,
+                    0,
+                    600,
+                    800
+                  ]
+                },
+                {
+                  "id": "E4O1t",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Leitura do formulário",
+                  "x": 295,
+                  "y": 230.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                },
+                {
+                  "id": "a9aYM",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Leitura do CSS",
+                  "x": 295,
+                  "y": 269.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                },
+                {
+                  "id": "PowkV",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Diagnóstico",
+                  "x": 295,
+                  "y": 327.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "mensagem"
+                  }
+                },
+                {
+                  "id": "k5RMEx",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Edição do formulário",
+                  "x": 295,
+                  "y": 366.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                },
+                {
+                  "id": "yECo2",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Execução dos testes",
+                  "x": 295,
+                  "y": 425.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                },
+                {
+                  "id": "Lc3nC",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Resposta final",
+                  "x": 295,
+                  "y": 522.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "mensagem"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "M3b8GF",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Sidebar",
+                  "width": 276,
+                  "height": 820,
+                  "effect": {
+                    "type": "background_blur",
+                    "radius": "$material-sidebar-blur"
+                  },
+                  "stroke": "$separador",
+                  "strokeWidth": {
+                    "right": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$material-sidebar",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": [
+                    16,
+                    "$recuo-lista",
+                    "$recuo-lista",
+                    "$recuo-lista"
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "O60Dg",
+                      "name": "Topo da sidebar",
+                      "width": "fill_container",
+                      "height": 32,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "t9y8v",
+                          "type": "ref",
+                          "ref": "a8oOC",
+                          "name": "Controles da janela",
+                          "variant": {
+                            "estado": "ativa"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h18cp7",
+                      "name": "Área do controle segmentado",
+                      "width": "fill_container",
+                      "padding": [
+                        6,
+                        0,
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "q2Tgv2",
+                          "type": "ref",
+                          "ref": "aoFbR",
+                          "name": "Controle segmentado",
+                          "width": "fill_container",
+                          "variant": {
+                            "ativo": "sessoes"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "j7l9H",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto loja-api",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "loja-api"
+                        }
+                      }
+                    },
+                    {
+                      "id": "a5Nnnz",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Corrigir webhook de pagamento",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "Efzzs": {
+                          "content": "Corrigir webhook de pagamento"
+                        },
+                        "sK2P7": {
+                          "fill": "$texto-primario",
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "fill": "$texto-primario",
+                          "content": "212 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "K2GBxm",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Testes do carrinho",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "codex"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Testes do carrinho"
+                        },
+                        "sK2P7": {
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "content": "148 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "qX3HA",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Servidor local",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "shell"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Servidor local"
+                        },
+                        "sK2P7": {
+                          "content": "Ocioso"
+                        },
+                        "fBB53": {
+                          "content": "38 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "sFMgU",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto painel-web",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "painel-web"
+                        }
+                      }
+                    },
+                    {
+                      "id": "u461v1",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Migrar tabela de pedidos",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "claude"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Migrar tabela de pedidos"
+                        },
+                        "sK2P7": {
+                          "content": "Trabalhando"
+                        },
+                        "fBB53": {
+                          "content": "196 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "bcUuy",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Revisar acessibilidade",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "selecionado"
+                      },
+                      "descendants": {
+                        "tXy1N": {
+                          "variant": {
+                            "tipo": "claude"
+                          }
+                        },
+                        "sAUft": {
+                          "content": "Revisar acessibilidade"
+                        },
+                        "bPDBM": {
+                          "fill": "$texto-primario",
+                          "content": "Ocioso"
+                        },
+                        "ki8Bw": {
+                          "fill": "$texto-primario",
+                          "content": "164 MB"
+                        }
+                      }
+                    },
+                    {
+                      "id": "QgLOS",
+                      "type": "ref",
+                      "ref": "JC7N8",
+                      "name": "Projeto infra",
+                      "width": "fill_container",
+                      "variant": {
+                        "estado": "aberta"
+                      },
+                      "descendants": {
+                        "NKHnD": {
+                          "content": "infra"
+                        }
+                      }
+                    },
+                    {
+                      "id": "smucS",
+                      "type": "ref",
+                      "ref": "oHX4W",
+                      "name": "Sessão Logs de produção",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        6
+                      ],
+                      "variant": {
+                        "estado": "normal"
+                      },
+                      "descendants": {
+                        "lpke3": {
+                          "variant": {
+                            "tipo": "shell"
+                          }
+                        },
+                        "Efzzs": {
+                          "content": "Logs de produção"
+                        },
+                        "sK2P7": {
+                          "content": "Ocioso"
+                        },
+                        "fBB53": {
+                          "content": "12 MB"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tlgvC",
+                      "name": "Espaço flexível",
+                      "width": "fill_container",
+                      "height": "fill_container"
+                    },
+                    {
+                      "id": "FoRGo",
+                      "type": "ref",
+                      "ref": "Y8saL",
+                      "name": "Rodapé da sidebar",
+                      "width": "fill_container",
+                      "variant": {
+                        "resumo": "visivel"
+                      },
+                      "descendants": {
+                        "p3nzHu": {
+                          "content": "6 sessões, 770 MB"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "B3ECR",
+                  "type": "ref",
+                  "ref": "yjpsE",
+                  "name": "Título da sessão",
+                  "x": 320,
+                  "y": 11,
+                  "descendants": {
+                    "bRGIz": {
+                      "content": "Revisar acessibilidade"
+                    },
+                    "QXuPX": {
+                      "content": "painel-web"
+                    },
+                    "jeF0H": {
+                      "icon": "fork_right"
+                    },
+                    "t8LSPR": {
+                      "content": "fix/acessibilidade-checkout"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "QYik2",
+                  "x": 1236,
+                  "y": 12,
+                  "name": "Toolbar",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "k5iMV",
+                      "type": "ref",
+                      "ref": "K5l9o",
+                      "name": "Grupo dividir e alterações",
+                      "variant": {
+                        "botoes": "2"
+                      },
+                      "descendants": {
+                        "iiPrn/K6lMVk": {
+                          "icon": "splitscreen_right"
+                        },
+                        "jnXfW/K6lMVk": {
+                          "icon": "difference"
+                        }
+                      }
+                    },
+                    {
+                      "id": "XFx3P",
+                      "type": "ref",
+                      "ref": "K5l9o",
+                      "name": "Grupo busca",
+                      "variant": {
+                        "botoes": "1"
+                      },
+                      "descendants": {
+                        "juTXq/K6lMVk": {
+                          "icon": "search"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "Xe7Ng",
+                  "type": "ref",
+                  "ref": "LLZja",
+                  "name": "Barra do agente",
+                  "width": 560,
+                  "x": 538,
+                  "y": 774,
+                  "variant": {
+                    "estado": "ocioso"
+                  },
+                  "descendants": {
+                    "AaVdj": {
+                      "content": "Ocioso, retomado agora"
+                    },
+                    "jplOe": {
+                      "content": "1"
+                    }
+                  }
+                },
+                {
+                  "id": "X2cn7",
+                  "type": "ref",
+                  "ref": "m34C3B",
+                  "name": "Marco Execução do axe",
+                  "x": 295,
+                  "y": 120.25,
+                  "opacity": 1,
+                  "variant": {
+                    "estado": "concluido"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Q8rI0",
+          "x": 3040,
+          "y": 8000,
+          "name": "Ajustes / Congelar",
+          "theme": {
+            "mode": "dark"
+          },
+          "width": 1440,
+          "height": 900,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "KomxJ",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, noite",
+              "enabled": "$papel-noite",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-3.png",
+                "mode": "cover",
+                "transform": [
+                  1.1904761904761905,
+                  0,
+                  0,
+                  1.1904761904761905,
+                  -0.1904761904761905,
+                  -0.11904761904761905
+                ]
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "EQNtJ",
+              "x": 0,
+              "y": 0,
+              "name": "Papel de parede, dia",
+              "enabled": "$papel-dia",
+              "width": 1440,
+              "height": 900,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "epicteto-assets/generated-4.png",
+                "mode": "cover"
+              }
+            },
+            {
+              "type": "frame",
+              "id": "AOnS4",
+              "x": 460,
+              "y": 215,
+              "name": "Janela de ajustes",
+              "width": 520,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000066",
+                "offset": {
+                  "x": 0,
+                  "y": 24
+                },
+                "blur": 60
+              },
+              "stroke": "$separador",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$fundo-janela",
+              "cornerRadius": "$raio-janela",
+              "layout": "vertical",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "T6IyWj",
+                  "name": "Barra de título",
+                  "width": "fill_container",
+                  "height": 52,
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "fK392",
+                      "type": "ref",
+                      "ref": "a8oOC",
+                      "variant": {
+                        "estado": "ativa"
+                      },
+                      "name": "Controles da janela"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y8nsY",
+                      "name": "Título",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        58,
+                        0,
+                        0
+                      ],
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X24og",
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-titulo-janela",
+                          "fontWeight": "600",
+                          "content": "Ajustes"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BeVSo",
+                  "name": "Formulário",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    4,
+                    20,
+                    24,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m2t04s",
+                      "name": "Seção Agentes",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Fq4Gw",
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-corpo",
+                          "fontWeight": "600",
+                          "content": "Agentes"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jpd2D",
+                          "name": "Caixa",
+                          "width": "fill_container",
+                          "stroke": "$separador",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$fundo-lente",
+                          "cornerRadius": 10,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "SSyqD",
+                              "name": "Ilha no topo da tela",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Q8dMOK",
+                                  "name": "Textos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "rfqLJ",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Ilha no topo da tela"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qESYO",
+                                      "width": "fill_container",
+                                      "fill": "$texto-secundario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-legenda",
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "Mostra quem precisa de você e permite responder sem trocar de app. Desligada, o app usa as notificações do macOS.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "A1CkH",
+                                  "name": "Chave",
+                                  "width": 38,
+                                  "height": 22,
+                                  "fill": "$acento",
+                                  "cornerRadius": "$raio-capsula",
+                                  "padding": 2,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "b6URp",
+                                      "name": "Botão",
+                                      "width": 18,
+                                      "height": 18,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "RW5EC",
+                              "name": "Separador",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$separador"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "x9jnIv",
+                              "name": "Modo cafeína",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ojdhL",
+                                  "name": "Textos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "HeAZg",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Modo cafeína"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LVQdi",
+                                      "width": "fill_container",
+                                      "fill": "$texto-secundario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-legenda",
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "Acordado enquanto um agente trabalha.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rYWrf",
+                                  "name": "Menu",
+                                  "height": 22,
+                                  "fill": "$preenchimento-hover",
+                                  "cornerRadius": 6,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    6,
+                                    0,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RMlDv",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Inteligente"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "W2cbac",
+                                      "name": "Setas",
+                                      "width": 14,
+                                      "height": 14,
+                                      "library": "Material Symbols Rounded",
+                                      "icon": "unfold_more",
+                                      "weight": 300,
+                                      "fill": "$texto-secundario"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "qBmEd",
+                              "name": "Separador",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$separador"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "N0Tn6",
+                              "name": "Congelar Claude ocioso",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "vZ4el",
+                                  "name": "Textos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "H1YeJ",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Congelar Claude ocioso"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ApeNf",
+                                      "width": "fill_container",
+                                      "fill": "$texto-secundario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-legenda",
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "Encerra o Claude parado há esse tempo, fora de vista e sem tarefas pendentes, e libera a memória. Retomar continua a conversa de onde parou.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "n0ZAdv",
+                                  "name": "Menu",
+                                  "height": 22,
+                                  "fill": "$preenchimento-hover",
+                                  "cornerRadius": 6,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    6,
+                                    0,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "x1590",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Depois de 30 min"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "YjHZq",
+                                      "name": "Setas",
+                                      "width": 14,
+                                      "height": 14,
+                                      "library": "Material Symbols Rounded",
+                                      "icon": "unfold_more",
+                                      "weight": 300,
+                                      "fill": "$texto-secundario"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vUS0W",
+                      "name": "Seção Texto",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "c0Jeud",
+                          "fill": "$texto-primario",
+                          "fontFamily": "$fonte-interface",
+                          "fontSize": "$texto-corpo",
+                          "fontWeight": "600",
+                          "content": "Texto"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w7BQXa",
+                          "name": "Caixa",
+                          "width": "fill_container",
+                          "stroke": "$separador",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$fundo-lente",
+                          "cornerRadius": 10,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "j26gT",
+                              "name": "Ligaduras",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "t8HQB7",
+                                  "name": "Textos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nHxB9",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Ligaduras"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SoIbE",
+                                      "width": "fill_container",
+                                      "fill": "$texto-secundario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-legenda",
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "Junta sinais como => e != em um só desenho.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jlNMH",
+                                  "name": "Chave",
+                                  "width": 38,
+                                  "height": 22,
+                                  "fill": "$acento",
+                                  "cornerRadius": "$raio-capsula",
+                                  "padding": 2,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "giwcp",
+                                      "name": "Botão",
+                                      "width": 18,
+                                      "height": 18,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "JyTlc",
+                              "name": "Separador",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$separador"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "zPPw0",
+                              "name": "Exemplo",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Xb7JV",
+                                  "name": "Textos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eEua3",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Exemplo"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yE7c2",
+                                  "fill": "$texto-primario",
+                                  "fontFamily": "$fonte-codigo",
+                                  "fontSize": "$texto-corpo",
+                                  "fontWeight": "normal",
+                                  "content": "a => b != c && d >= 0"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -77629,7 +80627,8 @@
                               "erro",
                               "concluido",
                               "ocioso",
-                              "ditando"
+                              "ditando",
+                              "congelado"
                             ]
                           },
                           "children": [
@@ -78923,6 +81922,193 @@
                                       "height": 26,
                                       "fill": "$acento",
                                       "cornerRadius": 1
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vCkbb",
+                              "name": "Barra do agente, congelado",
+                              "width": "fill_container",
+                              "height": 36,
+                              "effect": [
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "#0000001F",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": 6
+                                  },
+                                  "blur": 20
+                                },
+                                {
+                                  "type": "glass",
+                                  "tint": "$vidro-tint",
+                                  "refraction": "$vidro-capsula-refracao",
+                                  "depth": "$vidro-capsula-profundidade",
+                                  "blur": "$vidro-capsula-blur"
+                                }
+                              ],
+                              "cornerRadius": "$raio-capsula",
+                              "reusable": {
+                                "estado": "congelado"
+                              },
+                              "gap": 4,
+                              "padding": [
+                                4,
+                                4,
+                                4,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "h44aO4",
+                                  "name": "Agente",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "xrNCq",
+                                      "type": "ref",
+                                      "ref": "uHY6N",
+                                      "name": "Símbolo",
+                                      "variant": {
+                                        "tipo": "claude"
+                                      }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pOm93",
+                                      "name": "Nome do agente",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "600",
+                                      "content": "Claude Code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WcKGW",
+                                  "name": "Estado do agente",
+                                  "width": "fill_container",
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "G15YT",
+                                      "name": "Ícone de estado",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "Material Symbols Rounded",
+                                      "icon": "ac_unit",
+                                      "weight": "$peso-icone",
+                                      "fill": "$estado-ocioso"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dabss",
+                                      "name": "Estado",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-interface",
+                                      "fontSize": "$texto-corpo",
+                                      "fontWeight": "normal",
+                                      "content": "Congelado, 171 MB liberados"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "NJQSO",
+                                  "type": "ref",
+                                  "ref": "Q96gpY",
+                                  "name": "Botão attach_file",
+                                  "variant": {
+                                    "estado": "normal"
+                                  },
+                                  "enabled": false,
+                                  "descendants": {
+                                    "K6lMVk": {
+                                      "icon": "attach_file"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "cY6xB",
+                                  "type": "ref",
+                                  "ref": "Q96gpY",
+                                  "name": "Botão mic",
+                                  "variant": {
+                                    "estado": "normal"
+                                  },
+                                  "enabled": false,
+                                  "descendants": {
+                                    "K6lMVk": {
+                                      "icon": "mic"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "XtgWT",
+                                  "type": "ref",
+                                  "ref": "Q96gpY",
+                                  "name": "Botão folder_open",
+                                  "variant": {
+                                    "estado": "normal"
+                                  },
+                                  "enabled": false,
+                                  "descendants": {
+                                    "K6lMVk": {
+                                      "icon": "folder_open"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "P3kcbW",
+                                  "name": "Alterações",
+                                  "height": 28,
+                                  "fill": "$preenchimento-hover",
+                                  "cornerRadius": "$raio-capsula",
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    10,
+                                    0,
+                                    6
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "a7tvL",
+                                      "name": "Ícone",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "Material Symbols Rounded",
+                                      "icon": "difference",
+                                      "weight": "$peso-icone",
+                                      "fill": "$texto-primario"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "v41iA",
+                                      "name": "Total de arquivos",
+                                      "fill": "$texto-primario",
+                                      "fontFamily": "$fonte-codigo",
+                                      "fontSize": "$texto-legenda",
+                                      "fontWeight": "normal",
+                                      "content": "0"
                                     }
                                   ]
                                 }

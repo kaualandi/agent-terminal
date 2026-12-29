@@ -4,6 +4,8 @@ import SwiftUI
 /// Estado mostrado para a pessoa. Sempre com ícone e texto, nunca só com cor.
 enum Status: Equatable {
     case idle, running, working, resolving, finished, failed(String), needsYou(String)
+    /// Memória liberada, zero até a próxima medição.
+    case frozen(UInt64)
 
     /// Encerrar agora perderia trabalho em andamento.
     var isBusy: Bool {
@@ -22,6 +24,7 @@ enum Status: Equatable {
         case .finished: "Concluído"
         case .failed(let message): message.isEmpty ? "Erro" : "Erro: \(message)"
         case .needsYou(let summary): summary.isEmpty ? "Precisa de você" : summary
+        case .frozen(let freed): freed == 0 ? "Congelado" : "Congelado, \(freed.megabytes) liberados"
         }
     }
 
@@ -33,12 +36,13 @@ enum Status: Equatable {
         case .finished: "check_circle"
         case .failed: "error"
         case .needsYou: "front_hand"
+        case .frozen: "ac_unit"
         }
     }
 
     var color: Color {
         switch self {
-        case .idle: .secondary
+        case .idle, .frozen: .secondary
         case .running, .working, .resolving: .blue
         case .finished: .green
         case .failed: .red
@@ -110,6 +114,7 @@ private final class SpinnerView: NSView {
 
 extension Pane {
     var status: Status {
+        if let frozen { return .frozen(frozen.memory > memory ? frozen.memory - memory : 0) }
         guard agent != nil || rescue?.isRunning == true else { return remote?.showsEntry == true || command == nil ? .idle : .running }
         return switch activity {
         case .idle: .idle
@@ -121,10 +126,13 @@ extension Pane {
     }
 
     var symbol: String {
-        agent?.symbol ?? "terminal"
+        shownAgent?.symbol ?? "terminal"
     }
 
-    var kind: String { agent?.name ?? "Shell" }
+    var kind: String { shownAgent?.name ?? "Shell" }
+
+    /// Congelado, o Claude já saiu, mas o painel continua sendo dele.
+    private var shownAgent: Agent? { agent ?? (frozen == nil ? nil : .claude) }
 }
 
 extension Agent {

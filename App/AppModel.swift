@@ -12,6 +12,10 @@ final class AppModel {
     enum Palette { case commands, newSession }
     private(set) var palette: Palette?
     private var recents: [String]
+    /// Minutos parado até o Claude ser congelado. Zero nunca congela.
+    var freezeAfter = UserDefaults.standard.object(forKey: "freezeAfter") as? Int ?? 30 {
+        didSet { UserDefaults.standard.set(freezeAfter, forKey: "freezeAfter") }
+    }
 
     struct Project: Identifiable {
         let name: String, isServer: Bool
@@ -224,7 +228,7 @@ final class AppModel {
 
     func focusTerminal() {
         guard let pane = selected?.focused else { return }
-        if pane.showsEntry { pane.entry.focusRequest += 1 } else { pane.terminal.window?.makeFirstResponder(pane.terminal) }
+        if pane.showsEntry { pane.entry.focusRequest += 1 } else if pane.frozen == nil { pane.terminal.window?.makeFirstResponder(pane.terminal) }
     }
 
     /// Agente que está trabalhando no projeto do visualizador, o provável autor de uma mudança no disco.
@@ -306,7 +310,19 @@ final class AppModel {
             }
         }.value
         for (pane, (memory, agent, server)) in zip(panes, measured) { pane.update(memory: memory, agent: agent, server: server) }
+        freezeIdle()
         caffeine.update(self.panes.map { .init(isWorking: $0.activity == .working, lastOutput: $0.rescue?.isRunning == true ? .now : $0.lastOutput, stoppedAt: $0.stoppedAt) })
+    }
+
+    /// Congela o Claude parado há `freezeAfter` minutos, contados da última escrita no terminal, que um rascunho também atualiza.
+    /// Nunca o da aba que a pessoa está vendo.
+    private func freezeIdle() {
+        guard freezeAfter > 0 else { return }
+        let limit = Date.now.addingTimeInterval(-Double(freezeAfter * 60))
+        for pane in panes where pane.canFreeze && max(pane.stoppedAt ?? .distantPast, pane.lastOutput) < limit {
+            if NSApp.isActive, selected?.panes[pane.id] != nil { continue }
+            pane.freeze()
+        }
     }
 }
 

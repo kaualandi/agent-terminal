@@ -76,7 +76,8 @@ struct Sidebar: View {
                 .buttonStyle(.borderless)
                 .help("Nova aba (⌘T)")
             Spacer()
-            Text("\(model.panes.count) \(model.panes.count == 1 ? "sessão" : "sessões"), \(model.panes.reduce(0) { $0 + $1.memory }.megabytes)")
+            let frozen = model.panes.count(where: { $0.frozen != nil })
+            Text("\(model.panes.count) \(model.panes.count == 1 ? "sessão" : "sessões"), \(model.panes.reduce(0) { $0 + $1.memory }.megabytes)\(frozen == 0 ? "" : ", \(frozen) \(frozen == 1 ? "congelada" : "congeladas")")")
                 .monospacedDigit()
                 .foregroundStyle(.muted)
         }

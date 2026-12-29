@@ -58,7 +58,7 @@ import Testing
         process.arguments = [agent == "codex" ? "-j" : "-c", "--arg", "agent", agent, "-f", filter]
         (process.standardInput, process.standardOutput) = (stdin, stdout)
         try process.run()
-        stdin.fileHandleForWriting.write(Data(input.utf8))
+        stdin.fileHandleForWriting.write(Data((#"{"session_id":"s","# + input.dropFirst()).utf8))
         try stdin.fileHandleForWriting.close()
         let output = stdout.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
@@ -72,5 +72,6 @@ import Testing
         let event = AgentEvent(body: String(sequence.dropFirst(prefix.count).dropLast()))
         #expect(event?.kind == kind)
         #expect(event?.agent == agent)
+        #expect(event?.sessionID == "s")
     }
 }

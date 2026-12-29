@@ -35,6 +35,7 @@ struct SettingsView: View {
         @Bindable var island = model.island
         @Bindable var caffeine = model.caffeine
         @Bindable var preferences = Preferences.shared
+        @Bindable var app = model
         Form {
             Section("Agentes") {
                 Toggle(isOn: $island.isEnabled) {
@@ -46,6 +47,12 @@ struct SettingsView: View {
                 } label: {
                     Text("Modo cafeína")
                     Text(caffeine.mode.explanation)
+                }
+                Picker(selection: $app.freezeAfter) {
+                    ForEach([15, 30, 60, 0], id: \.self) { Text($0 == 0 ? "Nunca" : $0 == 60 ? "Depois de 1 h" : "Depois de \($0) min").tag($0) }
+                } label: {
+                    Text("Congelar Claude ocioso")
+                    Text("Encerra o Claude parado há esse tempo, fora de vista e sem tarefas pendentes, e libera a memória. Retomar continua a conversa de onde parou.")
                 }
             }
             Section("Texto") {

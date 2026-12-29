@@ -109,6 +109,16 @@ Resumos, títulos e qualquer outro recurso do app continuam sem execução headl
 - Os hooks do app cobrem o Claude Code e o Codex. Os [hooks do Codex](https://learn.chatgpt.com/docs/hooks) só rodam depois que a pessoa os aprova uma vez em `/hooks`.
 - Se o app fechar ou travar, o macOS libera o bloqueio sozinho.
 
+## Congelar o Claude ocioso
+
+- **Encerrar, não pausar:** um processo parado com `SIGSTOP` continua com a memória. O macOS só comprime sob pressão, e a memória comprimida continua contando. Um Claude ocioso pesa de 200 a 450 MB com os servidores MCP.
+- **Como encerra:** `SIGINT` no processo do Claude. Ele sai em cerca de um segundo, com código 0, e avisa como retomar. Com `SIGTERM` sai com 143, e o rodapé do bloco mostraria erro. Sai do mesmo jeito com texto no campo, e esse texto se perde.
+- **Como retoma:** `claude --resume <sessão>` pela função do shell, que liga os hooks. O modelo volta com a sessão. Opções de abertura como `--dangerously-skip-permissions` não voltam.
+- **Sessão:** vem do `session_id` dos hooks e só é aceita como UUID, porque qualquer programa pode imitar o evento e o id vai para a linha de comando.
+- **Quando:** Claude ocioso ou concluído, sem tarefas em segundo plano, fora da aba em vista ou com o app em segundo plano, e o tempo escolhido desde a última escrita no terminal. Parado, o Claude só escreve uma vez, no aviso de inatividade aos 60 segundos. Digitar no campo dele também conta.
+- Antes de retomar, a tela é limpa: o Claude reescreve a conversa inteira.
+- **Limite:** o estado congelado não sobrevive a fechar o app. A conversa continua gravada pelo Claude e pode ser retomada à mão.
+
 ## Ilha no notch
 
 - Referência de interação: [Openbar](https://github.com/wrr-studio/Openbar). É GPL v3, então serve de inspiração, não de código.
