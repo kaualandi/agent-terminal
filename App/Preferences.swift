@@ -36,6 +36,7 @@ struct SettingsView: View {
         @Bindable var caffeine = model.caffeine
         @Bindable var preferences = Preferences.shared
         @Bindable var app = model
+        @Bindable var capsLight = model.capsLight
         Form {
             Section("Agentes") {
                 Toggle(isOn: $island.isEnabled) {
@@ -53,6 +54,12 @@ struct SettingsView: View {
                 } label: {
                     Text("Congelar Claude ocioso")
                     Text("Encerra o Claude parado há esse tempo, fora de vista e sem tarefas pendentes, e libera a memória. Retomar continua a conversa de onde parou.")
+                }
+                if capsLight.isAvailable {
+                    Toggle(isOn: $capsLight.isEnabled) {
+                        Text("Avisar pela luz do Caps Lock")
+                        Text("Pisca devagar enquanto um agente trabalha e duas vezes seguidas quando um precisa de você. Com o Caps Lock ligado, a luz continua mostrando o Caps Lock.")
+                    }
                 }
             }
             Section("Texto") {

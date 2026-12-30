@@ -55,7 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var statusItem: StatusItem?
 
-    func applicationDidFinishLaunching(_ notification: Notification) { statusItem = StatusItem(model: model) }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = StatusItem(model: model)
+        model.capsLight.follow { [model] in !model.waiting.isEmpty ? .waiting : model.working.isEmpty ? .off : .working }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) { model.capsLight.restore() }
 
     /// Fechar a janela não encerra os agentes. Ela volta pelo Dock.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

@@ -24,6 +24,7 @@ final class AppModel {
     }
 
     let caffeine = CaffeineControl()
+    let capsLight = CapsLight()
     let files: Files
     @ObservationIgnored private(set) lazy var island = Island(model: self)
     @ObservationIgnored private let stateFile: URL
